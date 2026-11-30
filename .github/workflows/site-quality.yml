@@ -39,7 +39,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Test link result classification
-        run: node --test scripts/test-link-results.mjs
+        run: node --test scripts/test-link-results.mjs scripts/test-retry-link-results.mjs
       - name: Build and validate production output
         run: npm run check
       - name: Validate required files
@@ -68,16 +68,19 @@ jobs:
           lychee --dump --root-dir "${{ github.workspace }}/dist" "./dist/**/*.html" "./dist/**/*.xml" "./dist/**/*.json" > lychee/all-links.txt
           LC_ALL=C sort -u lychee/all-links.txt > lychee/urls.txt
           test -s lychee/urls.txt
+      - name: Verify link retries with the installed scanner
+        run: node --test scripts/test-link-retry-integration.mjs
       - name: Check all links and retain raw responses
         id: links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           lycheeVersion: v0.24.2
-          args: --no-progress --accept 200..=299 --max-concurrency 32 --max-retries 2 --timeout 25 --index-files index.html --root-dir "${{ github.workspace }}/dist" lychee/urls.txt
+          args: --no-progress --accept 200..=299 --max-concurrency 16 --max-retries 2 --retry-wait-time 2 --timeout 25 --index-files index.html --root-dir "${{ github.workspace }}/dist" lychee/urls.txt
           format: json
           output: lychee/results.json
           jobSummary: false
-          # The required next step enforces failures and reports reviewed blocks.
+          # The required next step rechecks transient HTTP failures, enforces
+          # every unresolved error, and reports reviewed blocks as unverified.
           fail: false
           failIfEmpty: true
       - name: Enforce link quality policy

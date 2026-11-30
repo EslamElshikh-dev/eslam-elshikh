@@ -36,7 +36,7 @@ test('network errors without an HTTP code still fail', () => {
 });
 
 test('timeouts, unknown and unsupported results fail independently', () => {
-  for (const key of ['timeouts', 'unknown', 'unsupported']) assert.equal(classifyLinks({ ...report(), [key]: 1 }, policy, 2).failed, true);
+  for (const key of ['timeouts', 'unknown', 'unsupported']) assert.equal(classifyLinks({ ...report(), total: 3, unique: 3, [key]: 1 }, policy, 2).failed, true);
 });
 
 test('truncated, empty and malformed reports fail closed', () => {
@@ -46,17 +46,27 @@ test('truncated, empty and malformed reports fail closed', () => {
 });
 
 test('scanner startup failures and missing exit codes cannot pass', () => {
-  for (const code of ['', 1, 3, undefined]) assert.throws(() => classifyLinks(report(), policy, code));
+  for (const code of ['', ' ', '00', 1, 3, undefined, null, false, true]) assert.throws(() => classifyLinks(report(), policy, code));
+});
+
+test('a successful scanner exit cannot hide reported failures', () => {
+  assert.throws(() => classifyLinks(report(), policy, 0));
+});
+
+test('a scan with no successful links or inconsistent totals fails closed', () => {
+  assert.throws(() => classifyLinks({ ...report(), total: 1, unique: 1, successful: 0 }, policy, 2));
+  assert.throws(() => classifyLinks({ ...report(), total: 3 }, policy, 2));
 });
 
 test('a clean complete scan passes without warnings', () => {
-  const r = { ...report(), errors: 0, error_map: {} };
+  const r = { ...report(), successful: 2, errors: 0, error_map: {} };
   assert.equal(classifyLinks(r, policy, 0).failed, false);
   assert.throws(() => classifyLinks(r, policy, 2));
 });
 
 test('cached and fresh failures retain their references without duplicating URL counts', () => {
   const r = report();
+  r.total = 3;
   r.errors = 2;
   r.error_map['dist/en/about/index.html'] = [{ url, status: { code: 403, text: 'Error (cached)' } }];
   const result = classifyLinks(r, policy, 2);
