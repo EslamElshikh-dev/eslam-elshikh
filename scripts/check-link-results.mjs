@@ -1,7 +1,7 @@
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { isTransientHttp, retryTransientLinks } from './retry-link-results.mjs';
+import { isRetryableFailure, retryTransientLinks } from './retry-link-results.mjs';
 
 // Inspect every failed response; never accept a blocked status globally.
 export function classifyLinks(report, policy, exitCode) {
@@ -28,8 +28,8 @@ export function classifyLinks(report, policy, exitCode) {
       const blocked = (code === 403 && allowed.has(entry.url)) || (code === 429 && rateLimited.has(entry.url));
       // Cached and fresh responses to the same URL are one issue, with all
       // references retained in the occurrence count.
-      const key = JSON.stringify([entry.url, code]);
-      if (!grouped.has(key)) grouped.set(key, { url: entry.url, code, text: entry.status.text, blocked, sources: new Set(), occurrences: 0 });
+      const key = JSON.stringify([entry.url, code, code === undefined ? [entry.status.text, entry.status.details] : null]);
+      if (!grouped.has(key)) grouped.set(key, { url: entry.url, code, text: entry.status.text, details: entry.status.details, blocked, sources: new Set(), occurrences: 0 });
       const item = grouped.get(key);
       item.sources.add(source);
       item.occurrences++;
@@ -47,22 +47,22 @@ export function classifyLinks(report, policy, exitCode) {
 
 const cell = value => String(value).replaceAll('|', '\\|').replace(/[\r\n]/g, ' ');
 const response = item => item.attempts?.length
-  ? `${item.initialCodes.join(', ')} → ${item.attempts.map(attempt => attempt.code ?? attempt.text).join(' → ')}: ${item.text}`
+  ? `${item.initialCodes.join(', ')} → ${item.attempts.map(attempt => `${attempt.transport ? `${attempt.transport}: ` : ''}${attempt.code ?? attempt.text}`).join(' → ')}: ${item.text}`
   : `${item.code ?? ''} ${item.text}`;
 export function formatReport(report, result) {
   const lines = [
     '## Link quality results', '',
     `Initial scan: ${report.total} references (${report.unique} unique); ${report.successful} successful references.`,
     `Blocking failures: ${result.failures.length}; recovered after fresh verification: ${result.recovered?.length ?? 0}; blocked automated checks: ${result.blocked.length}; timeouts/unknown/unsupported: ${result.unclassified}.`, '',
-    'Only a fresh HTTP 2xx response to the original URL can resolve a transient failure. Persistent HTTP 408/429/500/502/503/504 responses remain blocking availability failures; HTTP 404/410 indicate missing resources. Other verification errors remain blocking.', '',
+    'Only a fresh HTTP 2xx response to the original URL can resolve a retryable failure. Explicit HTTP/2 protocol errors are rechecked using HTTP/1.1 with TLS and redirect validation. Persistent HTTP 408/429/500/502/503/504 responses remain blocking availability failures; HTTP 404/410 indicate missing resources. Other verification errors remain blocking.', '',
     'A reviewed automated block is **unverified**, not a successful link. Only the exact reviewed URL and status pair is non-blocking; new 403/429 responses are never added to the policy automatically. Raw initial and retry reports are retained.', ''
   ];
   if (result.retryError) lines.push(`**Retry infrastructure error — quality gate remains failed:** ${cell(result.retryError)}`, '');
   if (result.retrySkipped) lines.push(`${result.retrySkipped} transient failures exceeded the 50-URL retry budget and remain blocking.`, '');
   for (const [title, items] of [
     ['Broken links — HTTP 404/410', result.failures.filter(item => [404, 410].includes(item.code))],
-    ['Unresolved transient availability failures', result.failures.filter(item => isTransientHttp(item.code))],
-    ['Other blocking verification failures', result.failures.filter(item => ![404, 410].includes(item.code) && !isTransientHttp(item.code))],
+    ['Unresolved transient availability failures', result.failures.filter(isRetryableFailure)],
+    ['Other blocking verification failures', result.failures.filter(item => ![404, 410].includes(item.code) && !isRetryableFailure(item))],
     ['Recovered transient failures — verified with a fresh HTTP 2xx response', result.recovered ?? []],
     ['Blocked automated verification — manual review remains necessary', result.blocked]
   ]) {

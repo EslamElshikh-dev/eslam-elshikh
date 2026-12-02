@@ -122,3 +122,96 @@ test('a wide outage has a bounded retry inventory and unselected failures stay v
   assert.equal(result.recovered.length, 50);
   assert.equal(result.failed, true);
 });
+
+const h2 = (link = url) => ({ url: link, status: {
+  text: `Network error: HTTP/2 protocol error. Server may not support HTTP/2 properly (error sending request for url (${link}))`,
+  details: 'HTTP/2 protocol error. Server may not support HTTP/2 properly'
+} });
+
+test('explicit HTTP/2 errors use fresh HTTP/1.1 evidence on any host and retain source history', async () => {
+  const calls = [];
+  const result = await retryTransientLinks(initial([h2(), h2()]), {
+    wait: noWait,
+    check: async () => assert.fail('ordinary HTTP retry must not run'),
+    checkHttp1: async (urls, round) => { calls.push({ urls, round }); return fresh([entry(200)]); }
+  });
+  assert.deepEqual(calls, [{ urls: [url], round: 1 }]);
+  assert.equal(result.failed, false);
+  assert.equal(result.recovered[0].occurrences, 2);
+  assert.match(formatReport(fixture([h2()]), result), /HTTP\/1.1: 200/);
+  assert.match(formatReport(fixture([h2()]), result), /HTTP\/2 protocol error/);
+});
+
+test('HTTP/2 fallback never masks terminal errors, TLS/DNS failures or reviewed blocks', async () => {
+  for (const code of [403, 404, 410, 429, 503, undefined]) {
+    let calls = 0;
+    const result = await retryTransientLinks(initial([h2()], { blocked403: [url], blocked429: [url] }), {
+      wait: noWait, checkHttp1: async () => { calls++; return fresh([entry(code)]); }
+    });
+    assert.equal(result.failed, true);
+    assert.equal(result.recovered.length, 0);
+    assert.equal(result.blocked.length, 0);
+    assert.equal(calls, [429, 503].includes(code) ? 2 : 1);
+  }
+});
+
+test('HTTP/2 to 503 to 200 shares the existing two-round budget', async () => {
+  const rounds = [];
+  const result = await retryTransientLinks(initial([h2()]), {
+    wait: noWait, checkHttp1: async (_, round) => { rounds.push(round); return fresh([entry(round === 1 ? 503 : 200)]); }
+  });
+  assert.equal(result.failed, false);
+  assert.deepEqual(rounds, [1, 2]);
+});
+
+test('503 changing to HTTP/2 switches transport in the next round only', async () => {
+  const calls = [];
+  const result = await retryTransientLinks(initial([entry(503)]), {
+    wait: noWait,
+    check: async (_, round) => { calls.push(['lychee', round]); return fresh([h2()]); },
+    checkHttp1: async (_, round) => { calls.push(['http1', round]); return fresh([entry(200)]); }
+  });
+  assert.equal(result.failed, false);
+  assert.deepEqual(calls, [['lychee', 1], ['http1', 2]]);
+});
+
+test('mixed HTTP/2 and other network diagnostics for the same URL remain blocking', async () => {
+  for (const other of [entry(undefined), entry(404), entry(403), { url, status: { text: 'Network error: DNS failure' } }]) {
+    const base = initial([h2(), other]);
+    assert.equal(base.failures.length, 2);
+    const result = await retryTransientLinks(base, { wait: noWait, check: async () => assert.fail('mixed evidence'), checkHttp1: async () => assert.fail('mixed evidence') });
+    assert.equal(result.failed, true);
+  }
+});
+
+test('generic network errors, URL text and incomplete HTTP/2 diagnostics do not qualify', async () => {
+  for (const status of [
+    { text: h2().status.text },
+    { text: 'Network error: DNS failure', details: h2().status.details },
+    { ...h2().status, code: 404 },
+    { text: `Network error for https://example.com/HTTP/2 protocol error` }
+  ]) {
+    const result = await retryTransientLinks(initial([{ url, status }]), { wait: noWait, checkHttp1: async () => assert.fail('overbroad fallback') });
+    assert.equal(result.failed, true);
+  }
+});
+
+test('HTTP/2 and HTTP statuses share one 50-URL budget', async () => {
+  const entries = Array.from({ length: 51 }, (_, i) => i % 2 ? entry(503, `https://example.com/${i}`) : h2(`https://example.com/${i}`));
+  const checked = [];
+  const check = async urls => { checked.push(...urls); return fresh(urls.map(u => entry(200, u))); };
+  const result = await retryTransientLinks(initial(entries), { wait: noWait, check, checkHttp1: check });
+  assert.equal(checked.length, 50);
+  assert.equal(new Set(checked).size, 50);
+  assert.equal(result.retrySkipped, 1);
+  assert.equal(result.failed, true);
+});
+
+test('missing or malformed HTTP/1.1 evidence fails closed', async () => {
+  for (const checkHttp1 of [async () => { throw new Error('curl unavailable'); }, async () => fresh([entry(200, url + '?substituted=1')])]) {
+    const result = await retryTransientLinks(initial([h2()]), { wait: noWait, checkHttp1 });
+    assert.equal(result.failed, true);
+    assert.equal(result.recovered.length, 0);
+    assert.ok(result.retryError);
+  }
+});

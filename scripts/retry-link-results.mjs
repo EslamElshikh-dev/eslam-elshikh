@@ -3,10 +3,12 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
+import { checkWithHttp1, isHttp2ProtocolError } from './retry-http1-links.mjs';
 
 const exec = promisify(execFile);
 const retryable = new Set([408, 429, 500, 502, 503, 504]);
 export const isTransientHttp = code => retryable.has(code);
+export const isRetryableFailure = issue => isTransientHttp(issue.code) || isHttp2ProtocolError(issue);
 
 // A retry is evidence only when every requested URL has a fresh, explicit
 // terminal response. Missing, cached, excluded or malformed results fail closed.
@@ -62,19 +64,20 @@ export async function checkWithLychee(urls, round, { directory = 'lychee', execu
   return { report: JSON.parse(await readFile(`${stem}.json`, 'utf8')), exitCode: run.code };
 }
 
-export async function retryTransientLinks(result, { check = checkWithLychee, wait = sleep } = {}) {
+export async function retryTransientLinks(result, { check = checkWithLychee, checkHttp1 = checkWithHttp1, wait = sleep } = {}) {
   const grouped = new Map();
   for (const issue of result.failures) {
     if (!grouped.has(issue.url)) grouped.set(issue.url, []);
     grouped.get(issue.url).push(issue);
   }
-  const candidates = [...grouped].filter(([url, issues]) => /^https?:\/\//.test(url) && issues.every(issue => isTransientHttp(issue.code)) && !result.blocked.some(issue => issue.url === url));
+  const candidates = [...grouped].filter(([url, issues]) => /^https?:\/\//.test(url) && issues.every(isRetryableFailure) && !result.blocked.some(issue => issue.url === url));
   // A broad outage must not consume the entire job budget. Unselected failures
   // remain blocking and are reported; each round also has a 90-second deadline.
   const states = new Map(candidates.slice(0, 50).map(([url, issues]) => [url, {
     ...issues[0], sources: new Set(issues.flatMap(issue => [...issue.sources])),
     occurrences: issues.reduce((sum, issue) => sum + issue.occurrences, 0),
-    initialCodes: [...new Set(issues.map(issue => issue.code))], attempts: []
+    initialCodes: [...new Set(issues.map(issue => issue.code ?? issue.text))], attempts: [],
+    transport: issues.some(isHttp2ProtocolError) ? 'HTTP/1.1' : undefined
   }]));
   let pending = [...states.keys()];
   let retryError;
@@ -82,14 +85,21 @@ export async function retryTransientLinks(result, { check = checkWithLychee, wai
     if (!pending.length) break;
     try {
       await wait(delay);
-      const { report, exitCode } = await check(pending, index + 1);
-      const responses = validateRetryReport(report, pending, exitCode);
-      for (const [url, status] of responses) {
-        const item = states.get(url);
-        item.attempts.push({ round: index + 1, code: status.code, text: status.text });
-        Object.assign(item, { code: status.code, text: status.text, recovered: status.success });
+      // Share the existing 50-URL/two-round budget. A terminal HTTP or TLS/DNS
+      // failure cannot gain an exception by sharing a URL with an HTTP/2 error.
+      const batches = [undefined, 'HTTP/1.1'].map(transport => ({ transport, urls: pending.filter(url => states.get(url).transport === transport) }));
+      for (const { transport, urls } of batches) {
+        if (!urls.length) continue;
+        const { report, exitCode } = await (transport ? checkHttp1 : check)(urls, index + 1);
+        const responses = validateRetryReport(report, urls, exitCode);
+        for (const [url, status] of responses) {
+          const item = states.get(url);
+          item.attempts.push({ round: index + 1, code: status.code, text: status.text, transport });
+          Object.assign(item, { code: status.code, text: status.text, details: status.details, recovered: status.success });
+          if (isHttp2ProtocolError(status)) item.transport = 'HTTP/1.1';
+        }
       }
-      pending = pending.filter(url => !states.get(url).recovered && isTransientHttp(states.get(url).code));
+      pending = pending.filter(url => !states.get(url).recovered && isRetryableFailure(states.get(url)));
     } catch (error) { retryError = error.message; break; }
   }
   const recovered = [...states.values()].filter(item => item.recovered);

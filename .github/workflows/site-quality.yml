@@ -69,7 +69,7 @@ jobs:
           LC_ALL=C sort -u lychee/all-links.txt > lychee/urls.txt
           test -s lychee/urls.txt
       - name: Verify link retries with the installed scanner
-        run: node --test scripts/test-link-retry-integration.mjs
+        run: node --test scripts/test-link-retry-integration.mjs scripts/test-http1-links.mjs
       - name: Check all links and retain raw responses
         id: links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
@@ -79,7 +79,7 @@ jobs:
           format: json
           output: lychee/results.json
           jobSummary: false
-          # The required next step rechecks transient HTTP failures, enforces
+          # The required next step rechecks transient HTTP/protocol failures, enforces
           # every unresolved error, and reports reviewed blocks as unverified.
           fail: false
           failIfEmpty: true
