@@ -438,7 +438,7 @@ function page({ title, description, path, active = "", body, schema = [], lang =
   const scripts = isHome ? [...pageScripts, `/assets/js/home-magic.js?v=${homeAssetVersion}`] : pageScripts;
   const identitySurface = ["/about/", "/en/about/", "/credentials/", "/en/credentials/", "/media-kit/", "/en/media-kit/"].includes(path) || /^(\/en)?\/notes\//.test(path) || /^(\/en)?\/projects\/naqada-directory\/$/.test(path);
   if (["/", "/en/", "/google-ads/", "/en/google-ads/", "/credentials/", "/en/credentials/"].includes(path)) {
-    stylesheets = [...stylesheets, "/assets/css/google-partner.css?v=20261114.2"];
+    stylesheets = [...stylesheets, "/assets/css/google-partner.css?v=20261202.1"];
     modified = latestRevision(modified, googlePartnerBadgeRevision);
   }
   if (identitySurface) {
