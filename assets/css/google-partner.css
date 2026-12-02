@@ -46,10 +46,10 @@
 
 .google-partner-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 27%);
-  grid-template-areas: "copy badge";
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 25%);
+  grid-template-areas: "heading badge" "details badge" "notice badge";
   align-items: center;
-  gap: clamp(1rem, 3vw, 2rem);
+  gap: .8rem clamp(1rem, 3vw, 2rem);
   margin-block: clamp(1.65rem, 4vw, 3.1rem);
   padding: clamp(1rem, 3.4vw, 2.25rem);
   border: 1px solid var(--line-strong);
@@ -59,11 +59,12 @@
 }
 
 [dir="ltr"] .google-partner-panel {
-  grid-template-columns: minmax(15rem, 27%) minmax(0, 1fr);
-  grid-template-areas: "badge copy";
+  grid-template-columns: minmax(15rem, 25%) minmax(0, 1fr);
+  grid-template-areas: "badge heading" "badge details" "badge notice";
 }
 
-.google-partner-panel__copy { grid-area: copy; min-width: 0; }
+.google-partner-panel__heading { grid-area: heading; min-width: 0; }
+.google-partner-panel__details { grid-area: details; min-width: 0; }
 .google-partner-panel__name {
   margin: 0 0 .35rem;
   color: var(--text-soft);
@@ -88,13 +89,39 @@
 }
 .google-partner-panel__description {
   max-width: 64ch;
-  margin: .65rem 0 0;
+  margin: 0;
   color: var(--text-soft);
+  line-height: 1.7;
 }
-.google-partner-panel__verify { margin-block: .95rem 1rem; }
+.google-partner-panel__verify {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block-start: .65rem;
+  padding: .4rem .85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.google-partner-panel__verify:hover { background: var(--surface-3); }
+.google-partner-panel__verify:focus-visible {
+  outline: 2px solid var(--home-accent, var(--primary));
+  outline-offset: 3px;
+}
+.google-partner-panel > .google-partner-seo-notice {
+  grid-area: notice;
+  padding: .65rem 0 0;
+  border-inline-start: 0;
+  border-top: 1px solid var(--line);
+  font-size: .875rem;
+}
 .google-partner-badge--panel {
   --partner-badge-width: 112px;
-  --partner-clear-space: 55px;
+  --partner-clear-space: calc(var(--partner-badge-width) / 2);
   grid-area: badge;
   border-right: 1px solid var(--line);
 }
@@ -147,14 +174,42 @@
 }
 
 @media (max-width: 760px) {
-  .google-partner-panel,
+  .google-partner-panel {
+    --partner-panel-padding: .875rem;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "heading badge" "details details" "notice notice";
+    gap: .75rem 0;
+    padding: 0 var(--partner-panel-padding) var(--partner-panel-padding);
+  }
   [dir="ltr"] .google-partner-panel {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "copy" "badge";
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "badge heading" "details details" "notice notice";
   }
   .google-partner-badge--panel {
+    --partner-badge-width: 108px;
+    --partner-clear-space: 52px;
     border-right: 0;
-    border-top: 1px solid var(--line);
+  }
+  .google-partner-badge--panel .google-partner-badge__link {
+    padding-left: calc(var(--partner-clear-space) - var(--partner-panel-padding));
+  }
+  .google-partner-panel__name {
+    margin-bottom: .35rem;
+    font-size: .875rem;
+    line-height: 1.55;
+  }
+  .google-partner-panel__title {
+    display: grid;
+    justify-items: start;
+    gap: .3rem;
+    font-size: clamp(1.125rem, 4.8vw, 1.6rem);
+  }
+  .google-partner-panel__title bdi {
+    font-size: .875rem;
+    text-align: end;
+  }
+  .google-partner-panel__divider {
+    display: none;
   }
   .id-hero--partner .id-hero-grid,
   [dir="ltr"] .id-hero--partner .id-hero-grid {
@@ -166,7 +221,18 @@
   [dir="ltr"] .google-partner-badge--identity { justify-self: start; }
 }
 
-@media (max-width: 480px) {
-  .google-partner-panel__title { display: grid; justify-items: start; gap: .3rem; }
-  .google-partner-panel__divider { display: none; }
+@media (max-width: 380px) {
+  .google-partner-panel__title bdi { font-size: .8125rem; }
+}
+
+@media (max-width: 350px) {
+  .google-partner-panel,
+  [dir="ltr"] .google-partner-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "badge" "details" "notice";
+    padding-top: var(--partner-panel-padding);
+  }
+  .google-partner-badge--panel .google-partner-badge__link {
+    padding-left: var(--partner-clear-space);
+  }
 }
