@@ -87,14 +87,15 @@ test('real TLS/ALPN: malformed HTTP/2 fails, HTTP/1.1 recovers with certificate 
   const directory = await mkdtemp(join(tmpdir(), 'http2-alpn-'));
   const certPath = join(directory, 'cert.pem'), keyPath = join(directory, 'key.pem');
   await promisify(execFile)('openssl', ['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', keyPath, '-out', certPath, '-days', '1', '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,IP:127.0.0.1']);
-  const http = createServer((_, res) => { res.writeHead(200); res.end('verified fixture'); });
   const negotiated = [];
+  // Count application traffic, not TLS handshakes: some TLS/curl versions
+  // complete the server handshake before the client rejects its certificate.
+  const http = createServer((_, res) => { negotiated.push('http/1.1'); res.writeHead(200); res.end('verified fixture'); });
   const sockets = new Set();
   const server = createTlsServer({ key: await readFile(keyPath), cert: await readFile(certPath), ALPNProtocols: ['h2', 'http/1.1'] }, socket => {
-    negotiated.push(socket.alpnProtocol);
     if (socket.alpnProtocol === 'h2') {
       // A SETTINGS frame on stream 1 violates HTTP/2 (SETTINGS must use 0).
-      socket.once('data', () => socket.end(Buffer.from('000000040000000001', 'hex')));
+      socket.once('data', () => { negotiated.push('h2'); socket.end(Buffer.from('000000040000000001', 'hex')); });
     } else http.emit('connection', socket);
   });
   server.on('connection', socket => { sockets.add(socket); socket.once('close', () => sockets.delete(socket)); });
@@ -106,6 +107,7 @@ test('real TLS/ALPN: malformed HTTP/2 fails, HTTP/1.1 recovers with certificate 
     const untrusted = await checkWithHttp1([link], 'untrusted', { directory });
     assert.equal(untrusted.report.successful, 0);
     assert.match(untrusted.report.error_map.inventory[0].status.text, /curl 60/);
+    assert.deepEqual(negotiated, []);
     process.env.CURL_CA_BUNDLE = certPath;
     await assert.rejects(promisify(execFile)('curl', ['--disable', '--http2', '--silent', '--show-error', '--max-time', '5', link]), error => [16, 92].includes(error.code));
     // Replay the exact structured Lychee diagnostic retained from the real CI
