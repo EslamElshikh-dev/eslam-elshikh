@@ -433,7 +433,7 @@ function footer(language = "ar") {
 
 function page({ title, description, path, active = "", body, schema = [], lang = "ar", type = "website", published, modified, image, keywords = [], articleSection = "", stylesheets = [], pageScripts = [], preloadImage = "", robots }) {
   const isHome = path === "/" || path === "/en/";
-  const homeAssetVersion = "20261021.1";
+  const homeAssetVersion = "20261130.1";
   const pageBody = isHome ? `<div class="home-crafted" data-home-crafted>${body}</div>` : body;
   const scripts = isHome ? [...pageScripts, `/assets/js/home-magic.js?v=${homeAssetVersion}`] : pageScripts;
   const identitySurface = ["/about/", "/en/about/", "/credentials/", "/en/credentials/", "/media-kit/", "/en/media-kit/"].includes(path) || /^(\/en)?\/notes\//.test(path) || /^(\/en)?\/projects\/naqada-directory\/$/.test(path);
