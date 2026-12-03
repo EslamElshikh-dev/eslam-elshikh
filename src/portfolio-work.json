@@ -1,0 +1,4910 @@
+{
+  "labels": {
+    "web": {
+      "ar": "المواقع",
+      "en": "Websites"
+    },
+    "systems": {
+      "ar": "الأنظمة واللوحات",
+      "en": "Systems and dashboards"
+    },
+    "ads": {
+      "ar": "الإعلانات",
+      "en": "Advertising"
+    },
+    "maps": {
+      "ar": "خرائط Google",
+      "en": "Google Maps"
+    }
+  },
+  "cases": [
+    {
+      "id": "sama",
+      "featured": true,
+      "title": {
+        "ar": "سما سكان للأشعة",
+        "en": "Sama Scan Radiology Centre"
+      },
+      "sector": {
+        "ar": "رعاية صحية · الرياض",
+        "en": "Healthcare · Riyadh"
+      },
+      "intro": {
+        "ar": "تجربة تربط معرفة الفحص والتواصل بمتابعة الطلب داخل المركز.",
+        "en": "Exam information and booking requests connect to the reception team’s follow-up workflow."
+      },
+      "need": {
+        "ar": "الزائر يحتاج فهم الفحص والسعر وخطوة التواصل، بينما يحتاج الاستقبال مسارًا واضحًا لمتابعة الطلبات والمواعيد.",
+        "en": "Patients need to understand the examination and its price. Reception needs to track each request and appointment."
+      },
+      "work": {
+        "ar": "صممت صفحات الفحوصات والأسعار والتواصل. توضح جولة نظام الاستقبال ببيانات عرض كيف ينتقل الطلب إلى الموعد والمتابعة.",
+        "en": "I built examination, pricing and contact pages. The public reception tour uses sample data to show requests moving into booking and follow-up."
+      },
+      "tags": [
+        "web",
+        "systems",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "دراسة الحالة",
+            "en": "Case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/sama-scan/"
+        },
+        {
+          "label": {
+            "ar": "موقع المركز",
+            "en": "Centre website"
+          },
+          "url": "https://samascan.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف المركز على الخرائط",
+            "en": "Centre on Google Maps"
+          },
+          "url": "https://maps.google.com/maps?cid=249734721661275541"
+        },
+        {
+          "label": {
+            "ar": "جولة نظام الاستقبال",
+            "en": "Reception system tour"
+          },
+          "url": "https://www.eslam-elshikh.com/products/sama-scan-control-center/"
+        }
+      ]
+    },
+    {
+      "id": "tawod",
+      "featured": true,
+      "title": {
+        "ar": "تعاود للمقاولات والصيانة",
+        "en": "Tawod Contracting and Maintenance"
+      },
+      "sector": {
+        "ar": "مقاولات وصيانة · السعودية",
+        "en": "Construction and maintenance · Saudi Arabia"
+      },
+      "intro": {
+        "ar": "عرض المشاريع والمقاولات والخدمات، مع صفحات تواصل مناسبة لنوع الطلب.",
+        "en": "Dedicated paths for construction and facilities enquiries connect local service pages with search campaigns."
+      },
+      "need": {
+        "ar": "متطلبات البناء والتشطيب تختلف عن الصيانة. العميل يحتاج مدخلًا واضحًا لكل خدمة، وفريق الشركة يحتاج فرز الاستفسارات.",
+        "en": "Construction and finishing enquiries differ from maintenance requests. Visitors need a clear route to the right service."
+      },
+      "work": {
+        "ar": "صممت صفحات المقاولات والصيانة وطلب عرض السعر. تعرض جولة مركز القيادة المنشورة مسار الاستفسار والمبيعات ببيانات توضيحية.",
+        "en": "I built the contracting, maintenance and quote-request pages. A published product tour demonstrates the sales workflow with sample data."
+      },
+      "tags": [
+        "web",
+        "maps",
+        "systems"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "دراسة الحالة",
+            "en": "Case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/tawod-contracting/"
+        },
+        {
+          "label": {
+            "ar": "موقع تعاود",
+            "en": "Tawod website"
+          },
+          "url": "https://tawodco.com/"
+        },
+        {
+          "label": {
+            "ar": "الصيانة والتشغيل",
+            "en": "Maintenance and operations"
+          },
+          "url": "https://tawodco.com/maintenance/"
+        },
+        {
+          "label": {
+            "ar": "جولة نظام تعاود",
+            "en": "Tawod product tour"
+          },
+          "url": "https://www.eslam-elshikh.com/products/tawod-control-center/"
+        }
+      ]
+    },
+    {
+      "id": "maqliya",
+      "featured": true,
+      "title": {
+        "ar": "مقلية",
+        "en": "Maqliya"
+      },
+      "sector": {
+        "ar": "أغذية ومنيو · الرياض",
+        "en": "Food and menus · Riyadh"
+      },
+      "intro": {
+        "ar": "منيو مصوّر يتيح البحث عن الأصناف واستكشافها مع مساعد لُقيمة.",
+        "en": "A searchable visual menu with Luqayma, a guide to the dishes."
+      },
+      "need": {
+        "ar": "الزائر يحتاج أن يجد الصنف المناسب ويتعرّف على خياراته وسعره من الجوال.",
+        "en": "Guests need to find dishes, check options and see prices from a phone."
+      },
+      "work": {
+        "ar": "صممت تجربة تصفح الأصناف والأسعار والصور والانتقال بين أقسام المنيو، مع مساعد للأصناف يظهر في الواجهة العامة.",
+        "en": "I designed the category navigation, dish photography layout and price display, with a menu assistant on the public website."
+      },
+      "tags": [
+        "web",
+        "systems",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "جرّب الموقع والمنيو",
+            "en": "Website and menu"
+          },
+          "url": "https://maqliya.vercel.app/"
+        }
+      ]
+    },
+    {
+      "id": "kermez",
+      "featured": true,
+      "title": {
+        "ar": "كرمز كافيه",
+        "en": "Kermez Café"
+      },
+      "sector": {
+        "ar": "ضيافة · الرياض",
+        "en": "Hospitality · Riyadh"
+      },
+      "intro": {
+        "ar": "منيو يقدر الفريق يحدّثه، ونظام ينظّم الطلبات والمخزون والمتابعة.",
+        "en": "Customers browse the menu while the café team manages updates, orders and stock."
+      },
+      "need": {
+        "ar": "احتاج المقهى واجهة للزيارة والاستفسار، ولوحة تدير مهام التشغيل اليومية وتحديث القائمة.",
+        "en": "The café needed an accessible route to visit or enquire, and a way for staff to update the menu and run daily operations."
+      },
+      "work": {
+        "ar": "موقع ومنيو قابل للإدارة، ونظام للطلبات والعملاء والمخزون والتقارير، ومساعد كرموزة ومسار لاستفسار الحجز.",
+        "en": "I developed the site, editable menu and a system covering orders, customers, inventory and reports, with the Kermouza assistant and a booking enquiry path."
+      },
+      "tags": [
+        "web",
+        "systems",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "دراسة الحالة",
+            "en": "Case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/kermez-cafe/"
+        },
+        {
+          "label": {
+            "ar": "استكشف الموقع",
+            "en": "Café website"
+          },
+          "url": "https://kermez-cafe.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "جولة نظام المقهى",
+            "en": "Café operations tour"
+          },
+          "url": "https://www.eslam-elshikh.com/products/kermez-control-center/"
+        }
+      ]
+    },
+    {
+      "id": "bowdy",
+      "featured": false,
+      "title": {
+        "ar": "Bowdy Labs",
+        "en": "Bowdy Labs"
+      },
+      "sector": {
+        "ar": "تقنية وخدمات أعمال · الرياض",
+        "en": "Technology and business services · Riyadh"
+      },
+      "intro": {
+        "ar": "معرض خدمات تقني عربي وإنجليزي، مع صفحات للحلول ومسار للتواصل.",
+        "en": "A bilingual services website and search campaigns for web, CRM and customer support work."
+      },
+      "need": {
+        "ar": "زوار الموقع يحتاجون فهم الفرق بين تطوير موقع، ونظام CRM، ومساعد خدمة عملاء.",
+        "en": "Visitors need to distinguish website development, CRM systems and customer support assistants."
+      },
+      "work": {
+        "ar": "طورت الهوية الرقمية وصفحات عربية وإنجليزية للحلول التقنية، مع مسارات للاستفسار عن المواقع وأنظمة CRM والمساعدات الرقمية.",
+        "en": "I developed the digital identity, bilingual solution pages and enquiry paths for websites, CRM systems and digital assistants."
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع Bowdy Labs",
+            "en": "Bowdy Labs website"
+          },
+          "url": "https://bowdylabs.com/"
+        },
+        {
+          "label": {
+            "ar": "المستودع",
+            "en": "Public repository"
+          },
+          "url": "https://github.com/EslamElshikh-dev/bowdy-labs"
+        }
+      ]
+    },
+    {
+      "id": "directories",
+      "featured": false,
+      "title": {
+        "ar": "دليلا نقادة والعسيرات",
+        "en": "Naqada and Al Usayrat Directories"
+      },
+      "sector": {
+        "ar": "منصات مجتمعية · مصر",
+        "en": "Community platforms · Egypt"
+      },
+      "intro": {
+        "ar": "مدخل مجتمعي للأنشطة والقرى والفرص المحلية.",
+        "en": "A community starting point for businesses, villages and local opportunities."
+      },
+      "need": {
+        "ar": "معلومات الأنشطة المحلية والفرص متفرقة وتتغير، ويحتاج الأهالي طريقة واحدة للبحث والإبلاغ عن النقص.",
+        "en": "Business details, village information and opportunities change over time. Residents need a place to search and report gaps."
+      },
+      "work": {
+        "ar": "بنيت دليلين محليين بصفحات للأنشطة وفرص العمل والبحث عن الخدمات في نقادة والعسيرات.",
+        "en": "I built two local directories with public business listings, job opportunities and service search for Naqada and Al Usayrat."
+      },
+      "tags": [
+        "web",
+        "systems"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "دليل نقادة",
+            "en": "Naqada Directory"
+          },
+          "url": "https://naqada-directory.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "دليل العسيرات",
+            "en": "Al Usayrat Directory"
+          },
+          "url": "https://usayrat.online/"
+        }
+      ]
+    },
+    {
+      "id": "local-ad-delivery",
+      "featured": false,
+      "title": {
+        "ar": "من الإعلان إلى صفحة الخدمة",
+        "en": "From search ad to service page"
+      },
+      "sector": {
+        "ar": "إعلانات البحث",
+        "en": "Search advertising"
+      },
+      "intro": {
+        "ar": "نموذج من أعمال تجهيز الإعلان ومسار التواصل لأنشطة محلية.",
+        "en": "A representative example of preparing a search ad and its enquiry path."
+      },
+      "need": {
+        "ar": "زائر يبحث عن خدمة محددة ويحتاج الوصول من الإعلان إلى خيارات التواصل المناسبة.",
+        "en": "A person who searches for a specific service needs a relevant page and a clear way to get in touch."
+      },
+      "work": {
+        "ar": "يشمل نطاق العمل صياغة الإعلان، ومطابقة رسالته مع صفحة الخدمة، ومراجعة مسار التواصل. تُعرض أعمال الإعلانات مجمعة حسب نوع التنفيذ.",
+        "en": "The work includes ad copy, landing-page alignment and reviewing the enquiry path. The advertising register groups work by delivery type."
+      },
+      "tags": [
+        "ads"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "خدمة إدارة إعلانات Google",
+            "en": "Google Ads management"
+          },
+          "url": "https://www.eslam-elshikh.com/google-ads/"
+        }
+      ]
+    },
+    {
+      "id": "ghaith",
+      "featured": false,
+      "title": {
+        "ar": "أبو غيث للحدادة والساندوتش بانل",
+        "en": "Abu Ghaith Metalwork and Sandwich Panels"
+      },
+      "sector": {
+        "ar": "خدمات صناعية · الرياض",
+        "en": "Industrial services · Riyadh"
+      },
+      "intro": {
+        "ar": "موقع وملف تجاري ومحتوى منتجات لخدمات الحدادة والساندوتش بانل.",
+        "en": "A service website, business listing and product materials for metalwork and sandwich panels."
+      },
+      "need": {
+        "ar": "العميل يحتاج فهم الفروق بين نوع التركيب واستخداماته والوصول إلى وسيلة الاستفسار.",
+        "en": "Prospective clients need to see panel uses, installation options and an enquiry route."
+      },
+      "work": {
+        "ar": "طورت صفحات خدمات الحدادة والساندوتش بانل، وعرض الأعمال وربطته بالملف التجاري المنشور.",
+        "en": "I developed the metalwork and sandwich-panel service pages and connected the project gallery with the public business listing."
+      },
+      "tags": [
+        "web",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع أبو غيث",
+            "en": "Abu Ghaith website"
+          },
+          "url": "https://abu-ghaith-haddad-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف النشاط",
+            "en": "Business on Google Maps"
+          },
+          "url": "https://maps.google.com/maps?cid=11492642801654205914"
+        }
+      ]
+    },
+    {
+      "id": "electric",
+      "featured": false,
+      "title": {
+        "ar": "كهربائي يوسف وإنارة حديثة",
+        "en": "Youssef Electrical and Modern Lighting"
+      },
+      "sector": {
+        "ar": "خدمات ميدانية · الرياض",
+        "en": "Field services · Riyadh"
+      },
+      "intro": {
+        "ar": "واجهة خدمات وملف تجاري بمحتوى مخصص للأعمال الميدانية.",
+        "en": "A lighting and electrical services website with visual content for the local business listing."
+      },
+      "need": {
+        "ar": "يحتاج الباحث المحلي أن يرى نطاق الخدمات والأعمال المشابهة قبل الاتصال.",
+        "en": "Local customers need to see the services available and examples of comparable work before calling."
+      },
+      "work": {
+        "ar": "موقع يشرح الخدمات وخطوة التواصل ومواد مرئية مخصصة للملف التجاري.",
+        "en": "I developed the service and contact pages and prepared visual materials for the business listing."
+      },
+      "tags": [
+        "web",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع النشاط",
+            "en": "Business website"
+          },
+          "url": "https://youssef-electrician.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف النشاط",
+            "en": "Business on Google Maps"
+          },
+          "url": "https://maps.google.com/maps?cid=12934607898949691811"
+        }
+      ]
+    },
+    {
+      "id": "yesi",
+      "featured": false,
+      "title": {
+        "ar": "نجار يسي",
+        "en": "Yessi Carpentry"
+      },
+      "sector": {
+        "ar": "نجارة وديكور · الرياض",
+        "en": "Carpentry and décor · Riyadh"
+      },
+      "intro": {
+        "ar": "موقع نجارة محلي يشرح الخدمات ويقود الزائر إلى الاستفسار.",
+        "en": "A local carpentry website that explains the services and leads visitors to an enquiry."
+      },
+      "need": {
+        "ar": "طلبات النجارة تحتاج توجيه الزائر بسرعة إلى الخدمة المناسبة ووسيلة الاتصال.",
+        "en": "Customers need a direct route from a carpentry service to a relevant enquiry."
+      },
+      "work": {
+        "ar": "طورت عرض الخدمات والأعمال ومسار طلب التفاصيل من الجوال.",
+        "en": "I developed the service and project pages and a mobile enquiry path."
+      },
+      "tags": [
+        "web",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع نجار يسي",
+            "en": "Yessi Carpentry website"
+          },
+          "url": "https://najjar-yessi-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "id": "yasser",
+      "featured": false,
+      "title": {
+        "ar": "ياسر عبدالحكيم",
+        "en": "Yasser Abdelhakeem"
+      },
+      "sector": {
+        "ar": "تصوير وصناعة محتوى · الرياض",
+        "en": "Photography and visual content · Riyadh"
+      },
+      "intro": {
+        "ar": "محفظة تصوير وخدمات مع عرض صور متجاوب للعميل على الجوال.",
+        "en": "A mobile photography portfolio with service pages for shoots, product work and events."
+      },
+      "need": {
+        "ar": "صاحب النشاط يحتاج معرض صور واضحًا، مع صفحة مفهومة للأشخاص الباحثين عن جلسات أو تصوير منتجات أو فعاليات.",
+        "en": "Prospective clients need to browse photographs and identify an appropriate service on their phones."
+      },
+      "work": {
+        "ar": "موقع للتصوير وخدماته، وتحديثات للصور على الجوال وبيانات البحث المحلي وربط الملف التجاري.",
+        "en": "I developed the photography portfolio and service pages, refined the mobile gallery, and linked the site with local search information and the business listing."
+      },
+      "tags": [
+        "web",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "محفظة التصوير",
+            "en": "Photography portfolio"
+          },
+          "url": "https://yasser-abdelhakeem.vercel.app/"
+        }
+      ]
+    },
+    {
+      "id": "nargis",
+      "featured": false,
+      "title": {
+        "ar": "النرجس للألمنيوم والزجاج",
+        "en": "Al Nargis Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "خدمات محلية · الرياض",
+        "en": "Local services · Riyadh"
+      },
+      "intro": {
+        "ar": "موقع خدمات وملف تجاري لإبراز الألمنيوم والزجاج والمرايا.",
+        "en": "A local services website covering aluminium, glass and mirror work."
+      },
+      "need": {
+        "ar": "يحتاج النشاط عرض خدماته بطريقة تميّزه عن نتائج عامة للألمنيوم والزجاج في الرياض.",
+        "en": "The business needs to distinguish its services when people search locally for aluminium and glass work."
+      },
+      "work": {
+        "ar": "موقع يربط عرض الخدمات بالتواصل، مع عمل على حضور النشاط في الخرائط.",
+        "en": "I developed the site and its enquiry paths and worked on the business’s presence on Google Maps."
+      },
+      "tags": [
+        "web",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع النرجس",
+            "en": "Al Nargis website"
+          },
+          "url": "https://nargis-aluminium-glass.vercel.app/"
+        }
+      ]
+    },
+    {
+      "id": "samir",
+      "featured": false,
+      "title": {
+        "ar": "سمير للألمنيوم والزجاج",
+        "en": "Samir Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "الألمنيوم والزجاج · الرياض",
+        "en": "Aluminium and glass · Riyadh"
+      },
+      "intro": {
+        "ar": "موقع خدمات مع ملف النشاط ومواد بصرية للعمل الميداني.",
+        "en": "A field-services website supported by business profile and visual identity work."
+      },
+      "need": {
+        "ar": "صاحب النشاط يحتاج عرض خدماته والتحويل من البحث المحلي إلى التواصل.",
+        "en": "Visitors need to understand the service range and contact the business from local search."
+      },
+      "work": {
+        "ar": "طورت صفحات الموقع وطرق عرض أعمال الألمنيوم والزجاج والمرايا والتواصل من الجوال.",
+        "en": "I developed the website, including aluminium, glass and mirror work and a mobile enquiry path."
+      },
+      "tags": [
+        "web",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع سمير",
+            "en": "Samir website"
+          },
+          "url": "https://samir-aluminum-glass.vercel.app/"
+        }
+      ]
+    },
+    {
+      "id": "shamikh",
+      "featured": false,
+      "title": {
+        "ar": "أبو شامخ للكهرباء والسباكة",
+        "en": "Abu Shamikh Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "خدمات ميدانية · الرياض",
+        "en": "Field services · Riyadh"
+      },
+      "intro": {
+        "ar": "موقع خدمات ومنشورات تربط أعمال الكهرباء والسباكة بالحضور المحلي.",
+        "en": "Mobile service pages and business profile posts for electrical and plumbing services."
+      },
+      "need": {
+        "ar": "الباحث عن خدمة منزلية يحتاج فهم نطاق العمل وخطوة طلب الخدمة على الجوال.",
+        "en": "A homeowner needs to identify the services available and make an enquiry from a phone."
+      },
+      "work": {
+        "ar": "نشر موقع للخدمات وإعداد منشورات مخصصة للملف التجاري.",
+        "en": "I published the services website and prepared posts tailored to the business listing."
+      },
+      "tags": [
+        "web",
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع أبو شامخ",
+            "en": "Abu Shamikh website"
+          },
+          "url": "https://abu-shamikh-riyadh.vercel.app/"
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "key": "abu-ayman-riyadh.vercel.app",
+      "url": "https://abu-ayman-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو أيمن للكهرباء والسباكة",
+        "en": "Abu Ayman Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-ayman-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-ayham-riyadh.vercel.app",
+      "url": "https://abu-ayham-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو أيهم لمقاولات السباكة والكهرباء",
+        "en": "Abu Ayham Plumbing and Electrical Contracting"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-ayham-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "gypsum-abu-ibrahim.vercel.app",
+      "url": "https://gypsum-abu-ibrahim.vercel.app/",
+      "title": {
+        "ar": "أبو إبراهيم للجبس بورد",
+        "en": "Abu Ibrahim Gypsum Board"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://gypsum-abu-ibrahim.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "najjar-abu-jojo.vercel.app",
+      "url": "https://najjar-abu-jojo.vercel.app/",
+      "title": {
+        "ar": "أبو جوجو للنجارة",
+        "en": "Abu Jojo Carpentry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://najjar-abu-jojo.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-habib-alarid.vercel.app",
+      "url": "https://abu-habib-alarid.vercel.app/",
+      "title": {
+        "ar": "أبو حبيب كهربائي العارض",
+        "en": "Abu Habib Electrician, Al Arid"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-habib-alarid.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-habib-electric-plumbing.vercel.app",
+      "url": "https://abu-habib-electric-plumbing.vercel.app/",
+      "title": {
+        "ar": "أبو حبيب للكهرباء والسباكة",
+        "en": "Abu Habib Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-habib-electric-plumbing.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-shamikh-riyadh.vercel.app",
+      "url": "https://abu-shamikh-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو شامخ للكهرباء والسباكة",
+        "en": "Abu Shamikh Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-shamikh-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "almoqawel-abu-mohammed.vercel.app",
+      "url": "https://almoqawel-abu-mohammed.vercel.app/",
+      "title": {
+        "ar": "أبو محمد العتيبي للمقاولات والهدم والحفر",
+        "en": "Abu Mohammed Al Otaibi Contracting and Excavation"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://almoqawel-abu-mohammed.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-musa-carpenter-riyadh.vercel.app",
+      "url": "https://abu-musa-carpenter-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو موسى للنجارة وتفصيل وصيانة الديكور",
+        "en": "Abu Musa Carpentry and Décor Repair"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-musa-carpenter-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-naeem-riyadh.vercel.app",
+      "url": "https://abu-naeem-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو نعيم للسيراميك والرخام",
+        "en": "Abu Naeem Ceramics and Marble"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-naeem-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-hajar-riyadh.vercel.app",
+      "url": "https://abu-hajar-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو هاجر للكهرباء والسباكة",
+        "en": "Abu Hajar Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-hajar-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "anas-electrician-plumber-riyadh.vercel.app",
+      "url": "https://anas-electrician-plumber-riyadh.vercel.app/",
+      "title": {
+        "ar": "أنس للكهرباء والسباكة",
+        "en": "Anas Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://anas-electrician-plumber-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "elif-salon.vercel.app",
+      "url": "https://elif-salon.vercel.app/",
+      "title": {
+        "ar": "إليف للتزيين",
+        "en": "Elif Salon"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://elif-salon.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "althiqa-riyadh-0505782716.vercel.app",
+      "url": "https://althiqa-riyadh-0505782716.vercel.app/",
+      "title": {
+        "ar": "الثقة للتشغيل والصيانة — إصدار الرياض",
+        "en": "Al Thiqa Operations and Maintenance, Riyadh"
+      },
+      "sector": {
+        "ar": "الصيانة والتشغيل",
+        "en": "Maintenance and operations"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://althiqa-riyadh-0505782716.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "alfaqih-electrician-plumber.vercel.app",
+      "url": "https://alfaqih-electrician-plumber.vercel.app/",
+      "title": {
+        "ar": "الفقيه للكهرباء والسباكة",
+        "en": "Al Faqih Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alfaqih-electrician-plumber.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "eslam-elshikh.com",
+      "url": "https://www.eslam-elshikh.com/",
+      "title": {
+        "ar": "الموقع المهني لإسلام الشيخ",
+        "en": "Eslam Elshikh’s Professional Portfolio"
+      },
+      "sector": {
+        "ar": "المنصات والحلول الرقمية",
+        "en": "Platforms and software"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://www.eslam-elshikh.com/"
+        }
+      ]
+    },
+    {
+      "key": "nargis-aluminium-glass.vercel.app",
+      "url": "https://nargis-aluminium-glass.vercel.app/",
+      "title": {
+        "ar": "النرجس للألمنيوم والزجاج والمرايا",
+        "en": "Al Nargis Aluminium, Glass and Mirrors"
+      },
+      "sector": {
+        "ar": "الألمنيوم والزجاج",
+        "en": "Aluminium and glass"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://nargis-aluminium-glass.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "alhadi-aluminium-riyadh.vercel.app",
+      "url": "https://alhadi-aluminium-riyadh.vercel.app/",
+      "title": {
+        "ar": "الهادي للألمنيوم والزجاج",
+        "en": "Al Hadi Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "الألمنيوم والزجاج",
+        "en": "Aluminium and glass"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alhadi-aluminium-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "dekorat-almamlakah.vercel.app",
+      "url": "https://dekorat-almamlakah.vercel.app/",
+      "title": {
+        "ar": "ديكورات المملكة",
+        "en": "Al Mamlakah Décor"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://dekorat-almamlakah.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "rukn-alshamel.vercel.app",
+      "url": "https://rukn-alshamel.vercel.app/",
+      "title": {
+        "ar": "ركن الشامل للديكورات وورق الجدران",
+        "en": "Rukn Al Shamel Décor and Wallpaper"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://rukn-alshamel.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "samir-aluminum-glass.vercel.app",
+      "url": "https://samir-aluminum-glass.vercel.app/",
+      "title": {
+        "ar": "سمير للألمنيوم والزجاج",
+        "en": "Samir Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "الألمنيوم والزجاج",
+        "en": "Aluminium and glass"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://samir-aluminum-glass.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "suna-alathar-sohag.vercel.app",
+      "url": "https://suna-alathar-sohag.vercel.app/",
+      "title": {
+        "ar": "صنّاع الأثر — سوهاج",
+        "en": "Suna Al Athar, Sohag"
+      },
+      "sector": {
+        "ar": "منصات ومبادرات مجتمعية",
+        "en": "Community platforms and initiatives"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://suna-alathar-sohag.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "binomair-riyadh.vercel.app",
+      "url": "https://binomair-riyadh.vercel.app/",
+      "title": {
+        "ar": "عبدالله بن عمير للنجارة والديكور",
+        "en": "Abdullah Bin Omair Carpentry and Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://binomair-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "azmi-carpentry-riyadh.vercel.app",
+      "url": "https://azmi-carpentry-riyadh.vercel.app/",
+      "title": {
+        "ar": "عزمي لصيانة النجارة وتصليح الديكور",
+        "en": "Azmi Carpentry and Décor Repair"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://azmi-carpentry-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "qasim-plumbing-riyadh.vercel.app",
+      "url": "https://qasim-plumbing-riyadh.vercel.app/",
+      "title": {
+        "ar": "قاسم للكهرباء والسباكة",
+        "en": "Qasim Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://qasim-plumbing-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "al-ethq-riyadh.vercel.app",
+      "url": "https://al-ethq-riyadh.vercel.app/",
+      "title": {
+        "ar": "مؤسسة العذق للنجارة والديكور الخشبي",
+        "en": "Al Ethq Carpentry and Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://al-ethq-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "medhat-aluminium-riyadh.vercel.app",
+      "url": "https://medhat-aluminium-riyadh.vercel.app/",
+      "title": {
+        "ar": "مدحت للألمنيوم والزجاج",
+        "en": "Medhat Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "الألمنيوم والزجاج",
+        "en": "Aluminium and glass"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://medhat-aluminium-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "dar-albadie-abha-center.vercel.app",
+      "url": "https://dar-albadie-abha-center.vercel.app/",
+      "title": {
+        "ar": "مركز دار البديع للحجامة — أبها",
+        "en": "Dar Al Badie Cupping Centre, Abha"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://dar-albadie-abha-center.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "dar-albadie-muhayil.vercel.app",
+      "url": "https://dar-albadie-muhayil.vercel.app/",
+      "title": {
+        "ar": "مركز دار البديع للحجامة — محايل",
+        "en": "Dar Al Badie Cupping Centre, Muhayil"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://dar-albadie-muhayil.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "maqliya.vercel.app",
+      "url": "https://maqliya.vercel.app/",
+      "title": {
+        "ar": "مقلية",
+        "en": "Maqliya"
+      },
+      "sector": {
+        "ar": "التجارة والخدمات الغذائية",
+        "en": "Retail and food services"
+      },
+      "tags": [
+        "maps",
+        "systems",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://maqliya.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abraj-almadinah-nursery.vercel.app",
+      "url": "https://abraj-almadinah-nursery.vercel.app/",
+      "title": {
+        "ar": "ممدوح مشتل أبراج المدينة",
+        "en": "Mamdouh’s Abraj Al Madinah Nursery"
+      },
+      "sector": {
+        "ar": "الحدائق والمناسبات",
+        "en": "Gardens and events"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abraj-almadinah-nursery.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "najar-wooden-decor-riyadh.vercel.app",
+      "url": "https://najar-wooden-decor-riyadh.vercel.app/",
+      "title": {
+        "ar": "نجار ديكور خشبي",
+        "en": "Wood Décor Carpenter"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://najar-wooden-decor-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "najjar-yessi-riyadh.vercel.app",
+      "url": "https://najjar-yessi-riyadh.vercel.app/",
+      "title": {
+        "ar": "نجار يسي",
+        "en": "Yessi Carpentry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://najjar-yessi-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "wahba-carpenter-riyadh.vercel.app",
+      "url": "https://wahba-carpenter-riyadh.vercel.app/",
+      "title": {
+        "ar": "وهبة النجار",
+        "en": "Wahba Carpentry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://wahba-carpenter-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "yasser-abdelhakeem.vercel.app",
+      "url": "https://yasser-abdelhakeem.vercel.app/",
+      "title": {
+        "ar": "ياسر عبدالحكيم للتصوير وصناعة المحتوى",
+        "en": "Yasser Abdelhakeem Photography and Visual Content"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://yasser-abdelhakeem.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "bowdylabs.com",
+      "url": "https://bowdylabs.com/",
+      "title": {
+        "ar": "BOWDY LABS",
+        "en": "Bowdy Labs"
+      },
+      "sector": {
+        "ar": "المنصات والحلول الرقمية",
+        "en": "Platforms and software"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://bowdylabs.com/"
+        }
+      ]
+    },
+    {
+      "key": "abuadm-carpenter.com",
+      "url": "https://abuadm-carpenter.com/",
+      "title": {
+        "ar": "أبو آدم لصيانة الديكور الخشبي",
+        "en": "Abu Adam Wood Décor Repair"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abuadm-carpenter.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=5329212634280123442"
+        }
+      ]
+    },
+    {
+      "key": "aboubraheemplumber.com",
+      "url": "https://aboubraheemplumber.com/",
+      "title": {
+        "ar": "أبو إبراهيم لخدمات السباكة",
+        "en": "Abu Ibrahim Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://aboubraheemplumber.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=17028658680128311280"
+        }
+      ]
+    },
+    {
+      "key": "abu-talin-electric-plumbing.vercel.app",
+      "url": "https://abu-talin-electric-plumbing.vercel.app/",
+      "title": {
+        "ar": "أبو تالين للكهرباء والسباكة",
+        "en": "Abu Talin Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-talin-electric-plumbing.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=18075557078216118211",
+      "url": "https://maps.google.com/maps?cid=18075557078216118211",
+      "title": {
+        "ar": "أبو حنين للنجارة",
+        "en": "Abu Hanin Carpentry"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=18075557078216118211"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=13918176190770485515",
+      "url": "https://maps.google.com/maps?cid=13918176190770485515",
+      "title": {
+        "ar": "أبو رائد لخدمات الدهانات",
+        "en": "Abu Raed Painting Services"
+      },
+      "sector": {
+        "ar": "دهانات وتشطيبات",
+        "en": "Painting and finishing"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=13918176190770485515"
+        }
+      ]
+    },
+    {
+      "key": "abu-raed-paint.vercel.app",
+      "url": "https://abu-raed-paint.vercel.app/",
+      "title": {
+        "ar": "أبو رائد للدهانات وورق الجدران",
+        "en": "Abu Raed Paint and Wallpaper"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-raed-paint.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abu-saleh-paints-riyadh.vercel.app",
+      "url": "https://abu-saleh-paints-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو صالح للدهانات وورق الجدران",
+        "en": "Abu Saleh Paint and Wallpaper"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-saleh-paints-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=6344461274912850870"
+        }
+      ]
+    },
+    {
+      "key": "abu-ghaith-haddad-riyadh.vercel.app",
+      "url": "https://abu-ghaith-haddad-riyadh.vercel.app/",
+      "title": {
+        "ar": "أبو غيث للحدادة والأبواب والنوافذ",
+        "en": "Abu Ghaith Metalwork, Doors and Windows"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-ghaith-haddad-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=11492642801654205914"
+        }
+      ]
+    },
+    {
+      "key": "njartafsel-khazaen.com",
+      "url": "https://njartafsel-khazaen.com/",
+      "title": {
+        "ar": "أبو فؤاد لتفصيل الخزائن الخشبية",
+        "en": "Abu Fouad Custom Wooden Cabinetry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://njartafsel-khazaen.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=11971171566477389147"
+        }
+      ]
+    },
+    {
+      "key": "abu-laith-electrician-plumber.vercel.app",
+      "url": "https://abu-laith-electrician-plumber.vercel.app/",
+      "title": {
+        "ar": "أبو ليث للكهرباء والسباكة",
+        "en": "Abu Laith Electrical and Plumbing"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-laith-electrician-plumber.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=13473435412033668842"
+        }
+      ]
+    },
+    {
+      "key": "abu-mohamed-plumbing.vercel.app",
+      "url": "https://abu-mohamed-plumbing.vercel.app/",
+      "title": {
+        "ar": "أبو محمد للسباكة والكهرباء",
+        "en": "Abu Mohammed Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abu-mohamed-plumbing.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "najaradecor.com",
+      "url": "https://najaradecor.com/",
+      "title": {
+        "ar": "أبو مريم للنجارة والديكور الخشبي",
+        "en": "Abu Mariam Carpentry and Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://najaradecor.com/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=12969420493212263418",
+      "url": "https://maps.google.com/maps?cid=12969420493212263418",
+      "title": {
+        "ar": "أبو منير لأعمال السيراميك والبورسلان",
+        "en": "Abu Munir Ceramic and Porcelain Tiling"
+      },
+      "sector": {
+        "ar": "بلاط وسيراميك",
+        "en": "Tile and ceramics"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=12969420493212263418"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/abu-hiba-garden-design",
+      "url": "https://eslamelshikh-dev.github.io/abu-hiba-garden-design/",
+      "title": {
+        "ar": "أبو هيبة لتنسيق الحدائق",
+        "en": "Abu Hiba Landscaping"
+      },
+      "sector": {
+        "ar": "الحدائق والمناسبات",
+        "en": "Gardens and events"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/abu-hiba-garden-design/"
+        }
+      ]
+    },
+    {
+      "key": "cotractorsa.com",
+      "url": "https://najjar-abu-yusuf.vercel.app/",
+      "title": {
+        "ar": "أبو يوسف للنجارة",
+        "en": "Abu Yusuf Carpentry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع النشاط",
+            "en": "Business website"
+          },
+          "url": "https://najjar-abu-yusuf.vercel.app/"
+        }
+      ],
+      "formerDomains": [
+        "cotractorsa.com"
+      ]
+    },
+    {
+      "key": "ameenservse.vercel.app",
+      "url": "https://ameenservse.vercel.app/",
+      "title": {
+        "ar": "أمين سرور لخدمات السباكة والكهرباء",
+        "en": "Ameen Sarour Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://ameenservse.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=809316932329652691"
+        }
+      ]
+    },
+    {
+      "key": "ibrahimyehiya.com",
+      "url": "https://ibrahimyehiya.com/",
+      "title": {
+        "ar": "إبراهيم يحيى لتركيب السيراميك والبورسلان",
+        "en": "Ibrahim Yehia Ceramic and Porcelain Installation"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://ibrahimyehiya.com/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Isfhaq-carpntery-service",
+      "url": "https://eslamelshikh-dev.github.io/Isfhaq-carpntery-service/",
+      "title": {
+        "ar": "إشفاق لخدمات النجارة",
+        "en": "Ishfaq Carpentry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Isfhaq-carpntery-service/"
+        }
+      ]
+    },
+    {
+      "key": "alahmad-contracting.vercel.app",
+      "url": "https://alahmad-contracting.vercel.app/",
+      "title": {
+        "ar": "الأحمد للمقاولات",
+        "en": "Al Ahmad Contracting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alahmad-contracting.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "alahmadi-contracting-riyadh.vercel.app",
+      "url": "https://alahmadi-contracting-riyadh.vercel.app/",
+      "title": {
+        "ar": "الأحمدي للمقاولات",
+        "en": "Al Ahmadi Contracting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alahmadi-contracting-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=14670372306855680662",
+      "url": "https://maps.google.com/maps?cid=14670372306855680662",
+      "title": {
+        "ar": "البتول للألمنيوم والزجاج",
+        "en": "Al Batool Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "ألمنيوم وزجاج",
+        "en": "Aluminium and glass"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=14670372306855680662"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Aldomyati_llmobilya",
+      "url": "https://eslamelshikh-dev.github.io/Aldomyati_llmobilya/",
+      "title": {
+        "ar": "الدمياطي للموبيليا",
+        "en": "Al Domyati Furniture"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Aldomyati_llmobilya/"
+        }
+      ]
+    },
+    {
+      "key": "almoablat-adel.vercel.app",
+      "url": "https://almoablat-adel.vercel.app/",
+      "title": {
+        "ar": "المبلط عادل",
+        "en": "Adel Tiling"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://almoablat-adel.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=13299805473567179969"
+        }
+      ]
+    },
+    {
+      "key": "almutamayiz-contracting-electricity.vercel.app",
+      "url": "https://almutamayiz-contracting-electricity.vercel.app/",
+      "title": {
+        "ar": "المتميز للمقاولات والكهرباء",
+        "en": "Al Mutamayiz Contracting and Electrical"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://almutamayiz-contracting-electricity.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "إصدار آخر للموقع",
+            "en": "Additional website edition"
+          },
+          "url": "https://electrician-almutamayiz.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "almohtreef-riyadh.vercel.app",
+      "url": "https://almohtreef-riyadh.vercel.app/",
+      "title": {
+        "ar": "المحترف لخدمات السباكة والكهرباء",
+        "en": "Al Mohtaref Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://almohtreef-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=995433213391221534"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Tafsel_alkazain_alhadessa",
+      "url": "https://eslamelshikh-dev.github.io/Tafsel_alkazain_alhadessa/",
+      "title": {
+        "ar": "النجار الماهر لتفصيل الخزائن والدواليب",
+        "en": "Al Maher Custom Cabinets and Wardrobes"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Tafsel_alkazain_alhadessa/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=17960702198771263311"
+        }
+      ]
+    },
+    {
+      "key": "alnasr-carpentry-riyadh.vercel.app",
+      "url": "https://alnasr-carpentry-riyadh.vercel.app/",
+      "title": {
+        "ar": "النصر للنجارة وتفصيل الخزائن",
+        "en": "Al Nasr Carpentry and Cabinetry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alnasr-carpentry-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "allnaeem-carpentry.vercel.app",
+      "url": "https://allnaeem-carpentry.vercel.app/",
+      "title": {
+        "ar": "النعيم للمقاولات وأعمال النجارة",
+        "en": "Al Naeem Contracting and Carpentry"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://allnaeem-carpentry.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Parfeez-tabreed",
+      "url": "https://eslamelshikh-dev.github.io/Parfeez-tabreed/",
+      "title": {
+        "ar": "برفيز لخدمات تصليح المكيفات",
+        "en": "Parvez Air Conditioning Repairs"
+      },
+      "sector": {
+        "ar": "التبريد والتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Parfeez-tabreed/"
+        }
+      ]
+    },
+    {
+      "key": "bilwal-tabreed.vercel.app",
+      "url": "https://bilwal-tabreed.vercel.app/",
+      "title": {
+        "ar": "بيلاوال لخدمات التبريد والتكييف",
+        "en": "Bilwal Refrigeration and Air Conditioning"
+      },
+      "sector": {
+        "ar": "التبريد والتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://bilwal-tabreed.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "puritylife.vercel.app",
+      "url": "https://puritylife.vercel.app/",
+      "title": {
+        "ar": "بيورتي لايف لخدمات التنظيف",
+        "en": "Purity Life Cleaning"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://puritylife.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "إصدار آخر للموقع",
+            "en": "Additional website edition"
+          },
+          "url": "https://purity-life-cleaning1.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "tawodco.com/maintenance",
+      "url": "https://tawodco.com/maintenance/",
+      "title": {
+        "ar": "تعاود للصيانة والتشغيل",
+        "en": "Tawod Maintenance and Operations"
+      },
+      "sector": {
+        "ar": "الصيانة والتشغيل",
+        "en": "Maintenance and operations"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://tawodco.com/maintenance/"
+        }
+      ]
+    },
+    {
+      "key": "wardrobes-riyadh.vercel.app",
+      "url": "https://wardrobes-riyadh.vercel.app/",
+      "title": {
+        "ar": "تفصيل دواليب وغرف ملابس بالرياض",
+        "en": "Custom Wardrobes and Walk-in Closets, Riyadh"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://wardrobes-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=12193821414518186124"
+        }
+      ]
+    },
+    {
+      "key": "thiqah-maintenance-sa.vercel.app",
+      "url": "https://thiqah-maintenance-sa.vercel.app/",
+      "title": {
+        "ar": "ثقة للتشغيل والصيانة",
+        "en": "Thiqah Operations and Maintenance"
+      },
+      "sector": {
+        "ar": "الصيانة والتشغيل",
+        "en": "Maintenance and operations"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://thiqah-maintenance-sa.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/gotta-plumbing-electrical-services",
+      "url": "https://eslamelshikh-dev.github.io/gotta-plumbing-electrical-services/",
+      "title": {
+        "ar": "جوتا لخدمات السباكة والكهرباء",
+        "en": "Gotta Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/gotta-plumbing-electrical-services/"
+        }
+      ]
+    },
+    {
+      "key": "abdullah-haddad.vercel.app",
+      "url": "https://abdullah-haddad.vercel.app/",
+      "title": {
+        "ar": "حداد عبدالله للساندوتش بانل والمظلات",
+        "en": "Abdullah Metalwork, Sandwich Panels and Canopies"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abdullah-haddad.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Haflati.flower",
+      "url": "https://eslamelshikh-dev.github.io/Haflati.flower/",
+      "title": {
+        "ar": "حفلتي للزهور الطبيعية",
+        "en": "Haflati Fresh Flowers"
+      },
+      "sector": {
+        "ar": "الحدائق والمناسبات",
+        "en": "Gardens and events"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Haflati.flower/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=13767831983636908402"
+        }
+      ]
+    },
+    {
+      "key": "hamza-ac-repair-riyadh.vercel.app",
+      "url": "https://hamza-ac-repair-riyadh.vercel.app/",
+      "title": {
+        "ar": "حمزة لخدمات التبريد والتكييف",
+        "en": "Hamza Cooling and Air Conditioning"
+      },
+      "sector": {
+        "ar": "التبريد والتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://hamza-ac-repair-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Tabredd-takeef",
+      "url": "https://eslamelshikh-dev.github.io/Tabredd-takeef/",
+      "title": {
+        "ar": "خدمات التبريد والتكييف",
+        "en": "Refrigeration and Air Conditioning Services"
+      },
+      "sector": {
+        "ar": "التبريد والتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Tabredd-takeef/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=16586139598469059590"
+        }
+      ]
+    },
+    {
+      "key": "usayrat.online",
+      "url": "https://usayrat.online/",
+      "title": {
+        "ar": "دليل العسيرات المحلي",
+        "en": "Al Usayrat Local Directory"
+      },
+      "sector": {
+        "ar": "المنصات والحلول الرقمية",
+        "en": "Platforms and software"
+      },
+      "tags": [
+        "systems",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://usayrat.online/"
+        }
+      ]
+    },
+    {
+      "key": "alwaqf-directory.vercel.app",
+      "url": "https://alwaqf-directory.vercel.app/",
+      "title": {
+        "ar": "دليل الوقف",
+        "en": "Al Waqf Directory"
+      },
+      "sector": {
+        "ar": "المنصات والحلول الرقمية",
+        "en": "Platforms and software"
+      },
+      "tags": [
+        "systems",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alwaqf-directory.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "عنوان آخر للدليل",
+            "en": "Alternate directory address"
+          },
+          "url": "https://dalil-alwaqf.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "naqada-directory.vercel.app",
+      "url": "https://naqada-directory.vercel.app/",
+      "title": {
+        "ar": "دليل نقادة",
+        "en": "Naqada Directory"
+      },
+      "sector": {
+        "ar": "المنصات والحلول الرقمية",
+        "en": "Platforms and software"
+      },
+      "tags": [
+        "systems",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://naqada-directory.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "dahanat-alya-riyadh.vercel.app",
+      "url": "https://dahanat-alya-riyadh.vercel.app/",
+      "title": {
+        "ar": "دهانات عليا — الرياض",
+        "en": "Alya Paints, Riyadh"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://dahanat-alya-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=6767429191682531127"
+        }
+      ]
+    },
+    {
+      "key": "paint-decor-wallpaper-riyadh-c4bc.vercel.app",
+      "url": "https://paint-decor-wallpaper-riyadh-c4bc.vercel.app/",
+      "title": {
+        "ar": "دهانات وديكورات وورق جدران بالرياض",
+        "en": "Paint, Décor and Wallpaper, Riyadh"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://paint-decor-wallpaper-riyadh-c4bc.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "reda-tfsellkhazain.com",
+      "url": "https://reda-tfsellkhazain.com/",
+      "title": {
+        "ar": "رضا لتفصيل الخزائن والموبيليا",
+        "en": "Reda Custom Cabinets and Furniture"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://reda-tfsellkhazain.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=979593305848799856"
+        }
+      ]
+    },
+    {
+      "key": "zayed-decor-riyadh.vercel.app",
+      "url": "https://zayed-decor-riyadh.vercel.app/",
+      "title": {
+        "ar": "زايد للديكورات والدهانات",
+        "en": "Zayed Décor and Painting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://zayed-decor-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=1897748647829048451"
+        }
+      ]
+    },
+    {
+      "key": "tawodco.com",
+      "url": "https://tawodco.com/",
+      "title": {
+        "ar": "شركة تعاود للمقاولات العامة",
+        "en": "Tawod General Contracting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://tawodco.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=10137711914490617617"
+        },
+        {
+          "label": {
+            "ar": "شركة تعاود للمقاولات — الدمام",
+            "en": "Tawod Contracting in Dammam"
+          },
+          "url": "https://maps.google.com/maps?cid=14473534090041620558"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=8009435862033503540",
+      "url": "https://maps.google.com/maps?cid=8009435862033503540",
+      "title": {
+        "ar": "شركة نخبة الابتكار للمقاولات والتبريد والتكييف",
+        "en": "Nokhbat Al Ibtikar Contracting and Air Conditioning"
+      },
+      "sector": {
+        "ar": "تبريد وتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=8009435862033503540"
+        }
+      ]
+    },
+    {
+      "key": "sroh-alekhtesas.vercel.app",
+      "url": "https://sroh-alekhtesas.vercel.app/",
+      "title": {
+        "ar": "صروح الاختصاص للمقاولات",
+        "en": "Suroh Al Ekhtesas Contracting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://sroh-alekhtesas.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "adeladeb-fanidecor.com",
+      "url": "https://adeladeb-fanidecor.com/",
+      "title": {
+        "ar": "عادل أديب للنجارة والديكور",
+        "en": "Adel Adeeb Carpentry and Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://adeladeb-fanidecor.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=2608524584471932598"
+        }
+      ]
+    },
+    {
+      "key": "abdulhakim-lighting-riyadh.vercel.app",
+      "url": "https://abdulhakim-lighting-riyadh.vercel.app/",
+      "title": {
+        "ar": "عبدالحكيم للكهرباء والإنارة الحديثة",
+        "en": "Abdulhakim Electrical and Modern Lighting"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abdulhakim-lighting-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "abdullah-plumbing-electric.vercel.app",
+      "url": "https://abdullah-plumbing-electric.vercel.app/",
+      "title": {
+        "ar": "عبدالله للسباكة والكهرباء",
+        "en": "Abdullah Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abdullah-plumbing-electric.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=8606155657931907424",
+      "url": "https://maps.google.com/maps?cid=8606155657931907424",
+      "title": {
+        "ar": "عثمان لخدمات السباكة",
+        "en": "Othman Plumbing"
+      },
+      "sector": {
+        "ar": "سباكة وكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=8606155657931907424"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=6890183747104498061",
+      "url": "https://maps.google.com/maps?cid=6890183747104498061",
+      "title": {
+        "ar": "عزت لخدمات تفصيل الدواليب الخشبية",
+        "en": "Ezzat Custom Wooden Wardrobes"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=6890183747104498061"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Ezzat-fani-nejara",
+      "url": "https://eslamelshikh-dev.github.io/Ezzat-fani-nejara/",
+      "title": {
+        "ar": "عزت للنجارة والديكورات الخشبية",
+        "en": "Ezzat Carpentry and Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Ezzat-fani-nejara/"
+        }
+      ]
+    },
+    {
+      "key": "essampaints.com",
+      "url": "https://essampaints.com/",
+      "title": {
+        "ar": "عصام للدهانات",
+        "en": "Essam Painting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://essampaints.com/"
+        }
+      ]
+    },
+    {
+      "key": "atansrfninejaradecor.com",
+      "url": "https://atansrfninejaradecor.com/",
+      "title": {
+        "ar": "عطا نصر للنجارة والديكور",
+        "en": "Atta Nasr Carpentry and Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://atansrfninejaradecor.com/"
+        }
+      ]
+    },
+    {
+      "key": "omar-shahzad-plumbing-electric.vercel.app",
+      "url": "https://omar-shahzad-plumbing-electric.vercel.app/",
+      "title": {
+        "ar": "عمر شهزاد فني سباكة وكهرباء",
+        "en": "Omar Shahzad Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://omar-shahzad-plumbing-electric.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "ananservices.com",
+      "url": "https://ananservices.com/",
+      "title": {
+        "ar": "عنان لخدمات السباكة والكهرباء",
+        "en": "Anan Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://ananservices.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=14814105042753935588"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=2125818720918317722",
+      "url": "https://maps.google.com/maps?cid=2125818720918317722",
+      "title": {
+        "ar": "عيادات سن",
+        "en": "Sin Clinics"
+      },
+      "sector": {
+        "ar": "رعاية صحية",
+        "en": "Healthcare"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=2125818720918317722"
+        }
+      ]
+    },
+    {
+      "key": "foud-wooddecor.com",
+      "url": "https://foud-wooddecor.com/",
+      "title": {
+        "ar": "فؤاد لخدمات الديكور الخشبي",
+        "en": "Fouad Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://foud-wooddecor.com/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=16159888974867028772",
+      "url": "https://maps.google.com/maps?cid=16159888974867028772",
+      "title": {
+        "ar": "فني سباك وكهربائي مصلح صالح",
+        "en": "Musleh Saleh Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "سباكة وكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=16159888974867028772"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/fahad-plumbing-electrical-services",
+      "url": "https://eslamelshikh-dev.github.io/fahad-plumbing-electrical-services/",
+      "title": {
+        "ar": "فهد لخدمات السباكة والكهرباء",
+        "en": "Fahad Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/fahad-plumbing-electrical-services/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=10058099705537651691"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=7632530804185415187",
+      "url": "https://maps.google.com/maps?cid=7632530804185415187",
+      "title": {
+        "ar": "فوال أطياف الطائف",
+        "en": "Fawwal Atyaf Al Taif"
+      },
+      "sector": {
+        "ar": "مطاعم وضيافة",
+        "en": "Restaurants and hospitality"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7632530804185415187"
+        }
+      ]
+    },
+    {
+      "key": "kermez-cafe.vercel.app",
+      "url": "https://kermez-cafe.vercel.app/",
+      "title": {
+        "ar": "كرمز كافيه",
+        "en": "Kermez Café"
+      },
+      "sector": {
+        "ar": "التجارة والخدمات الغذائية",
+        "en": "Retail and food services"
+      },
+      "tags": [
+        "maps",
+        "systems",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://kermez-cafe.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=11638879468923755595"
+        },
+        {
+          "label": {
+            "ar": "دراسة الحالة",
+            "en": "Case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/kermez-cafe/"
+        }
+      ]
+    },
+    {
+      "key": "afaq-poultry-riyadh.vercel.app",
+      "url": "https://afaq-poultry-riyadh.vercel.app/",
+      "title": {
+        "ar": "مؤسسة آفاق الاحترافية للدواجن",
+        "en": "Afaq Professional Poultry"
+      },
+      "sector": {
+        "ar": "التجارة والخدمات الغذائية",
+        "en": "Retail and food services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://afaq-poultry-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=6057541754283792803"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=1675891698067450548",
+      "url": "https://maps.google.com/maps?cid=1675891698067450548",
+      "title": {
+        "ar": "مؤسسة أمان كام",
+        "en": "Aman Cam"
+      },
+      "sector": {
+        "ar": "أنظمة أمنية ومراقبة",
+        "en": "Security and surveillance systems"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=1675891698067450548"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=12066650219602245905",
+      "url": "https://maps.google.com/maps?cid=12066650219602245905",
+      "title": {
+        "ar": "مؤسسة إنجاز السلي للمقاولات والديكور الخشبي",
+        "en": "Injaz Al Sulay Contracting and Wood Décor"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=12066650219602245905"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=379302471656309596",
+      "url": "https://maps.google.com/maps?cid=379302471656309596",
+      "title": {
+        "ar": "مؤسسة إنجاز السلي للموبيليا",
+        "en": "Injaz Al Sulay Furniture"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=379302471656309596"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=4937296844551104059",
+      "url": "https://maps.google.com/maps?cid=4937296844551104059",
+      "title": {
+        "ar": "مؤسسة إنجاز السلي للموبيليا",
+        "en": "Injaz Al Sulay Furniture"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=4937296844551104059"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Injaz-carpntry",
+      "url": "https://eslamelshikh-dev.github.io/Injaz-carpntry/",
+      "title": {
+        "ar": "مؤسسة إنجاز السلي للنجارة",
+        "en": "Injaz Al Sulay Carpentry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Injaz-carpntry/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=8314973850289726817",
+      "url": "https://maps.google.com/maps?cid=8314973850289726817",
+      "title": {
+        "ar": "مؤسسة ابتسام حريصي للسباكة والكهرباء",
+        "en": "Ibtisam Huraisi Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "سباكة وكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=8314973850289726817"
+        }
+      ]
+    },
+    {
+      "key": "altahami-contracting.vercel.app",
+      "url": "https://altahami-contracting.vercel.app/",
+      "title": {
+        "ar": "مؤسسة التهامي للمقاولات",
+        "en": "Al Tahami Contracting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://altahami-contracting.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7305276115697576389"
+        }
+      ]
+    },
+    {
+      "key": "mohammed-alosimyest.com",
+      "url": "https://mohammed-alosimyest.com/",
+      "title": {
+        "ar": "مؤسسة العصيمي للنجارة والخزائن",
+        "en": "Al Osaimi Carpentry and Cabinetry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://mohammed-alosimyest.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=13133358365124156329"
+        }
+      ]
+    },
+    {
+      "key": "alanoudfaraj.com",
+      "url": "https://alanoudfaraj.com/",
+      "title": {
+        "ar": "مؤسسة العنود للديكور الخشبي",
+        "en": "Al Anoud Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alanoudfaraj.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=17236719455636888759"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=4491927128347005531",
+      "url": "https://maps.google.com/maps?cid=4491927128347005531",
+      "title": {
+        "ar": "مؤسسة بن عمير للتصميم والديكور الخشبي",
+        "en": "Bin Omair Design and Wood Décor"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=4491927128347005531"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/hazmah-wood-decor",
+      "url": "https://eslamelshikh-dev.github.io/hazmah-wood-decor/",
+      "title": {
+        "ar": "مؤسسة حزمة إبراهيم للديكور الخشبي",
+        "en": "Hazmah Ibrahim Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/hazmah-wood-decor/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7298109972754069795"
+        }
+      ]
+    },
+    {
+      "key": "hezmashoqafi-decoration.com",
+      "url": "https://www.hezmashoqafi-decoration.com/",
+      "title": {
+        "ar": "مؤسسة حزمة شقافي للديكور",
+        "en": "Hazmah Shuqafi Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://www.hezmashoqafi-decoration.com/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=4750318421392510668",
+      "url": "https://maps.google.com/maps?cid=4750318421392510668",
+      "title": {
+        "ar": "مؤسسة حمود المطيري للتبريد والتكييف",
+        "en": "Hamoud Al Mutairi Refrigeration and Air Conditioning"
+      },
+      "sector": {
+        "ar": "تبريد وتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=4750318421392510668"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=5203751725819476743",
+      "url": "https://maps.google.com/maps?cid=5203751725819476743",
+      "title": {
+        "ar": "مؤسسة حمود المطيري للتبريد والتكييف",
+        "en": "Hamoud Al Mutairi Refrigeration and Air Conditioning"
+      },
+      "sector": {
+        "ar": "تبريد وتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=5203751725819476743"
+        }
+      ]
+    },
+    {
+      "key": "reem-com-modern-wardrobes-riyadh.vercel.app",
+      "url": "https://reem-com-modern-wardrobes-riyadh.vercel.app/",
+      "title": {
+        "ar": "مؤسسة ريم كوم للخزائن الحديثة",
+        "en": "Reem Com Modern Wardrobes"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://reem-com-modern-wardrobes-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=2952865730226437293"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=11748605590903767923",
+      "url": "https://maps.google.com/maps?cid=11748605590903767923",
+      "title": {
+        "ar": "مؤسسة عبدالله صالح",
+        "en": "Abdullah Saleh Establishment"
+      },
+      "sector": {
+        "ar": "تجارة وخدمات",
+        "en": "Retail and services"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=11748605590903767923"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=1542148417018358620",
+      "url": "https://maps.google.com/maps?cid=1542148417018358620",
+      "title": {
+        "ar": "مؤسسة عبدالله صالح عمير للديكور والموبيليا",
+        "en": "Abdullah Saleh Omair Décor and Furniture"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=1542148417018358620"
+        }
+      ]
+    },
+    {
+      "key": "abdullahsalhcarpnterworkshop.com",
+      "url": "https://abdullahsalhcarpnterworkshop.com/",
+      "title": {
+        "ar": "مؤسسة عبدالله صالح للألمنيوم والزجاج",
+        "en": "Abdullah Saleh Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abdullahsalhcarpnterworkshop.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=12670179872570384502"
+        }
+      ]
+    },
+    {
+      "key": "salehabdalahglass.com",
+      "url": "https://salehabdalahglass.com/",
+      "title": {
+        "ar": "مؤسسة عبدالله صالح للألمنيوم والزجاج",
+        "en": "Abdullah Saleh Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://salehabdalahglass.com/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Abdullsalehcp",
+      "url": "https://eslamelshikh-dev.github.io/Abdullsalehcp/",
+      "title": {
+        "ar": "مؤسسة عبدالله صالح للتصميم والألمنيوم",
+        "en": "Abdullah Saleh Design and Aluminium"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Abdullsalehcp/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/aqeq-alsharq-store",
+      "url": "https://eslamelshikh-dev.github.io/aqeq-alsharq-store/",
+      "title": {
+        "ar": "مؤسسة عقيق الشرق للتجارة",
+        "en": "Aqeeq Al Sharq Trading"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/aqeq-alsharq-store/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7345345419082171598"
+        }
+      ]
+    },
+    {
+      "key": "faisal-alharbi-aluminum-glass.vercel.app",
+      "url": "https://faisal-alharbi-aluminum-glass.vercel.app/",
+      "title": {
+        "ar": "مؤسسة فيصل الحربي للألمنيوم والزجاج",
+        "en": "Faisal Al Harbi Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://faisal-alharbi-aluminum-glass.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=15332624632434218485"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=4531148403796774245",
+      "url": "https://maps.google.com/maps?cid=4531148403796774245",
+      "title": {
+        "ar": "مؤسسة قمرات للألمنيوم",
+        "en": "Qamarat Aluminium"
+      },
+      "sector": {
+        "ar": "ألمنيوم وزجاج",
+        "en": "Aluminium and glass"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=4531148403796774245"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Kayan-alebdaa-decor-",
+      "url": "https://eslamelshikh-dev.github.io/Kayan-alebdaa-decor-/",
+      "title": {
+        "ar": "مؤسسة كيان الإبداع للديكور الخشبي",
+        "en": "Kayan Al Ebdaa Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Kayan-alebdaa-decor-/"
+        }
+      ]
+    },
+    {
+      "key": "kiyan-aluminium-glass.vercel.app",
+      "url": "https://kiyan-aluminium-glass.vercel.app/",
+      "title": {
+        "ar": "مؤسسة كيان الازدهار للألمنيوم والزجاج",
+        "en": "Kiyan Al Izdihar Aluminium and Glass"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://kiyan-aluminium-glass.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=9467171334533522220"
+        },
+        {
+          "label": {
+            "ar": "إصدار آخر للموقع",
+            "en": "Additional website edition"
+          },
+          "url": "https://kiyan-aluminum-glass.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=7072194125449848596",
+      "url": "https://maps.google.com/maps?cid=7072194125449848596",
+      "title": {
+        "ar": "مؤسسة محمد آل عمر للتجارة",
+        "en": "Mohammed Al Omar Trading"
+      },
+      "sector": {
+        "ar": "تجارة وخدمات",
+        "en": "Retail and services"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7072194125449848596"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=5705679505964293955",
+      "url": "https://maps.google.com/maps?cid=5705679505964293955",
+      "title": {
+        "ar": "مؤسسة محمد آل عمر للديكور الخشبي والألمنيوم",
+        "en": "Mohammed Al Omar Wood Décor and Aluminium"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=5705679505964293955"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=10818546700887153792",
+      "url": "https://maps.google.com/maps?cid=10818546700887153792",
+      "title": {
+        "ar": "مؤسسة مشعل العنزي لإصلاح الموبيليا",
+        "en": "Meshal Al Anazi Furniture Repair"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=10818546700887153792"
+        }
+      ]
+    },
+    {
+      "key": "meshalelanzi-tabreed.com",
+      "url": "https://meshalelanzi-tabreed.com/",
+      "title": {
+        "ar": "مؤسسة مشعل بن سعود العنزي للتبريد",
+        "en": "Meshal Bin Saud Al Anazi Refrigeration"
+      },
+      "sector": {
+        "ar": "التبريد والتكييف",
+        "en": "Refrigeration and air conditioning"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://meshalelanzi-tabreed.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=4305259719903797697"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Mesheal-souad-enzi",
+      "url": "https://eslamelshikh-dev.github.io/Mesheal-souad-enzi/",
+      "title": {
+        "ar": "مؤسسة مشعل سعود العنزي للنجارة",
+        "en": "Meshal Saud Al Anazi Carpentry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Mesheal-souad-enzi/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=16540875736490345778",
+      "url": "https://maps.google.com/maps?cid=16540875736490345778",
+      "title": {
+        "ar": "مؤسسة نورة الدوسري للديكور الخشبي",
+        "en": "Noura Al Dosari Wood Décor"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=16540875736490345778"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=16266431051316105043",
+      "url": "https://maps.google.com/maps?cid=16266431051316105043",
+      "title": {
+        "ar": "مؤسسة وسام عشرة للديكور والموبيليا",
+        "en": "Wisam Ashrah Décor and Furniture"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=16266431051316105043"
+        }
+      ]
+    },
+    {
+      "key": "alwaleedpulbmercom.com",
+      "url": "https://alwaleedpulbmercom.com/",
+      "title": {
+        "ar": "مؤسسة وليد سعود الثبيتي للتجارة",
+        "en": "Waleed Saud Al Thubaiti Trading"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alwaleedpulbmercom.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=13083942540739396774"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/yehiya_alomer",
+      "url": "https://eslamelshikh-dev.github.io/yehiya_alomer/",
+      "title": {
+        "ar": "مؤسسة يحيى آل عمر للنجارة والألمنيوم",
+        "en": "Yehia Al Omar Carpentry and Aluminium"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/yehiya_alomer/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=16113107679578343556",
+      "url": "https://maps.google.com/maps?cid=16113107679578343556",
+      "title": {
+        "ar": "مؤمن لخدمات البلاط والسيراميك",
+        "en": "Moamen Tile and Ceramic Services"
+      },
+      "sector": {
+        "ar": "بلاط وسيراميك",
+        "en": "Tile and ceramics"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=16113107679578343556"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/MOBLETHamamt",
+      "url": "https://eslamelshikh-dev.github.io/MOBLETHamamt/",
+      "title": {
+        "ar": "مبلط حمامات بالرياض — سيراميك وبورسلان ورخام",
+        "en": "Riyadh Bathroom Tiling, Porcelain and Marble"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/MOBLETHamamt/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=3348526091528547289",
+      "url": "https://maps.google.com/maps?cid=3348526091528547289",
+      "title": {
+        "ar": "مجدي رزق فني نجارة",
+        "en": "Magdy Rizk Carpentry Services"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=3348526091528547289"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Mandy-rezq-najar",
+      "url": "https://eslamelshikh-dev.github.io/Mandy-rezq-najar/",
+      "title": {
+        "ar": "مجدي رزق للنجارة والديكور",
+        "en": "Magdy Rizk Carpentry and Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع النشاط",
+            "en": "Business website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Mandy-rezq-najar/"
+        }
+      ],
+      "formerDomains": [
+        "magdyrezqfaninejara.com"
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/mohamed-services",
+      "url": "https://eslamelshikh-dev.github.io/mohamed-services/",
+      "title": {
+        "ar": "محمد لخدمات السباكة والكهرباء",
+        "en": "Mohammed Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/mohamed-services/"
+        }
+      ]
+    },
+    {
+      "key": "marzouqfaninajara.com",
+      "url": "https://marzouqfaninajara.com/",
+      "title": {
+        "ar": "مرزوق للنجارة والديكورات الخشبية",
+        "en": "Marzouq Carpentry and Wood Décor"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://marzouqfaninajara.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7399204454682625495"
+        }
+      ]
+    },
+    {
+      "key": "dar-albadie-khamis.vercel.app",
+      "url": "https://dar-albadie-khamis.vercel.app/",
+      "title": {
+        "ar": "مركز دار البديع للحجامة — خميس مشيط",
+        "en": "Dar Al Badie Cupping Centre, Khamis Mushait"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://dar-albadie-khamis.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7015695672151507629"
+        }
+      ]
+    },
+    {
+      "key": "samascan.vercel.app",
+      "url": "https://samascan.vercel.app/",
+      "title": {
+        "ar": "مركز سما سكان للأشعة",
+        "en": "Sama Scan Radiology Centre"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "maps",
+        "systems",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://samascan.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=249734721661275541"
+        },
+        {
+          "label": {
+            "ar": "دراسة الحالة",
+            "en": "Case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/sama-scan/"
+        },
+        {
+          "label": {
+            "ar": "إصدار آخر للموقع",
+            "en": "Additional website edition"
+          },
+          "url": "https://sama-scan-riyadh.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "mostafafazaa-gardens.com",
+      "url": "https://mostafafazaa-gardens.com/",
+      "title": {
+        "ar": "مصطفى حسين لتنسيق الحدائق",
+        "en": "Mostafa Hussein Landscaping"
+      },
+      "sector": {
+        "ar": "الحدائق والمناسبات",
+        "en": "Gardens and events"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://mostafafazaa-gardens.com/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=10245422277431537210",
+      "url": "https://maps.google.com/maps?cid=10245422277431537210",
+      "title": {
+        "ar": "مطعم ارتواء — سجل سابق",
+        "en": "Irtwaa Restaurant, Historical Listing"
+      },
+      "sector": {
+        "ar": "مطاعم وضيافة",
+        "en": "Restaurants and hospitality"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=10245422277431537210"
+        }
+      ],
+      "recordType": "historical-reference"
+    },
+    {
+      "key": "tamamrec.com",
+      "url": "https://tamamrec.com/",
+      "title": {
+        "ar": "مكتب تمام للاستقدام",
+        "en": "Tamam Recruitment Office"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://tamamrec.com/"
+        }
+      ]
+    },
+    {
+      "key": "alhazmioffice.com",
+      "url": "https://alhazmioffice.com/",
+      "title": {
+        "ar": "مكتب عبدالفتاح الحازمي للمحاماة",
+        "en": "Abdelfattah Al Hazmi Law Office"
+      },
+      "sector": {
+        "ar": "الصحة والخدمات المهنية",
+        "en": "Health and professional services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://alhazmioffice.com/"
+        }
+      ]
+    },
+    {
+      "key": "abdullah-alshamrani-store.vercel.app",
+      "url": "https://abdullah-alshamrani-store.vercel.app/",
+      "title": {
+        "ar": "مكتب عبدالله الشمراني للتجارة والمقاولات",
+        "en": "Abdullah Al Shamrani Trading and Contracting"
+      },
+      "sector": {
+        "ar": "المقاولات والتشطيبات",
+        "en": "Construction and finishing"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://abdullah-alshamrani-store.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "makram-carpnter.com",
+      "url": "https://makram-carpnter.com/",
+      "title": {
+        "ar": "مكرم لتفصيل الخزائن والدواليب",
+        "en": "Makram Custom Cabinets and Wardrobes"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://makram-carpnter.com/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=7946901183476411462"
+        }
+      ]
+    },
+    {
+      "key": "muluk-al-khazain.vercel.app",
+      "url": "https://muluk-al-khazain.vercel.app/",
+      "title": {
+        "ar": "ملوك الخزائن",
+        "en": "Muluk Al Khazain Cabinetry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://muluk-al-khazain.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=15051460646497483501",
+      "url": "https://maps.google.com/maps?cid=15051460646497483501",
+      "title": {
+        "ar": "مواد بناء وديكورات جبسية",
+        "en": "Building Materials and Gypsum Décor"
+      },
+      "sector": {
+        "ar": "ديكورات جبسية",
+        "en": "Gypsum décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=15051460646497483501"
+        }
+      ]
+    },
+    {
+      "key": "najjar-tafseel-khazain-riyadh.vercel.app",
+      "url": "https://najjar-tafseel-khazain-riyadh.vercel.app/",
+      "title": {
+        "ar": "نجار تفصيل خزائن بالرياض",
+        "en": "Custom Cabinet Carpenter, Riyadh"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://najjar-tafseel-khazain-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=10152361801652394359"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Nagar.dwaleb",
+      "url": "https://eslamelshikh-dev.github.io/Nagar.dwaleb/",
+      "title": {
+        "ar": "نجار تفصيل دواليب وغرف ملابس",
+        "en": "Custom Wardrobes and Dressing Rooms"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Nagar.dwaleb/"
+        }
+      ]
+    },
+    {
+      "key": "najar-elsharqawy.vercel.app",
+      "url": "https://najar-elsharqawy.vercel.app/",
+      "title": {
+        "ar": "نجارة ودهانات الشرقاوي",
+        "en": "Al Sharqawi Carpentry and Painting"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://najar-elsharqawy.vercel.app/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/haroun-electric-plumbing",
+      "url": "https://eslamelshikh-dev.github.io/haroun-electric-plumbing/",
+      "title": {
+        "ar": "هارون لخدمات السباكة والكهرباء",
+        "en": "Haroun Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/haroun-electric-plumbing/"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/hani-services",
+      "url": "https://eslamelshikh-dev.github.io/hani-services/",
+      "title": {
+        "ar": "هاني لتفصيل الدواليب وغرف الملابس",
+        "en": "Hani Custom Wardrobes and Dressing Rooms"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/hani-services/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=14422371085899303929"
+        }
+      ]
+    },
+    {
+      "key": "maps.google.com/maps?cid=6434710214994271039",
+      "url": "https://maps.google.com/maps?cid=6434710214994271039",
+      "title": {
+        "ar": "ورشة Carpenter Shop للنجارة",
+        "en": "Carpenter Shop"
+      },
+      "sector": {
+        "ar": "نجارة وديكور خشبي",
+        "en": "Carpentry and wood décor"
+      },
+      "tags": [
+        "maps"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الملف على خرائط Google",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=6434710214994271039"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/Wahab-electricity",
+      "url": "https://eslamelshikh-dev.github.io/Wahab-electricity/",
+      "title": {
+        "ar": "وهاب لخدمات السباكة والكهرباء",
+        "en": "Wahab Plumbing and Electrical"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://eslamelshikh-dev.github.io/Wahab-electricity/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=13316132134157770094"
+        }
+      ]
+    },
+    {
+      "key": "eslamelshikh-dev.github.io/yasser-carpnter",
+      "url": "https://yasser-carpenter-riyadh.vercel.app/",
+      "title": {
+        "ar": "ياسر للنجارة وتفصيل الخزائن",
+        "en": "Yasser Carpentry and Custom Cabinetry"
+      },
+      "sector": {
+        "ar": "النجارة والديكور",
+        "en": "Carpentry and décor"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "موقع الخدمات",
+            "en": "Service website"
+          },
+          "url": "https://yasser-carpenter-riyadh.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "عنوان الموقع السابق",
+            "en": "Earlier website address"
+          },
+          "url": "https://eslamelshikh-dev.github.io/yasser-carpnter/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=3625742086495856655"
+        }
+      ]
+    },
+    {
+      "key": "youssef-electrician.vercel.app",
+      "url": "https://youssef-electrician.vercel.app/",
+      "title": {
+        "ar": "يوسف للكهرباء والإنارة الحديثة",
+        "en": "Youssef Electrical and Modern Lighting"
+      },
+      "sector": {
+        "ar": "السباكة والكهرباء",
+        "en": "Plumbing and electrical services"
+      },
+      "tags": [
+        "maps",
+        "web"
+      ],
+      "links": [
+        {
+          "label": {
+            "ar": "الموقع",
+            "en": "Website"
+          },
+          "url": "https://youssef-electrician.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف الخرائط",
+            "en": "Google Maps listing"
+          },
+          "url": "https://maps.google.com/maps?cid=12934607898949691811"
+        }
+      ]
+    }
+  ]
+}

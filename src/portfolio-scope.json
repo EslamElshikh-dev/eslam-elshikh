@@ -1,0 +1,533 @@
+{
+  "systems": [
+    {
+      "id": "sama-crm",
+      "owner": {
+        "ar": "سما سكان للأشعة",
+        "en": "Sama Scan Radiology"
+      },
+      "entryKey": "samascan.vercel.app",
+      "title": {
+        "ar": "نظام الاستقبال ومتابعة المواعيد",
+        "en": "Reception and appointment CRM"
+      },
+      "scope": {
+        "ar": "ربط طلب الفحص بجهة الاتصال والموعد ومهمة المتابعة لدى الاستقبال.",
+        "en": "Connects an examination request with its contact record, appointment and reception follow-up."
+      },
+      "stage": "public-tour",
+      "sourceType": "product",
+      "url": "https://www.eslam-elshikh.com/products/sama-scan-control-center/"
+    },
+    {
+      "id": "kermez-operations",
+      "owner": {
+        "ar": "كرمز كافيه",
+        "en": "Kermez Café"
+      },
+      "entryKey": "kermez-cafe.vercel.app",
+      "title": {
+        "ar": "تشغيل المقهى وإدارة المنيو",
+        "en": "Café operations and menu management"
+      },
+      "scope": {
+        "ar": "أدوات للفريق لتحديث المنيو ومتابعة الطلبات والمخزون والتقارير.",
+        "en": "Staff tools for updating the menu and monitoring orders, stock and reports."
+      },
+      "stage": "public-tour",
+      "sourceType": "product",
+      "url": "https://www.eslam-elshikh.com/products/kermez-control-center/"
+    },
+    {
+      "id": "kermez-assistant",
+      "owner": {
+        "ar": "كرمز كافيه",
+        "en": "Kermez Café"
+      },
+      "entryKey": "kermez-cafe.vercel.app",
+      "title": {
+        "ar": "كرموزة",
+        "en": "Kermouza"
+      },
+      "scope": {
+        "ar": "مساعد ضمن موقع المقهى والمنيو مع مدخل لاستفسارات الحجز.",
+        "en": "A café and menu assistant with a route for booking enquiries."
+      },
+      "stage": "implementation",
+      "sourceType": "product",
+      "url": "https://kermez-cafe.vercel.app/"
+    },
+    {
+      "id": "maqliya-assistant",
+      "owner": {
+        "ar": "مقلية",
+        "en": "Maqliya"
+      },
+      "entryKey": "maqliya.vercel.app",
+      "title": {
+        "ar": "لُقيمة",
+        "en": "Luqayma"
+      },
+      "scope": {
+        "ar": "مساعد المنيو يساعد الزائر في استكشاف الأصناف.",
+        "en": "A menu assistant helps guests explore the public catalogue."
+      },
+      "stage": "implementation",
+      "sourceType": "product",
+      "url": "https://maqliya.vercel.app/"
+    },
+    {
+      "id": "tawod-crm",
+      "owner": {
+        "ar": "تعاود",
+        "en": "Tawod"
+      },
+      "entryKey": "tawodco.com",
+      "title": {
+        "ar": "مركز قيادة تعاود",
+        "en": "Tawod Control Center"
+      },
+      "scope": {
+        "ar": "متابعة مصادر الاستفسارات والفرص وخطوات التواصل التالية عبر جولة ببيانات عرض.",
+        "en": "A demonstration of lead sources, opportunities and next steps for enquiries."
+      },
+      "stage": "public-tour",
+      "sourceType": "product",
+      "url": "https://www.eslam-elshikh.com/products/tawod-control-center/"
+    },
+    {
+      "id": "naqada-directory",
+      "owner": {
+        "ar": "دليل نقادة",
+        "en": "Naqada Directory"
+      },
+      "entryKey": "naqada-directory.vercel.app",
+      "title": {
+        "ar": "دليل نقادة",
+        "en": "Naqada Directory"
+      },
+      "scope": {
+        "ar": "بحث عام في الأنشطة والقرى والفرص المحلية.",
+        "en": "A public directory for businesses, villages and local opportunities."
+      },
+      "stage": "implementation",
+      "sourceType": "product",
+      "url": "https://naqada-directory.vercel.app/"
+    },
+    {
+      "id": "usayrat-directory",
+      "owner": {
+        "ar": "دليل العسيرات",
+        "en": "Al Usayrat Directory"
+      },
+      "entryKey": "usayrat.online",
+      "title": {
+        "ar": "دليل العسيرات",
+        "en": "Al Usayrat Directory"
+      },
+      "scope": {
+        "ar": "بحث في الأنشطة والخدمات من صفحات الدليل العامة.",
+        "en": "Search for businesses and services through the public directory."
+      },
+      "stage": "implementation",
+      "sourceType": "product",
+      "url": "https://usayrat.online/"
+    },
+    {
+      "id": "waqf-directory",
+      "owner": {
+        "ar": "دليل الوقف",
+        "en": "Al Waqf Directory"
+      },
+      "entryKey": "alwaqf-directory.vercel.app",
+      "title": {
+        "ar": "دليل الوقف المحلي",
+        "en": "Al Waqf Local Directory"
+      },
+      "scope": {
+        "ar": "منصة محلية مستقلة لاستعراض الأنشطة والخدمات.",
+        "en": "A standalone local directory for browsing businesses and services."
+      },
+      "stage": "implementation",
+      "sourceType": "product",
+      "url": "https://alwaqf-directory.vercel.app/"
+    },
+    {
+      "id": "alargan-crm",
+      "owner": {
+        "ar": "الأرجان",
+        "en": "Alargan"
+      },
+      "entryKey": null,
+      "title": {
+        "ar": "تصوّر CRM العقاري",
+        "en": "Real estate CRM concept"
+      },
+      "scope": {
+        "ar": "تصوّر لاستقبال العملاء والفرص ومتابعة خطوات المبيعات في العقار.",
+        "en": "A real estate CRM concept for leads, opportunities and sales follow-up."
+      },
+      "stage": "concept",
+      "sourceType": "product",
+      "url": "https://www.eslam-elshikh.com/products/alargan-crm/"
+    },
+    {
+      "id": "alya-catalog",
+      "owner": {
+        "ar": "دهانات عليا",
+        "en": "Alya Paints"
+      },
+      "entryKey": "dahanat-alya-riyadh.vercel.app",
+      "title": {
+        "ar": "كتالوج عليا وإدارة المنتجات",
+        "en": "Alya catalogue and product management"
+      },
+      "scope": {
+        "ar": "إدارة منتجات الدهانات وتحديث المحتوى المقدم للزوار.",
+        "en": "Paint product management and updates to the public catalogue."
+      },
+      "stage": "implementation",
+      "sourceType": "product",
+      "url": "https://www.eslam-elshikh.com/products/alya-catalog-control/"
+    },
+    {
+      "id": "portfolio-quality",
+      "owner": {
+        "ar": "إسلام الشيخ",
+        "en": "Eslam Elshikh"
+      },
+      "entryKey": "eslam-elshikh.com",
+      "title": {
+        "ar": "أدوات فحص جودة الموقع والسيو",
+        "en": "Website quality and SEO checks"
+      },
+      "scope": {
+        "ar": "فحوص للبناء والروابط والبيانات المنظمة والروابط الأساسية وخريطة الموقع.",
+        "en": "Build, link, structured data, canonical and sitemap checks."
+      },
+      "stage": "implementation",
+      "sourceType": "source-code",
+      "url": "https://github.com/EslamElshikh-dev/eslam-elshikh/tree/main/scripts"
+    },
+    {
+      "id": "crm-gallery",
+      "owner": {
+        "ar": "إسلام الشيخ",
+        "en": "Eslam Elshikh"
+      },
+      "entryKey": "eslam-elshikh.com",
+      "title": {
+        "ar": "عرض أنظمة CRM ولوحات التحكم",
+        "en": "CRM and dashboard showcase"
+      },
+      "scope": {
+        "ar": "مسارات تفاعلية لاستكشاف نماذج الأنظمة واللوحات واستخداماتها.",
+        "en": "Interactive examples of business systems, dashboards and how teams use them."
+      },
+      "stage": "implementation",
+      "sourceType": "product-index",
+      "url": "https://www.eslam-elshikh.com/services/crm-systems/"
+    },
+    {
+      "id": "custom-tools",
+      "stage": "grouped",
+      "count": 7,
+      "title": {
+        "ar": "أدوات خاصة بالفرق",
+        "en": "Custom team tools"
+      },
+      "scope": {
+        "ar": "أعمال في لوحات المتابعة وأتمتة المهام وربط أدوات العمل.",
+        "en": "Work includes task automation, custom dashboards and connecting team tools."
+      }
+    }
+  ],
+  "advertising": [
+    {
+      "id": "campaign",
+      "stage": "campaign",
+      "count": 6,
+      "scope": {
+        "ar": "تنظيم الحملات ومراجعة الأداء خلال التشغيل.",
+        "en": "Ongoing campaign management and performance reviews."
+      }
+    },
+    {
+      "id": "launch",
+      "stage": "launch",
+      "count": 4,
+      "scope": {
+        "ar": "إعداد عناصر الإطلاق ومراجعة جاهزيتها.",
+        "en": "Preparing and checking the elements needed for launch."
+      }
+    },
+    {
+      "id": "setup",
+      "stage": "setup",
+      "count": 2,
+      "scope": {
+        "ar": "إعداد هيكل الحملات وصياغة الإعلانات.",
+        "en": "Designing campaign structure and writing ads."
+      }
+    },
+    {
+      "id": "audit",
+      "stage": "audit",
+      "count": 1,
+      "scope": {
+        "ar": "مراجعة إعدادات الإعلان ومسار الزائر.",
+        "en": "Reviewing campaign settings and the visitor journey."
+      }
+    },
+    {
+      "id": "assets",
+      "stage": "assets",
+      "count": 1,
+      "scope": {
+        "ar": "تجهيز المواد المرئية ونصوص الإعلانات.",
+        "en": "Preparing creative assets and advertising copy."
+      }
+    },
+    {
+      "id": "previous",
+      "stage": "previous",
+      "count": 3,
+      "scope": {
+        "ar": "أعمال إعلانية سابقة محفوظة ضمن سجل التنفيذ.",
+        "en": "Earlier advertising work retained in the delivery record."
+      }
+    }
+  ],
+  "profileLinks": [
+    {
+      "entryKey": "abu-ayham-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=11824696981310065887"
+    },
+    {
+      "entryKey": "najjar-abu-jojo.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=17174245106474769442"
+    },
+    {
+      "entryKey": "abu-habib-alarid.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=7781643214653879214"
+    },
+    {
+      "entryKey": "abu-shamikh-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=7230169314417156832"
+    },
+    {
+      "entryKey": "abu-naeem-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=11661452015594781464"
+    },
+    {
+      "entryKey": "elif-salon.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=4949219732798277948"
+    },
+    {
+      "entryKey": "eslam-elshikh.com",
+      "kind": "portfolio-owner",
+      "label": {
+        "ar": "ملف إسلام على خرائط Google",
+        "en": "Eslam on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=11144656483074905822"
+    },
+    {
+      "entryKey": "nargis-aluminium-glass.vercel.app",
+      "kind": "map-location",
+      "label": {
+        "ar": "الموقع على الخريطة",
+        "en": "Map location"
+      },
+      "url": "https://www.google.com/maps?cid=15617481809758128997"
+    },
+    {
+      "entryKey": "alhadi-aluminium-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=2856823825467042883"
+    },
+    {
+      "entryKey": "rukn-alshamel.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=8086594888705320125"
+    },
+    {
+      "entryKey": "binomair-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=2975150833848487771"
+    },
+    {
+      "entryKey": "qasim-plumbing-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=9501373912899541310"
+    },
+    {
+      "entryKey": "al-ethq-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=470899267033312888"
+    },
+    {
+      "entryKey": "medhat-aluminium-riyadh.vercel.app",
+      "kind": "map-location",
+      "label": {
+        "ar": "الموقع على الخريطة",
+        "en": "Map location"
+      },
+      "url": "https://www.google.com/maps?cid=14964908567037473819"
+    },
+    {
+      "entryKey": "dar-albadie-abha-center.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=9860568999611541858"
+    },
+    {
+      "entryKey": "dar-albadie-muhayil.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=11607258557510028203"
+    },
+    {
+      "entryKey": "najar-wooden-decor-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=17542082070928580782"
+    },
+    {
+      "entryKey": "najjar-yessi-riyadh.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=3118507382873116460"
+    },
+    {
+      "entryKey": "yasser-abdelhakeem.vercel.app",
+      "kind": "project-profile",
+      "label": {
+        "ar": "النشاط على خرائط Google",
+        "en": "Business on Google Maps"
+      },
+      "url": "https://www.google.com/maps?cid=6765268354132926143"
+    },
+    {
+      "entryKey": "alnasr-carpentry-riyadh.vercel.app",
+      "kind": "map-location",
+      "label": {
+        "ar": "الموقع على الخريطة",
+        "en": "Map location"
+      },
+      "url": "https://www.google.com/maps?cid=4007787015865325373"
+    }
+  ],
+  "stages": {
+    "implementation": {
+      "ar": "تنفيذ",
+      "en": "Implementation"
+    },
+    "public-tour": {
+      "ar": "جولة ببيانات توضيحية",
+      "en": "Tour with demonstration data"
+    },
+    "internal": {
+      "ar": "أداة داخلية",
+      "en": "Internal tool"
+    },
+    "integration": {
+      "ar": "تكامل تقني",
+      "en": "Integration"
+    },
+    "concept": {
+      "ar": "تصوّر",
+      "en": "Concept"
+    },
+    "launch": {
+      "ar": "إطلاق حملة",
+      "en": "Campaign launch"
+    },
+    "campaign": {
+      "ar": "إدارة حملة",
+      "en": "Campaign management"
+    },
+    "setup": {
+      "ar": "إعداد حملة",
+      "en": "Campaign setup"
+    },
+    "audit": {
+      "ar": "مراجعة",
+      "en": "Review"
+    },
+    "assets": {
+      "ar": "مواد إعلانية",
+      "en": "Campaign materials"
+    },
+    "previous": {
+      "ar": "أعمال سابقة",
+      "en": "Previous work"
+    },
+    "grouped": {
+      "ar": "عرض مجمّع",
+      "en": "Grouped work"
+    }
+  }
+}
