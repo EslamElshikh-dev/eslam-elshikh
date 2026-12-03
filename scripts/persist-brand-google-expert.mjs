@@ -128,6 +128,8 @@ ${getOfficialProfiles(site).map(([label, url]) => `- [${label}](${url})`).join("
 - [إسلام الشيخ — خبير إعلانات جوجل وإدارة حملات Google Ads](${canonical}/google-ads/)
 - [السيو المحلي في الرياض](${canonical}/local-seo/riyadh/)
 - [الأعمال والمشروعات](${canonical}/projects/)
+- [أرشيف الأعمال ودراسات التنفيذ](${canonical}/projects/archive/)
+- [English work directory](${canonical}/en/projects/archive/)
 - [المدونة](${canonical}/blog/)
 - [التواصل](${canonical}/contact/)
 `;
