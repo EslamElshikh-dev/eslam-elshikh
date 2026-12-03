@@ -84,7 +84,27 @@
     "https://maps.google.com/maps?cid=9467171334533522220",
     "https://maps.google.com/maps?cid=979593305848799856",
     "https://maps.google.com/maps?cid=995433213391221534",
-    "https://x.com/remoesoo10"
+    "https://x.com/remoesoo10",
+    "https://www.google.com/maps?cid=11144656483074905822",
+    "https://www.google.com/maps?cid=11607258557510028203",
+    "https://www.google.com/maps?cid=11661452015594781464",
+    "https://www.google.com/maps?cid=11824696981310065887",
+    "https://www.google.com/maps?cid=14964908567037473819",
+    "https://www.google.com/maps?cid=15617481809758128997",
+    "https://www.google.com/maps?cid=17174245106474769442",
+    "https://www.google.com/maps?cid=17542082070928580782",
+    "https://www.google.com/maps?cid=2856823825467042883",
+    "https://www.google.com/maps?cid=2975150833848487771",
+    "https://www.google.com/maps?cid=3118507382873116460",
+    "https://www.google.com/maps?cid=4007787015865325373",
+    "https://www.google.com/maps?cid=470899267033312888",
+    "https://www.google.com/maps?cid=4949219732798277948",
+    "https://www.google.com/maps?cid=6765268354132926143",
+    "https://www.google.com/maps?cid=7230169314417156832",
+    "https://www.google.com/maps?cid=7781643214653879214",
+    "https://www.google.com/maps?cid=8086594888705320125",
+    "https://www.google.com/maps?cid=9501373912899541310",
+    "https://www.google.com/maps?cid=9860568999611541858"
   ],
   "blocked429": [
     "https://support.google.com/business/answer/2853879?hl=ar",
@@ -100,5 +120,10 @@
     "https://www.instagram.com/remoesoo10"
   ],
   "rateLimitEvidence": "2026-10-21: These ten exact Google URLs returned 429 after retries. Six independent requests confirmed redirects to www.google.com/sorry/index; the other four redirect rechecks timed out. These URLs are unverified, not healthy. Other statuses and unlisted rate limits remain blocking.",
-  "socialRateLimitEvidence": "2026-10-21: GitHub run 39626113829 returned 617 repeated 429 responses for this exact Instagram profile. An independent GET returned 200 and the expected Eslam Elshikh / remoesoo10 profile title. Keep automated 429 verification explicitly unverified."
+  "socialRateLimitEvidence": "2026-10-21: GitHub run 39626113829 returned 617 repeated 429 responses for this exact Instagram profile. An independent GET returned 200 and the expected Eslam Elshikh / remoesoo10 profile title. Keep automated 429 verification explicitly unverified.",
+  "portfolioMapsReview": {
+    "reviewedAt": "2026-12-03",
+    "sourceRun": "https://github.com/EslamElshikh-dev/eslam-elshikh/actions/runs/47048348657",
+    "reason": "Twenty public Maps destinations linked by project websites returned HTTP 200 in individual browser-style reads and HTTP 403 in the Actions scanner. Only the exact HTTP 403 result is classified as blocked automated verification. Other HTTP and transport failures remain blocking."
+  }
 }

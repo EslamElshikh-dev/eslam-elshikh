@@ -1,10 +1,29 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { preparePreviewLinks } from "./prepare-preview-links.mjs";
 import { caseStudies, caseHref } from "../src/case-studies.mjs";
 import { mapsProjects } from "../src/content.mjs";
 import scope from "../src/portfolio-scope.json" with { type: "json" };
 import work from "../src/portfolio-work.json" with { type: "json" };
+
+test("new canonical URLs are checked against the PR build without hiding invalid or existing live URLs", async () => {
+  const origin = "https://www.eslam-elshikh.com";
+  const candidate = origin + "/projects/archive/";
+  const existing = origin + "/projects/";
+  const absent = origin + "/missing/";
+  const external = "https://example.org/portfolio/";
+  const urls = [candidate, candidate + "#selected-work", existing, absent, candidate + "?page=1", external];
+  const liveXml = "<urlset><url><loc>" + origin + "/</loc></url><url><loc>" + existing + "</loc></url></urlset>";
+  const candidateXml = await readFile("dist/sitemap.xml", "utf8");
+  const result = await preparePreviewLinks({urls: urls.join("\n"), liveXml, candidateXml, directory: "dist"});
+  const file = pathToFileURL(resolve("dist/projects/archive/index.html")).href;
+  assert.deepEqual(result.urls.split("\n"), [file, file + "#selected-work", ...urls.slice(2)]);
+  await assert.rejects(preparePreviewLinks({urls: "", liveXml: "", candidateXml, directory:"dist"}));
+  await assert.rejects(preparePreviewLinks({urls: candidate + "#missing", liveXml, candidateXml, directory:"dist"}));
+});
 
 for (const lang of ["ar", "en"]) {
   test(lang + " portfolio keeps old case routes and exposes every new record in plain HTML", async () => {

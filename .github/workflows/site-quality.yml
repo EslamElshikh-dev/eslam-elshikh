@@ -66,6 +66,9 @@ jobs:
         run: |
           set -euo pipefail
           lychee --dump --root-dir "${{ github.workspace }}/dist" "./dist/**/*.html" "./dist/**/*.xml" "./dist/**/*.json" > lychee/all-links.txt
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            node scripts/prepare-preview-links.mjs lychee/all-links.txt dist
+          fi
           LC_ALL=C sort -u lychee/all-links.txt > lychee/urls.txt
           test -s lychee/urls.txt
       - name: Verify link retries with the installed scanner
