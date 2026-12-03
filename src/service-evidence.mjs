@@ -1,3 +1,9 @@
+import { verifiedCaseResults } from "./verified-case-results.mjs";
+
+const samaReport = verifiedCaseResults["sama-scan"];
+const callClicks = samaReport.metrics.find(metric => metric.key === "profile-call-clicks");
+const websiteClicks = samaReport.metrics.find(metric => metric.key === "website-clicks");
+
 export const caseLinkRevision = "2026-12-03";
 export const searchRevision = "2026-10-03";
 
@@ -18,7 +24,7 @@ export const serviceEvidence = {
   "local-seo": [
     { project: "kermez-cafe", ar: "في موقع كرمز كافيه يبدأ الزائر من المنيو ويصل إلى معلومات الزيارة وموقع المقهى في الرياض.", en: "The Kermez Cafe website connects its menu with visit information and the café’s location in Riyadh." },
     { project: "tawod-contracting", ar: "شركة مقاولات في الرياض: ربط نوع الخدمة بالمحتوى وبطلب التواصل، مع فصل صفحات الخدمات عن المقالات المساندة.", en: "A Riyadh contracting company connects each service with relevant content and a contact action, with service pages separated from supporting articles." },
-    { project: "sama-scan", ar: "مركز أشعة في الرياض: تنظيم الخدمات والمسار الذي ينقل الباحث من المعلومة إلى الحجز، بحسب طبيعة نشاط طبي محلي.", en: "A Riyadh diagnostic center organizes its services and the journey from information to booking around the needs of a local healthcare business." }
+    { project: "sama-scan", ar: `قارن تقرير سما سكان المؤرخ في ${samaReport.sourceDate} فترتين مدة كل منهما ${samaReport.days} يومًا. ارتفعت نقرات الموقع من الملف التجاري من ${websiteClicks.before} إلى ${websiteClicks.after}، وضغطات زر الاتصال من ${callClicks.before} إلى ${callClicks.after}. تُقاس زيارات الموقع في تحليلاته، وتُراجع الحجوزات المؤكدة في سجل الاستقبال.`, en: `Sama Scan’s report dated ${samaReport.sourceDate} compares two ${samaReport.days}-day periods. Website clicks from the Business Profile rose from ${websiteClicks.before} to ${websiteClicks.after}, and call-button clicks rose from ${callClicks.before} to ${callClicks.after}. Website analytics measure site visits, while the reception register records confirmed bookings.` }
   ],
   "google-business-profile": [
     { mapTitle: "مؤسسة ريم كوم لتفصيل الخزائن الحديثة", enTitle: "Reem Com Custom Closets", ar: "نموذج من سجل أعمال الخرائط في قطاع النجارة والديكور الخشبي بحي المصيف في الرياض. يمكن فتح الملف العام ومراجعة النشاط المعروض.", en: "A public Maps portfolio example for a carpentry and wood-interiors business in Al Masif, Riyadh. Open the listing to inspect the published business information." },
