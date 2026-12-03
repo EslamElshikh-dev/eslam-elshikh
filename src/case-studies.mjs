@@ -7,6 +7,9 @@ import { englishSectorNames } from "./english.mjs";
 import { latestWorkByUrl } from "./latest-work.mjs";
 import { verifiedCaseResults } from "./verified-case-results.mjs";
 
+import { englishCaseOutcomes } from "./case-outcomes.en.mjs";
+import { publishedCaseStudies } from "./published-case-studies.mjs";
+
 const slugOverrides = {
   1: "tawod-contracting", 2: "tawod-maintenance", 6: "bowdy-labs", 7: "sama-scan",
   8: "sama-scan-control-center", 9: "alargan-crm-concept", 96: "najar-abu-yousef", 97: "kermez-cafe"
@@ -26,9 +29,10 @@ const sectorMethods = {
 
 export const caseStudies = webProjects.map((project, index) => {
   const number = index + 1;
-  const reviewed = latestWorkByUrl.get(project.liveUrl)?.editorial;
+  const published = publishedCaseStudies[project.liveUrl];
+  const reviewed = published || latestWorkByUrl.get(project.liveUrl)?.editorial;
   const [englishName, focus, challenge, solution, outcome, englishFocus, englishNarrative] = caseEditorial[index] || [reviewed.englishName, reviewed.focus, reviewed.challenge, reviewed.solution, reviewed.outcome, reviewed.englishFocus, reviewed.englishNarrative];
-  const evidence = caseEvidence[index] || { topics: reviewed.topics, technology: reviewed.technology, hasPhone: true, hasWhatsApp: true, hasMap: true };
+  const evidence = caseEvidence[index] || { topics: reviewed.topics, technology: reviewed.technology, ...(!published && { hasPhone: true, hasWhatsApp: true, hasMap: true }) };
   const featured = projects.find(item => item.liveUrl === project.liveUrl);
   const preview = projectPreviews[project.liveUrl];
   const url = new URL(project.sourceUrl || project.liveUrl);
@@ -46,7 +50,7 @@ export const caseStudies = webProjects.map((project, index) => {
     tags: featured?.tags || ["Interface Design", evidence.technology === "Next.js" ? "Next.js" : "Web Development", "Arabic UX"],
     originalStudy: reviewed ? undefined : featured?.caseStudy,
     ...reviewed,
-    ...(reviewed ? { hasPhone: true, hasWhatsApp: true, hasMap: true } : {}),
+    englishOutcome: verifiedCaseResults[slug]?.outcome[1] || reviewed?.englishOutcome || englishCaseOutcomes[slug],
     ...(verifiedCaseResults[slug] ? {
       proof: verifiedCaseResults[slug],
       image: verifiedCaseResults[slug].currentImage,

@@ -70,8 +70,8 @@
         },
         {
           "label": {
-            "ar": "جولة نظام الاستقبال",
-            "en": "Reception system tour"
+            "ar": "جولة في لوحة استقبال سما سكان",
+            "en": "Tour the Sama Scan reception dashboard"
           },
           "url": "https://www.eslam-elshikh.com/products/sama-scan-control-center/"
         }
@@ -167,6 +167,13 @@
       "links": [
         {
           "label": {
+            "ar": "دراسة منيو مقلية وطلب التوصيل",
+            "en": "Maqliya menu and delivery case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/maqliya/"
+        },
+        {
+          "label": {
             "ar": "جرّب الموقع والمنيو",
             "en": "Website and menu"
           },
@@ -205,8 +212,8 @@
       "links": [
         {
           "label": {
-            "ar": "دراسة الحالة",
-            "en": "Case study"
+            "ar": "دراسة موقع ومنيو كرمز كافيه",
+            "en": "Kermez Cafe website and menu case study"
           },
           "url": "https://www.eslam-elshikh.com/projects/kermez-cafe/"
         },
@@ -255,6 +262,13 @@
       "links": [
         {
           "label": {
+            "ar": "دراسة موقع Bowdy Labs",
+            "en": "Bowdy Labs website case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/bowdy-labs/"
+        },
+        {
+          "label": {
             "ar": "موقع Bowdy Labs",
             "en": "Bowdy Labs website"
           },
@@ -297,6 +311,20 @@
         "systems"
       ],
       "links": [
+        {
+          "label": {
+            "ar": "دراسة دليل نقادة",
+            "en": "Naqada Directory case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/naqada-directory/"
+        },
+        {
+          "label": {
+            "ar": "دراسة دليل العسيرات",
+            "en": "Al Usayrat Directory case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/al-osairat-directory/"
+        },
         {
           "label": {
             "ar": "دليل نقادة",
@@ -379,6 +407,13 @@
       "links": [
         {
           "label": {
+            "ar": "دراسة موقع أبو غيث للحدادة",
+            "en": "Abu Ghaith metalwork case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/abu-ghaith-haddad-riyadh/"
+        },
+        {
+          "label": {
             "ar": "موقع أبو غيث",
             "en": "Abu Ghaith website"
           },
@@ -421,6 +456,13 @@
         "maps"
       ],
       "links": [
+        {
+          "label": {
+            "ar": "دراسة موقع يوسف للكهرباء",
+            "en": "Youssef electrician website case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/abu-rayan-electrician/"
+        },
         {
           "label": {
             "ar": "موقع النشاط",
@@ -502,6 +544,13 @@
         "maps"
       ],
       "links": [
+        {
+          "label": {
+            "ar": "دراسة موقع المصور ياسر عبدالحكيم",
+            "en": "Yasser Abdelhakeem photography website case study"
+          },
+          "url": "https://www.eslam-elshikh.com/projects/yasser-abdelhakeem/"
+        },
         {
           "label": {
             "ar": "محفظة التصوير",

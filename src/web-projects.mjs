@@ -3,9 +3,10 @@ const github = (repo) => `https://github.com/EslamElshikh-dev/${repo}`;
 export const projectAudit = {
   githubRepositories: 100,
   vercelProjects: 64,
-  listedProjects: 97,
+  listedProjects: 99,
   sourceAuditedAt: "2026-10-04",
-  auditedAt: "2026-10-07"
+  auditedAt: "2026-10-07",
+  registryUpdatedAt: "2026-12-03"
 };
 
 export const webProjects = [
@@ -105,7 +106,9 @@ export const webProjects = [
   { title: "مبلط حمامات بالرياض — سيراميك وبورسلان ورخام", sector: "المقاولات والتشطيبات", liveUrl: "https://eslamelshikh-dev.github.io/MOBLETHamamt/", sourceUrl: github("MOBLETHamamt") },
   { title: "أبو هيبة لتنسيق الحدائق", sector: "الحدائق والمناسبات", liveUrl: "https://eslamelshikh-dev.github.io/abu-hiba-garden-design/", sourceUrl: github("abu-hiba-garden-design") },
   { title: "أبو يوسف للنجارة", sector: "النجارة والديكور", liveUrl: "https://cotractorsa.com/", sourceUrl: github("najar-abu-yousef") },
-  { title: "كرمز كافيه", sector: "التجارة والخدمات الغذائية", liveUrl: "https://kermez-cafe.vercel.app/", sourceUrl: github("kermez-cafe") }
+  { title: "كرمز كافيه", sector: "التجارة والخدمات الغذائية", liveUrl: "https://kermez-cafe.vercel.app/", sourceUrl: github("kermez-cafe") },
+  { title: "مقلية للحلويات", sector: "التجارة والخدمات الغذائية", liveUrl: "https://maqliya.vercel.app/" },
+  { title: "ياسر عبدالحكيم للتصوير وصناعة المحتوى", sector: "الصحة والخدمات المهنية", liveUrl: "https://yasser-abdelhakeem.vercel.app/" }
 ];
 
 if (webProjects.length !== projectAudit.listedProjects) {

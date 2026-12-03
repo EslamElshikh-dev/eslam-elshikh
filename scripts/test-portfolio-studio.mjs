@@ -58,3 +58,49 @@ for (const lang of ["ar", "en"]) {
     }
   });
 }
+
+test("every English case renders its individually documented outcome", async () => {
+  const outcomes = new Set();
+  for (const study of caseStudies) {
+    const html = await readFile("dist" + caseHref(study, true) + "index.html", "utf8");
+    const output = html.match(/<section class="case-output" id="output">[\s\S]*?<\/h2><p>([\s\S]*?)<\/p>/)?.[1];
+    assert.ok(output, study.slug);
+    assert.ok(study.englishOutcome?.length > 40, study.slug);
+    assert.equal(output.replaceAll("&amp;", "&").replaceAll("&#39;", "'").replaceAll("&quot;", '"'), study.englishOutcome);
+    assert.ok(!outcomes.has(output), study.slug);
+    outcomes.add(output);
+  }
+});
+
+for (const english of [false, true]) {
+  const prefix = english ? "/en" : "";
+  test((english ? "English" : "Arabic") + " discovery and source links are present before scripts run", async () => {
+    const load = route => readFile("dist" + prefix + route + "index.html", "utf8");
+    const archive = await load("/projects/archive/");
+    const home = await load("/");
+    const routes = [
+      ["/local-seo/riyadh/", "/projects/kermez-cafe/"],
+      ["/services/seo/", "/projects/naqada-directory/"],
+      ["/services/web-development/", "/projects/bowdy-labs/"],
+      ["/services/crm-systems/", "/products/sama-scan-control-center/"],
+      ["/services/web-development/", "/projects/maqliya/"],
+      ["/services/web-development/", "/projects/yasser-abdelhakeem/"]
+    ];
+    assert.ok(home.includes('href="' + prefix + '/projects/archive/"'));
+    for (const [service, study] of routes) {
+      const link = 'href="' + prefix + study + '"';
+      assert.ok(archive.includes(link), study);
+      assert.ok((await load(service)).includes(link), service + " to " + study);
+    }
+    for (const study of caseStudies.filter(item => item.sourceLinks)) {
+      const html = await load("/projects/" + study.slug + "/");
+      const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"];
+      const work = graph.find(node => node["@type"] === "CreativeWork");
+      assert.equal(work.dateModified, study.reviewedAt);
+      assert.ok(work.author["@id"].endsWith("/#person"));
+      for (const source of study.sourceLinks) {
+        assert.ok(work.citation.includes(source.url) && html.includes('href="' + source.url + '"'), source.url);
+      }
+    }
+  });
+}

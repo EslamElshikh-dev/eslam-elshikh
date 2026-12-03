@@ -1,17 +1,22 @@
+export const caseLinkRevision = "2026-12-03";
 export const searchRevision = "2026-10-03";
 
 // Scope is taken from the published project studies; these are not ranking claims.
 export const serviceEvidence = {
   "web-development": [
+    { project: "maqliya", ar: "منيو مقلية المصوّر يجمع البحث والحجم والسعر ثم يوجّه العميل إلى تطبيق التوصيل الذي يختاره.", en: "Maqliya’s searchable photo menu shows sizes and prices before guests choose a delivery platform." },
+    { project: "yasser-abdelhakeem", ar: "معرض ياسر عبدالحكيم يعرض صور الكواليس وقصصها بالعربية والإنجليزية ويربطها باستفسار تصوير محدد.", en: "Yasser Abdelhakeem’s bilingual portfolio links behind-the-scenes photo stories to a shoot enquiry." },
     { project: "tawod-contracting", ar: "موقع مقاولات عربي متعدد الصفحات: خدمات مستقلة، ومقالات مرتبطة بها، ومسارات اتصال وواتساب تناسب الجوال.", en: "An Arabic contracting website with dedicated service pages, supporting articles, and mobile call and WhatsApp journeys." },
     { project: "sama-scan", ar: "موقع مركز أشعة: صفحات تشرح الخدمات، وتسلسل يساعد المراجع على فهم الفحص والوصول إلى الحجز والتواصل.", en: "A diagnostic-center website with dedicated service information and a clear journey from understanding an examination to booking or contacting the center." },
     { project: "bowdy-labs", ar: "موقع شركة تقنية: هوية داكنة، وتعريف مباشر بالقدرات، ومكونات متجاوبة يمكن تطويرها مع توسع الخدمات.", en: "A technology-company website with a dark visual identity, clear capabilities, and responsive components that support new services." }
   ],
   seo: [
+    { project: "naqada-directory", ar: "يربط دليل نقادة التصنيفات بصفحات الأنشطة المحلية حتى يصل القارئ من البحث عن خدمة إلى بيانات النشاط ووسائل التواصل المنشورة.", en: "Naqada Directory links categories to individual listings, giving readers a route from a service search to a business’s published location and contact details." },
     { project: "tawod-contracting", ar: "بنية محتوى تفصل خدمات المقاولات وتربطها بالمقالات، مع بيانات منظمة ومسارات تواصل. دراسة الحالة توضح النطاق والقرارات ويمكن فتح النسخة الحية.", en: "Service-led architecture supported by related articles, structured data, and contact journeys. The case study documents the scope and decisions and links to the public website." },
     { project: "sama-scan", ar: "صفحات مستقلة لخدمات مركز أشعة في الرياض، تربط شرح الخدمة بخطوة الحجز وتدعم بنية البحث المحلي. راجع التنفيذ المنشور بدل الاكتفاء بوصف الخدمة.", en: "Dedicated service pages for a Riyadh diagnostic center connect service information with booking and local-search architecture. Inspect the published implementation as well as the service description." }
   ],
   "local-seo": [
+    { project: "kermez-cafe", ar: "في موقع كرمز كافيه يبدأ الزائر من المنيو ويصل إلى معلومات الزيارة وموقع المقهى في الرياض.", en: "The Kermez Cafe website connects its menu with visit information and the café’s location in Riyadh." },
     { project: "tawod-contracting", ar: "شركة مقاولات في الرياض: ربط نوع الخدمة بالمحتوى وبطلب التواصل، مع فصل صفحات الخدمات عن المقالات المساندة.", en: "A Riyadh contracting company connects each service with relevant content and a contact action, with service pages separated from supporting articles." },
     { project: "sama-scan", ar: "مركز أشعة في الرياض: تنظيم الخدمات والمسار الذي ينقل الباحث من المعلومة إلى الحجز، بحسب طبيعة نشاط طبي محلي.", en: "A Riyadh diagnostic center organizes its services and the journey from information to booking around the needs of a local healthcare business." }
   ],

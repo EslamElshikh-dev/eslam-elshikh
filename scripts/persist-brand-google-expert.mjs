@@ -130,6 +130,10 @@ ${getOfficialProfiles(site).map(([label, url]) => `- [${label}](${url})`).join("
 - [الأعمال والمشروعات](${canonical}/projects/)
 - [أرشيف الأعمال ودراسات التنفيذ](${canonical}/projects/archive/)
 - [English work directory](${canonical}/en/projects/archive/)
+- [دراسة منيو مقلية](${canonical}/projects/maqliya/)
+- [Maqliya dessert menu case study](${canonical}/en/projects/maqliya/)
+- [دراسة موقع المصور ياسر عبدالحكيم](${canonical}/projects/yasser-abdelhakeem/)
+- [Yasser Abdelhakeem photography website case study](${canonical}/en/projects/yasser-abdelhakeem/)
 - [المدونة](${canonical}/blog/)
 - [التواصل](${canonical}/contact/)
 `;
