@@ -566,5 +566,13 @@ export const projectPreviews = {
   ,"https://kermez-cafe.vercel.app/": {
     "src": "/assets/projects/kermez-home-20261007.webp",
     "origin": "live", "captureUrl": "https://kermez-cafe.vercel.app/", "capturedAt": "2026-10-07"
+  },
+  "https://maqliya.vercel.app/": {
+    src: "/assets/projects/maqliya-menu-20261203.webp",
+    origin: "live", captureUrl: "https://maqliya.vercel.app/menu/#menu-items", capturedAt: "2026-12-03"
+  },
+  "https://yasser-abdelhakeem.vercel.app/": {
+    src: "/assets/projects/yasser-gallery-20261203.webp",
+    origin: "live", captureUrl: "https://yasser-abdelhakeem.vercel.app/#work", capturedAt: "2026-12-03"
   }
 };

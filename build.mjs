@@ -28,7 +28,7 @@ import { getOfficialProfiles, renderOfficialProfiles, renderContactCard, profile
 import { renderCredentials, renderMediaKit, renderNotesIndex, renderPracticeNote, renderIdentityHighlights, credentialGraph, professionalRevision, credentialsRevision, identityAssetRoot } from "./src/professional-identity.mjs";
 import { practiceNotes, noteHref } from "./src/practice-notes.mjs";
 import { publicWorkCredits, publicWorkCreditsReviewedAt } from "./src/public-work-credits.mjs";
-import { serviceEvidence, searchRevision } from "./src/service-evidence.mjs";
+import { serviceEvidence, searchRevision, caseLinkRevision } from "./src/service-evidence.mjs";
 import { articleVisuals } from "./src/article-visuals.mjs";
 import {
   englishArticles,
@@ -43,7 +43,7 @@ const outFlag = process.argv.find((arg) => arg.startsWith("--out="));
 const outDir = outFlag ? resolve(root, outFlag.slice(6)) : root;
 const isDistBuild = outDir !== root;
 const generatedRoutes = [];
-const projectAuditDate = (language = "ar") => new Intl.DateTimeFormat(language === "en" ? "en-GB" : "ar-SA", { day: "numeric", month: "long", year: "numeric", calendar: "gregory", timeZone: "UTC" }).format(new Date(`${projectAudit.auditedAt}T12:00:00Z`));
+const projectAuditDate = (language = "ar") => new Intl.DateTimeFormat(language === "en" ? "en-GB" : "ar-SA", { day: "numeric", month: "long", year: "numeric", calendar: "gregory", timeZone: "UTC" }).format(new Date(`${projectAudit.registryUpdatedAt}T12:00:00Z`));
 const version = JSON.parse(await readFile(join(root, "package.json"), "utf8")).version;
 const profilePhoto = "/assets/brand/eslam-elshikh-portrait-20260827.webp";
 
@@ -534,7 +534,7 @@ function homePage() {
     site, esc, icon, button, serviceItems: services,
     faqHtml: faqBlock(faq)
   });
-  return page({ title: "المهندس إسلام الشيخ | أمن سيبراني وتطوير مواقع بالرياض", description: site.description, path: "/", active: "home", body, modified: homeOpeningRevision, schema: [faqSchema(faq)], preloadImage: profilePhoto });
+  return page({ title: "المهندس إسلام الشيخ | أمن سيبراني وتطوير مواقع بالرياض", description: site.description, path: "/", active: "home", body, modified: latestRevision(homeOpeningRevision, caseLinkRevision), schema: [faqSchema(faq)], preloadImage: profilePhoto });
 }
 
 function finalCta(title = "لنحوّل فكرتك أو مشكلتك إلى خطة واضحة قابلة للتنفيذ", text = "أرسل الهدف والوضع الحالي والروابط المتاحة والموعد المتوقع. ستحصل على نقطة بداية منظمة تساعدك على اتخاذ القرار الصحيح.") {
@@ -654,11 +654,11 @@ function serviceEvidenceSection(slug, language = "ar") {
     ? (english ? "Public business profiles from the Maps portfolio" : "ملفات منشورة من سجل أعمال خرائط Google")
     : (english ? "Published implementations related to this service" : "تطبيقات منشورة مرتبطة بهذه الخدمة");
   const cards = items.map((item) => {
-    const project = item.project ? projects.find((value) => value.slug === item.project && value.caseStudy) : null;
+    const project = item.project ? caseStudies.find((value) => value.slug === item.project) : null;
     const map = item.mapTitle ? mapsProjects.find((value) => value.title === item.mapTitle) : null;
     if (!project && !map) throw new Error(`Missing service evidence for ${slug}: ${item.project || item.mapTitle}`);
-    const name = project ? (english ? englishProjectStudies[project.slug].title : project.title) : (english ? item.enTitle : map.title);
-    const href = project ? `${prefix}/projects/${project.slug}/` : map.url;
+    const name = project ? (english ? englishProjectStudies[project.slug]?.title || project.englishName : project.title) : (english ? item.enTitle : map.title);
+    const href = project ? caseHref(project, english) : map.url;
     const link = project ? `<a href="${href}">${esc(name)}</a>` : `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(name)}</a>`;
     return `<article class="scope-card reveal">${icon(project ? "code" : "pin")}<h3>${link}</h3><p>${esc(english ? item.en : item.ar)}</p>${button(href, project ? (english ? "Read the case study" : "اقرأ دراسة الحالة") : (english ? "Open the public profile" : "افتح الملف المنشور"), "button-ghost", !project)}</article>`;
   }).join("");
@@ -726,7 +726,7 @@ ${serviceEvidenceSection(service.slug)}
 <section class="section-pad faq-section"><div class="container faq-grid"><div class="faq-intro reveal">${eyebrow("أسئلة الخدمة")}<h2>${esc(sectionCopy.faq)}</h2>${button(`/contact/?service=${service.slug}#project-brief`, "اطلب عرضًا لهذه الخدمة", "button-ghost")}</div>${faqBlock(service.faq)}</div></section>
 <section class="section-pad related-section"><div class="container"><div class="section-heading reveal">${eyebrow("خدمات مترابطة")}<h2>${esc(sectionCopy.related)}</h2></div><div class="services-grid related-services">${related.map(serviceCard).join("")}</div></div></section>
 ${finalCta(`هل تحتاج ${service.title} ضمن مشروع واضح؟`, `أرسل الوضع الحالي والنتيجة المطلوبة، وسنحدد نطاقًا واقعيًا ومخرجات واضحة وخطوات قابلة للمتابعة.`)}`;
-  return page({ title: service.seoTitle || service.title, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الخدمات", path: "/services/" }, { name: service.title, path }])] });
+  return page({ title: service.seoTitle || service.title, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, ["web-development", "seo"].includes(service.slug) && caseLinkRevision, service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الخدمات", path: "/services/" }, { name: service.title, path }])] });
 }
 
 function aboutPage() {
@@ -944,7 +944,7 @@ function projectsPage() {
     description: `${projectAudit.listedProjects} مشروع ويب من أعمال إسلام الشيخ، مع دراسة حالة مستقلة لكل مشروع وجولات للمنتجات الرقمية.`,
     creator: { "@id": `${site.url}/#person` },
     mainEntity: { "@id": projectList["@id"] },
-    dateModified: projectAudit.auditedAt
+    dateModified: projectAudit.registryUpdatedAt
   };
   const body = `${renderWorkHero({ esc, icon })}
 ${renderRecentWork({ esc, icon })}
@@ -955,18 +955,19 @@ ${mapsWorkTeaser()}
 ${googleGrowthTeaser()}
 <section class="section-pad"><div class="container case-method reveal"><div><span>منهج المشروع</span><h2>لا توجد نسخة واحدة تُكرر على كل نشاط</h2></div><p>تختلف بنية الموقع والمحتوى والدعوات والبيانات المنظمة حسب نموذج النشاط ورحلة العميل والمنافسة والقدرة التشغيلية. الهدف هو حل يناسب العمل الحقيقي، لا قالبًا يغير الألوان والشعار فقط.</p>${button("/contact/", "ناقش مشروعًا مشابهًا")}</div></section>
 ${renderWorkClosing({ english: false, icon })}`;
-  return page({ title: `${projectAudit.listedProjects} مشروع ويب موثق | أعمال المهندس إسلام الشيخ`, description: `استعرض ${projectAudit.listedProjects} مشروع ويب من أعمال المهندس إسلام الشيخ في تطوير المواقع والمنصات وتجربة المستخدم والسيو التقني والمحلي.`, path: "/projects/", active: "projects", body, modified: latestRevision(projectAudit.auditedAt, crmStudioRevision), schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الأعمال", path: "/projects/" }])] });
+  return page({ title: `${projectAudit.listedProjects} مشروع ويب موثق | أعمال المهندس إسلام الشيخ`, description: `استعرض ${projectAudit.listedProjects} مشروع ويب من أعمال المهندس إسلام الشيخ في تطوير المواقع والمنصات وتجربة المستخدم والسيو التقني والمحلي.`, path: "/projects/", active: "projects", body, modified: latestRevision(projectAudit.registryUpdatedAt, crmStudioRevision), schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الأعمال", path: "/projects/" }])] });
 }
 
 function projectCaseStudyPage(study, english = false) {
   const path = caseHref(study, english);
   const name = english ? study.englishName : study.title;
-  const modified = study.proof?.updatedAt || projectAudit.auditedAt;
+  const modified = study.reviewedAt || study.proof?.updatedAt || projectAudit.auditedAt;
   const publicCredit = publicWorkCredits[study.slug];
-  const pageModified = [publicCredit ? publicWorkCreditsReviewedAt : modified,
-    ...(study.proof ? [] : [projectNarrativeRevision])].sort().at(-1);
-  const rawDescription = english
-    ? `${name}: design decisions, user journey, and reviewable output. Explore the interface and project structure.`
+  const pageModified = latestRevision(modified, publicCredit && (publicCredit.reviewedAt || publicWorkCreditsReviewedAt),
+    !study.proof && projectNarrativeRevision, english && !study.proof && caseLinkRevision,
+    ["kermez-cafe", "naqada-directory"].includes(study.slug) && caseLinkRevision);
+  const rawDescription = study.meta ? study.meta[english ? 1 : 0] : english
+    ? study.englishOutcome
     : `دراسة حالة ${name}: ${study.focus} اكتشف التحدي والحل وقرارات التصميم ورحلة المستخدم، مع صور الواجهة والمخرجات.`;
   const description = rawDescription.length > 168 ? `${rawDescription.slice(0, 165).replace(/\s+\S*$/, "")}…` : rawDescription;
   const metaName = english ? name.replaceAll(" & ", " and ") : !english && study.number === 85 ? "عبدالله صالح — واجهات الألمنيوم والزجاج" : !english && study.number === 89 ? "عبدالله صالح — النوافذ والكلادينج" : name;
@@ -974,8 +975,8 @@ function projectCaseStudyPage(study, english = false) {
     "@type": "CreativeWork", "@id": `${absolute(path)}#project`, name,
     description: english ? study.englishNarrative : study.solution, url: absolute(path), image: absolute(study.image),
     ...(study.liveAvailable && study.status === "published" ? { sameAs: study.liveUrl } : {}),
-    creator: { "@id": `${site.url}/#person` }, keywords: study.tags, dateModified: modified,
-    ...(study.proof ? { author: { "@id": `${site.url}/#person` } } : {}),
+    creator: { "@id": `${site.url}/#person` }, keywords: study.tags, dateModified: pageModified, inLanguage: english ? "en-SA" : "ar-SA",
+    author: { "@id": `${site.url}/#person` },
     ...(study.proof || publicCredit ? {
       citation: [
         ...(study.proof ? [{
@@ -983,7 +984,8 @@ function projectCaseStudyPage(study, english = false) {
         name: study.proof.sourceTitle[english ? 1 : 0],
         dateCreated: study.proof.sourceDate
         }] : []),
-        ...(publicCredit ? [publicCredit.sourceUrl] : [])
+        ...(publicCredit ? [publicCredit.sourceUrl] : []),
+        ...(study.sourceLinks || []).map(source => source.url)
       ]
     } : {})
   };
@@ -1001,7 +1003,7 @@ function crmServicePage(english = false) {
  const path = `${english ? "/en" : ""}/services/crm-systems/`;
  const service = english ? crmServiceEn : crmServiceAr;
  const list = { "@type": "ItemList", "@id": `${absolute(path)}#experiences`, numberOfItems: products.length, itemListElement: products.map((product,index) => ({ "@type": "ListItem", position: index+1, name: productText(product.name,english), url: absolute(`${english ? "/en" : ""}/products/${product.slug}/`) })) };
- return page({ title: service.seoTitle, description: service.meta, path, active: "services", lang: english ? "en" : "ar", keywords: service.keywords, modified: latestRevision(latestWorkReviewedAt, crmStudioRevision), image: "/assets/products/sama-overview.webp", body: renderCrmStudio({english,esc,icon}), stylesheets: ["/assets/css/crm-showcase.css?v=20261010.2"], pageScripts: ["/assets/js/crm-studio.js?v=20261010.2", "/assets/js/crm-showcase.js?v=20261010.2"], schema: [ { "@type": "Service", "@id": `${absolute(path)}#service`, name: service.title, description: service.meta, url: absolute(path), serviceType: service.title, provider: { "@id": `${site.url}/#professional-service` }, areaServed: [{"@type":"City",name:"Riyadh"},{"@type":"Country",name:"Saudi Arabia"}] }, list, breadcrumbSchema([{name: english ? "Home" : "الرئيسية",path: english ? "/en/" : "/"},{name: english ? "Services" : "الخدمات",path: english ? "/en/services/" : "/services/"},{name: english ? "CRM & dashboards" : "CRM ولوحات التحكم",path}]) ] });
+ return page({ title: service.seoTitle, description: service.meta, path, active: "services", lang: english ? "en" : "ar", keywords: service.keywords, modified: latestRevision(latestWorkReviewedAt, crmStudioRevision, caseLinkRevision), image: "/assets/products/sama-overview.webp", body: renderCrmStudio({english,esc,icon}), stylesheets: ["/assets/css/crm-showcase.css?v=20261010.2"], pageScripts: ["/assets/js/crm-studio.js?v=20261010.2", "/assets/js/crm-showcase.js?v=20261010.2"], schema: [ { "@type": "Service", "@id": `${absolute(path)}#service`, name: service.title, description: service.meta, url: absolute(path), serviceType: service.title, provider: { "@id": `${site.url}/#professional-service` }, areaServed: [{"@type":"City",name:"Riyadh"},{"@type":"Country",name:"Saudi Arabia"}] }, list, breadcrumbSchema([{name: english ? "Home" : "الرئيسية",path: english ? "/en/" : "/"},{name: english ? "Services" : "الخدمات",path: english ? "/en/services/" : "/services/"},{name: english ? "CRM & dashboards" : "CRM ولوحات التحكم",path}]) ] });
 }
 
 function productsIndexPage(english = false) {
@@ -1053,7 +1055,7 @@ ${citySpecific ? `<section class="section-pad muted-section"><div class="contain
 ${serviceEvidenceSection("local-seo", "ar")}
 ${finalCta(citySpecific ? "هل تريد تحسين ظهور نشاطك داخل الرياض؟" : "هل تريد بناء حضور محلي أقوى في السعودية؟", "أرسل رابط الموقع وملف Google والمدينة والخدمات المستهدفة، وسنحدد أين تضيع الفرص وما الأولويات الأكثر تأثيرًا.")}`;
   const schema = [{ "@type": "Service", name: title, serviceType: "Local SEO", provider: { "@id": `${site.url}/#professional-service` }, areaServed: citySpecific ? { "@type": "City", name: "الرياض" } : { "@type": "Country", name: site.country }, description: lead }, faqSchema(faq), breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: citySpecific ? "السيو المحلي في الرياض" : "السيو المحلي", path }])];
-  return page({ title: seoTitle, description: lead, path, active: "services", body, modified: searchRevision, schema });
+  return page({ title: seoTitle, description: lead, path, active: "services", body, modified: latestRevision(searchRevision, caseLinkRevision), schema });
 }
 
 function blogIndexPage() {
@@ -1329,7 +1331,7 @@ ${serviceEvidenceSection(service.slug, "en")}
 <section class="section-pad faq-section"><div class="container faq-grid"><div class="faq-intro reveal">${eyebrow("Service questions")}<h2>Scope, risk, ownership, and expectations</h2>${button(`/en/contact/?service=${service.slug}#project-brief`, "Request a scoped discussion", "button-ghost")}</div>${faqBlock(service.faq)}</div></section>
 <section class="section-pad related-section"><div class="container"><div class="section-heading reveal">${eyebrow("Connected capabilities")}<h2>Services that can strengthen the same outcome</h2></div><div class="services-grid related-services">${related.map(englishServiceCard).join("")}</div></div></section>
 ${englishFinalCta(`Need ${service.title} within a clearly bounded project?`, "Share the current state and desired outcome. We can define realistic scope, reviewable deliverables, dependencies, and a practical first release.")}`;
-  return page({ title: service.seoTitle, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), lang: "en", keywords: service.keywords, schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Services", path: "/en/services/" }, { name: service.title, path }])] });
+  return page({ title: service.seoTitle, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, ["web-development", "seo"].includes(service.slug) && caseLinkRevision, service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), lang: "en", keywords: service.keywords, schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Services", path: "/en/services/" }, { name: service.title, path }])] });
 }
 
 function englishLocalSeoPage() {
@@ -1358,7 +1360,7 @@ function englishLocalSeoPage() {
 ${serviceEvidenceSection("local-seo", "en")}
 ${englishFinalCta("Want to improve qualified local discovery in Riyadh?", "Share the website, Business Profile, target services, and genuine service coverage. I will identify where visibility or conversion is being lost and what to address first.")}`;
   const schema = [{ "@type": "Service", name: "Local SEO in Riyadh", serviceType: "Local SEO", provider: { "@id": `${site.url}/#professional-service` }, areaServed: { "@type": "City", name: "Riyadh" }, description: lead }, faqSchema(faq), breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Local SEO in Riyadh", path }])];
-  return page({ title: "Local SEO Services in Riyadh", description: lead, path, active: "services", body, modified: searchRevision, lang: "en", keywords: ["local SEO Riyadh", "Google Maps visibility", "service business SEO Saudi Arabia"], schema });
+  return page({ title: "Local SEO Services in Riyadh", description: lead, path, active: "services", body, modified: latestRevision(searchRevision, caseLinkRevision), lang: "en", keywords: ["local SEO Riyadh", "Google Maps visibility", "service business SEO Saudi Arabia"], schema });
 }
 
 function englishAboutPage() {
@@ -1485,7 +1487,7 @@ function englishMapsWorkTeaser() {
 function englishProjectsPage() {
   const path = "/en/projects/";
   const projectList = { "@type": "ItemList", "@id": `${absolute(path)}#project-list`, name: "Verified live web projects by Eslam Elshikh", numberOfItems: webProjects.length, itemListElement: webProjects.map((project, index) => ({ "@type": "ListItem", position: index + 1, name: caseStudies[index].englishName, url: absolute(caseHref(caseStudies[index], true)) })) };
-  const collectionSchema = { "@type": "CollectionPage", "@id": `${absolute(path)}#collection`, url: absolute(path), name: "Web projects and case studies by Eslam Elshikh", description: `${projectAudit.listedProjects} web projects in the portfolio, with a dedicated case study for each project and public tours of independent products.`, creator: { "@id": `${site.url}/#person` }, mainEntity: { "@id": projectList["@id"] }, dateModified: projectAudit.auditedAt };
+  const collectionSchema = { "@type": "CollectionPage", "@id": `${absolute(path)}#collection`, url: absolute(path), name: "Web projects and case studies by Eslam Elshikh", description: `${projectAudit.listedProjects} web projects in the portfolio, with a dedicated case study for each project and public tours of independent products.`, creator: { "@id": `${site.url}/#person` }, mainEntity: { "@id": projectList["@id"] }, dateModified: projectAudit.registryUpdatedAt };
   const body = `${renderWorkHero({ english: true, esc, icon })}
 ${renderRecentWork({ english: true, esc, icon })}
 ${renderWorkStories({ english: true, esc, icon, name: officialProjectName, description: englishProjectDescription, category: project => englishProjectStudies[project.slug]?.category || englishProjectCategory(project.category) })}
@@ -1495,7 +1497,7 @@ ${englishMapsWorkTeaser()}
 ${googleGrowthTeaser("en")}
 <section class="section-pad"><div class="container case-method reveal"><div><span>Project method</span><h2>No single template is repeated across every business</h2></div><p>Page structure, content, proof, calls to action, data, and technology follow the operating model, customer journey, market, and constraints. The objective is a system that fits the real business—not the same layout with a different logo.</p>${button("/en/contact/", "Discuss a similar project")}</div></section>
 ${renderWorkClosing({ english: true, icon })}`;
-  return page({ title: `${projectAudit.listedProjects} Verified Web Projects | Eslam Elshikh`, description: `Explore ${projectAudit.listedProjects} web projects in the portfolio by Eslam Elshikh across corporate websites, local services, platforms, responsive UX, and SEO.`, path, active: "projects", body, modified: latestRevision(projectAudit.auditedAt, crmStudioRevision), lang: "en", schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Work", path }])] });
+  return page({ title: `${projectAudit.listedProjects} Verified Web Projects | Eslam Elshikh`, description: `Explore ${projectAudit.listedProjects} web projects in the portfolio by Eslam Elshikh across corporate websites, local services, platforms, responsive UX, and SEO.`, path, active: "projects", body, modified: latestRevision(projectAudit.registryUpdatedAt, crmStudioRevision), lang: "en", schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Work", path }])] });
 }
 
 function englishProjectCaseStudyPage(study) {
@@ -1670,7 +1672,7 @@ function englishPage() {
     english: true, site, esc, icon, button, serviceItems: englishServices,
     faqHtml: faqBlock(englishHomeFaq)
   });
-  return page({ title: `${site.nameEn} | Cybersecurity & Software Engineer`, description: "Eslam Elshikh is a Riyadh-based cybersecurity engineer and software developer specializing in web development, AI agents, Google Maps, and technical SEO.", path: "/en/", active: "home", body, lang: "en", modified: homeOpeningRevision, schema: [faqSchema(englishHomeFaq)], preloadImage: profilePhoto });
+  return page({ title: `${site.nameEn} | Cybersecurity & Software Engineer`, description: "Eslam Elshikh is a Riyadh-based cybersecurity engineer and software developer specializing in web development, AI agents, Google Maps, and technical SEO.", path: "/en/", active: "home", body, lang: "en", modified: latestRevision(homeOpeningRevision, caseLinkRevision), schema: [faqSchema(englishHomeFaq)], preloadImage: profilePhoto });
 }
 
 function professionalIdentityPage(kind, english = false, note = null) {
@@ -1809,11 +1811,14 @@ async function build() {
     ...baseGraph("ar")[0]
   }, null, 2));
   await writeText("eslam-elshikh.vcf", renderContactCard(site));
-  await writeText("llms.txt", `# ${site.brandName}\n\n${site.description}\n\n## Verified public work\n- ${projectAudit.listedProjects} web projects in the portfolio, source-audited from ${projectAudit.githubRepositories} GitHub repositories and ${projectAudit.vercelProjects} Vercel projects on ${projectAudit.sourceAuditedAt}, with latest delivery updates on ${projectAudit.auditedAt}: ${absolute("/projects/")}\n- ${mapsProjects.length} public Google Maps examples: ${absolute("/google-maps-projects/")}\n\n## Core services\n${services.map((service) => `- ${service.title}: ${absolute(`/services/${service.slug}/`)}`).join("\n")}\n\n## Key pages\n- Latest work and dated evidence: ${absolute("/work-evidence/")}\n- About: ${absolute("/about/")}\n- Google Maps Expert: ${absolute("/google-expert/")}\n- Free Google Business Profile audit: ${absolute("/google-business-profile-audit/")}\n- Google Maps work: ${absolute("/google-maps-projects/")}\n- Book a consultation: ${absolute("/book/")}\n- Google Ads management: ${absolute("/google-ads/")}\n- Local SEO in Riyadh: ${absolute("/local-seo/riyadh/")}\n- Contact: ${absolute("/contact/")}\n`);
+  await writeText("llms.txt", `# ${site.brandName}\n\n${site.description}\n\n## Verified public work\n- ${projectAudit.listedProjects} web project case studies, last updated ${projectAudit.registryUpdatedAt}. The earlier source inventory covered ${projectAudit.githubRepositories} GitHub repositories and ${projectAudit.vercelProjects} Vercel projects on ${projectAudit.sourceAuditedAt}: ${absolute("/projects/")}\n- ${mapsProjects.length} public Google Maps examples: ${absolute("/google-maps-projects/")}\n\n## Core services\n${services.map((service) => `- ${service.title}: ${absolute(`/services/${service.slug}/`)}`).join("\n")}\n\n## Key pages\n- Latest work and dated evidence: ${absolute("/work-evidence/")}\n- About: ${absolute("/about/")}\n- Google Maps Expert: ${absolute("/google-expert/")}\n- Free Google Business Profile audit: ${absolute("/google-business-profile-audit/")}\n- Google Maps work: ${absolute("/google-maps-projects/")}\n- Book a consultation: ${absolute("/book/")}\n- Google Ads management: ${absolute("/google-ads/")}\n- Local SEO in Riyadh: ${absolute("/local-seo/riyadh/")}\n- Contact: ${absolute("/contact/")}\n`);
   let fullReference = await readFile(join(root, "llms-full.txt"), "utf8");
   const workReference = `## أعمال تطوير الويب الموثقة
-يضم سجل الأعمال ${projectAudit.listedProjects} مشروع ويب مسجّلًا في معرض الأعمال. مصدر الأرقام: مراجعة ${projectAudit.githubRepositories} مستودعًا على GitHub و${projectAudit.vercelProjects} مشروعًا على Vercel بتاريخ ${projectAudit.sourceAuditedAt}، وآخر تحديث لسجل التسليم بتاريخ ${projectAudit.auditedAt}. هذه تواريخ مراجعة السجل، وليست ادعاءً بفحص جميع الروابط اليوم.
+يضم سجل الأعمال ${projectAudit.listedProjects} مشروع ويب مسجّلًا في معرض الأعمال. مصدر الأرقام: مراجعة ${projectAudit.githubRepositories} مستودعًا على GitHub و${projectAudit.vercelProjects} مشروعًا على Vercel بتاريخ ${projectAudit.sourceAuditedAt}، ثم أضيفت دراسات موثقة من المواقع المنشورة. آخر تحديث للمعرض بتاريخ ${projectAudit.registryUpdatedAt}. هذه تواريخ مراجعة السجل، وليست ادعاءً بفحص جميع الروابط اليوم.
 الرابط: ${absolute("/projects/")}
+أرشيف الأعمال: ${absolute("/projects/archive/")}
+منيو مقلية: ${absolute("/projects/maqliya/")}
+موقع المصور ياسر عبدالحكيم: ${absolute("/projects/yasser-abdelhakeem/")}
 
 `;
   fullReference = fullReference.replace(/## أعمال تطوير الويب الموثقة[\s\S]*?(?=## نماذج أعمال ملفات Google التجارية)/, workReference);

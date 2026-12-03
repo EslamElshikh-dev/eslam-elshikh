@@ -70,7 +70,7 @@ export function renderHomeSections({ english = false, site, esc, icon, button, f
  <div ${panelAttrs('home-work', 'websites')}><div class="home-work-grid">${websites.map(workCard).join('')}</div></div>
  <div ${panelAttrs('home-work', 'systems')}><div class="home-work-grid">${systems.map(workCard).join('')}</div></div>
  <div ${panelAttrs('home-work', 'results')}><div class="home-results-grid">${['tawod-contracting', 'sama-scan'].map(resultCard).join('')}</div></div>
- </div></div><div class="home-section-foot"><span>${icon('layers')}${english ? 'Design, development and local presence. The scope is recorded in each project.' : 'تصميم وبرمجة وحضور محلي؛ نطاق التنفيذ موضّح داخل كل مشروع.'}</span>${link('/work-evidence/', ['سجل الأعمال وأدلّتها', 'Delivery record & evidence'])}</div>
+ </div></div><div class="home-section-foot"><span>${icon('layers')}${english ? 'Design, development and local presence. The scope is recorded in each project.' : 'تصميم وبرمجة وحضور محلي؛ نطاق التنفيذ موضّح داخل كل مشروع.'}</span>${link('/work-evidence/', ['سجل الأعمال وأدلّتها', 'Delivery record & evidence'])}${link('/projects/archive/', ['أرشيف المواقع والأنظمة والخرائط', 'Browse the work directory'])}</div>
  </div></section>
 
 

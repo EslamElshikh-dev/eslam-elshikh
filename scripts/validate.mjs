@@ -471,7 +471,7 @@ for (const english of [false, true]) {
     if (!html.includes(study.image)) errors.push(`${study.slug}: missing project interface`);
     if (!archive.includes(`href="${prefix}/projects/${study.slug}/"`)) errors.push(`${study.slug}: missing archive link`);
     const authoredDecisions = english ? englishProjectStudies[study.slug]?.decisions : study.originalStudy?.decisions;
-    const expectsDecisions = Boolean(study.proof || authoredDecisions?.length);
+    const expectsDecisions = Boolean(study.proof || study.designDecisions?.length || authoredDecisions?.length);
     if (html.includes('id="decisions"') !== expectsDecisions) errors.push(`${route}: decisions section must have project-specific source material`);
     for (const match of html.matchAll(/href="#([^"]+)"/g)) {
       if (!html.includes(`id="${match[1]}"`)) errors.push(`${route}: unresolved local section link #${match[1]}`);
