@@ -130,6 +130,43 @@ test("whitespace-only OAuth tokens cannot produce a successful Google connection
   });
 });
 
+test("authentication failures identify a safe local or OAuth stage without forwarding error contents", async () => {
+  let calls = 0;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { calls++; throw new Error("unexpected network"); };
+  try {
+    for (const [account, code] of [
+      [{}, "CREDENTIAL_FIELDS_INVALID"],
+      [{ client_email: "fixture@example.invalid", private_key: "not a PEM private key" }, "PRIVATE_KEY_PARSE_FAILED"],
+      [{ client_email: "fixture@example.invalid", private_key: generateKeyPairSync("ec", { namedCurve: "prime256v1", privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } }).privateKey }, "PRIVATE_KEY_TYPE_UNSUPPORTED"],
+    ]) {
+      await assert.rejects(monitor.getGoogleAccessToken(account, ["https://www.googleapis.com/auth/webmasters.readonly"], 20), error => error.authCode === code && error.message === "Google authentication failed" && !error.cause);
+    }
+    assert.equal(calls, 0);
+  } finally { globalThis.fetch = originalFetch; }
+  const account = JSON.parse(credentials);
+  const cases = [
+    [() => { throw new TypeError("fixture-sensitive-network-detail"); }, "OAUTH_TRANSPORT_FAILED", undefined],
+    [() => { throw new DOMException("fixture-sensitive-network-detail", "TimeoutError"); }, "OAUTH_TIMEOUT", undefined],
+    [call => response(call.url, { error: "fixture-sensitive-network-detail" }, 400), "OAUTH_REJECTED", 400],
+    [call => response(call.url, "fixture-sensitive-network-detail"), "OAUTH_RESPONSE_INVALID", undefined],
+    [call => response(call.url, { access_token: " " }), "OAUTH_TOKEN_INVALID", undefined],
+  ];
+  for (const [intercept, code, status] of cases) {
+    await withFixture({ intercept }, async ({ calls }) => {
+      await assert.rejects(monitor.getGoogleAccessToken(account, ["https://www.googleapis.com/auth/webmasters.readonly"], 20), error => {
+        assert.equal(error.authCode, code);
+        assert.equal(error.status, status);
+        assert.equal(error.message, "Google authentication failed");
+        assert.equal(error.cause, undefined);
+        return true;
+      });
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].url, "https://oauth2.googleapis.com/token");
+    });
+  }
+});
+
 test("auto explicitly reports its effective mode and defaults to a public audit without credentials", async () => {
   await withFixture({}, async () => {
     const report = await monitor.runSeoControlCenter(baseOptions);

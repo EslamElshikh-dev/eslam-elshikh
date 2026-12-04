@@ -148,6 +148,52 @@ test('credential and OAuth failures expose only safe stage/status and service id
   }
 });
 
+test('authentication diagnostics allow only fixed codes and stages with bounded key-format booleans', async () => {
+  const cases = [
+    ['PRIVATE_KEY_PARSE_FAILED', 'key_parse'],
+    ['PRIVATE_KEY_TYPE_UNSUPPORTED', 'key_type'],
+    ['JWT_SIGNING_FAILED', 'signing'],
+    ['OAUTH_TRANSPORT_FAILED', 'token_transport'],
+    ['OAUTH_RESPONSE_INVALID', 'token_response'],
+    ['OAUTH_REJECTED', 'token_exchange'],
+  ];
+  for (const [code, stage] of cases) {
+    const error = new Error(`PRIVATE KEY ${TOKEN}`);
+    error.authCode = code; error.cause = { message: TOKEN }; error.stack = TOKEN;
+    const f = fixture({ authFailure: error });
+    const result = await invoke(f.handler);
+    assert.equal(result.body.authentication.code, code);
+    assert.equal(result.body.authentication.stage, stage);
+    assert.equal(f.calls.length, 0);
+    if (code === 'PRIVATE_KEY_PARSE_FAILED') {
+      const format = result.body.authentication.format;
+      assert.deepEqual(Object.keys(format), ['hasPemBegin', 'hasPemEnd', 'hasLiteralNewlineEscape', 'hasOuterQuotes', 'startsWithObjectBrace']);
+      assert.ok(Object.values(format).every(value => typeof value === 'boolean'));
+    } else assert.equal(result.body.authentication.format, undefined);
+  }
+  const unknown = new Error(TOKEN); unknown.authCode = TOKEN;
+  const f = fixture({ authFailure: unknown });
+  const result = await invoke(f.handler);
+  assert.equal(result.body.authentication.code, 'AUTHENTICATION_FAILED');
+  assert.equal(result.body.authentication.stage, 'unknown');
+});
+
+test('the real signer classifies a locally invalid key before any Google request', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error('No network allowed'); };
+  try {
+    const f = fixture({ deps: { exchangeToken: undefined } });
+    const result = await invoke(f.handler);
+    assert.equal(result.status, 502);
+    assert.equal(result.body.authentication.code, 'PRIVATE_KEY_PARSE_FAILED');
+    assert.equal(result.body.authentication.stage, 'key_parse');
+    assert.equal(result.body.authentication.httpStatus, undefined);
+    assert.equal(calls, 0);
+    assert.equal(f.calls.length, 0);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
 test('the shipped registry and Vercel configuration keep preflight isolated and unscheduled', async () => {
   const f = fixture({ deps: { registry: undefined } });
   const result = await invoke(f.handler);

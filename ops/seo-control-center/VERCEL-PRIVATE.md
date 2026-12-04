@@ -1,12 +1,12 @@
 # Private Vercel connection preflight
 
-The approved portfolio monitor can reuse existing server-side Google credentials in the `eslam-elshikh` Vercel project. This first activation step verifies that connection before adding a scheduled worker or changing account permissions.
+When service-account credentials are configured in a Vercel project, the portfolio monitor can use them server-side. This first activation step verifies that connection before adding a scheduled worker or changing account permissions.
 
 ## Configuration
 
 - Production only: `VERCEL_ENV` must be `production`.
 - Set a dedicated production Secret named `SEO_MONITOR_TOKEN`, with at least 32 random characters. Do not publish its value or put it in a request URL.
-- Google authentication keeps the existing precedence: `GSC_SERVICE_ACCOUNT_JSON`, then the file named by `GOOGLE_APPLICATION_CREDENTIALS`, then the existing pair `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
+- Google authentication keeps the existing precedence: `GSC_SERVICE_ACCOUNT_JSON`, then the file named by `GOOGLE_APPLICATION_CREDENTIALS`, then the pair `GOOGLE_CLIENT_EMAIL` and `GOOGLE_PRIVATE_KEY`.
 - Both members of the pair are required. Literal `\n` separators in the private key are normalized inside the server process. The loader does not change environment variables, and explicit `public_only` still makes no Google calls.
 - The function uses the validated two-site registry shipped with the code. This preflight additionally restricts it to `sc-domain:eslam-elshikh.com` and `https://naqada-directory.vercel.app/`; a request cannot supply another property, origin, URL, or operation.
 
@@ -18,6 +18,8 @@ The handler checks authorization before loading credentials, reading configurati
 
 The protected response contains only the service-account email, the requested properties, access results and each inspection verdict. It never contains an access token, key, raw Google error message, search query, click count or full client report. `READY` means the two stored-state reads succeeded; a `NEUTRAL` or `FAIL` verdict can still mean Google has not indexed that URL. No request to index or submit a sitemap is made.
 
+Authentication failures include an allowlisted diagnostic code and stage: missing credential fields, local key parsing/type, JWT signing, OAuth transport/timeout, rejection status, or invalid response/token. Local PEM parse failure additionally reports five booleans about PEM markers, literal newline escapes, outer quotes, and a leading object brace. It never returns key contents, length, fingerprints, runtime exception messages, stack, or cause. This diagnoses existing deployment configuration without retrieving its secret or changing how unknown key formats are interpreted.
+
 On HTTP 401 or 429 from Google, remaining checks are left explicitly unattempted. A denial for one property does not cause that property to be inspected and does not prevent checking the other property. Missing or invalid credentials, malformed responses, or mismatched property identifiers cannot produce a successful preflight.
 
 ## Activation boundary
@@ -26,7 +28,7 @@ This endpoint does **not** run the full portfolio, write reports, create a sched
 
 The next step after a successful live preflight is a separate bounded worker using the existing private storage, with a persistent lock and daily reservation before URL Inspection calls. It must persist results privately and complete a two-site pilot before any schedule is enabled. The existing monitor's full public crawl and API reads must be bounded to the selected runtime's deadline; a successful preflight alone does not establish that the full worker is ready.
 
-The public GitHub contract workflow runs mocked tests only. Existing Google credentials must remain in Vercel; they must not be copied into the public GitHub monitor's workflow.
+The public GitHub contract workflow runs mocked tests only. When configured, Google credentials must remain in the private runtime; they must not be copied into the public GitHub monitor's workflow.
 
 ## Verification
 
