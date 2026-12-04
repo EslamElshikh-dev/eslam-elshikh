@@ -28,7 +28,7 @@ import { getOfficialProfiles, renderOfficialProfiles, renderContactCard, profile
 import { renderCredentials, renderMediaKit, renderNotesIndex, renderPracticeNote, renderIdentityHighlights, credentialGraph, professionalRevision, credentialsRevision, identityAssetRoot } from "./src/professional-identity.mjs";
 import { practiceNotes, noteHref } from "./src/practice-notes.mjs";
 import { publicWorkCredits, publicWorkCreditsReviewedAt } from "./src/public-work-credits.mjs";
-import { serviceEvidence, searchRevision, caseLinkRevision } from "./src/service-evidence.mjs";
+import { serviceEvidence, serviceEvidenceRevisions, searchRevision, caseLinkRevision } from "./src/service-evidence.mjs";
 import { articleVisuals } from "./src/article-visuals.mjs";
 import {
   englishArticles,
@@ -726,7 +726,7 @@ ${serviceEvidenceSection(service.slug)}
 <section class="section-pad faq-section"><div class="container faq-grid"><div class="faq-intro reveal">${eyebrow("أسئلة الخدمة")}<h2>${esc(sectionCopy.faq)}</h2>${button(`/contact/?service=${service.slug}#project-brief`, "اطلب عرضًا لهذه الخدمة", "button-ghost")}</div>${faqBlock(service.faq)}</div></section>
 <section class="section-pad related-section"><div class="container"><div class="section-heading reveal">${eyebrow("خدمات مترابطة")}<h2>${esc(sectionCopy.related)}</h2></div><div class="services-grid related-services">${related.map(serviceCard).join("")}</div></div></section>
 ${finalCta(`هل تحتاج ${service.title} ضمن مشروع واضح؟`, `أرسل الوضع الحالي والنتيجة المطلوبة، وسنحدد نطاقًا واقعيًا ومخرجات واضحة وخطوات قابلة للمتابعة.`)}`;
-  return page({ title: service.seoTitle || service.title, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, ["web-development", "seo"].includes(service.slug) && caseLinkRevision, service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الخدمات", path: "/services/" }, { name: service.title, path }])] });
+  return page({ title: service.seoTitle || service.title, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, serviceEvidenceRevisions[service.slug], service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الخدمات", path: "/services/" }, { name: service.title, path }])] });
 }
 
 function aboutPage() {
@@ -974,7 +974,8 @@ function projectCaseStudyPage(study, english = false) {
   const schema = {
     "@type": "CreativeWork", "@id": `${absolute(path)}#project`, name,
     description: english ? study.englishNarrative : study.solution, url: absolute(path), image: absolute(study.image),
-    ...(study.liveAvailable && study.status === "published" ? { sameAs: study.liveUrl } : {}),
+    ...(study.sourceLinks ? { about: { "@type": "WebSite", name, url: study.liveUrl } }
+      : study.liveAvailable && study.status === "published" ? { sameAs: study.liveUrl } : {}),
     creator: { "@id": `${site.url}/#person` }, keywords: study.tags, dateModified: pageModified, inLanguage: english ? "en-SA" : "ar-SA",
     author: { "@id": `${site.url}/#person` },
     ...(study.proof || publicCredit ? {
@@ -1055,7 +1056,7 @@ ${citySpecific ? `<section class="section-pad muted-section"><div class="contain
 ${serviceEvidenceSection("local-seo", "ar")}
 ${finalCta(citySpecific ? "هل تريد تحسين ظهور نشاطك داخل الرياض؟" : "هل تريد بناء حضور محلي أقوى في السعودية؟", "أرسل رابط الموقع وملف Google والمدينة والخدمات المستهدفة، وسنحدد أين تضيع الفرص وما الأولويات الأكثر تأثيرًا.")}`;
   const schema = [{ "@type": "Service", name: title, serviceType: "Local SEO", provider: { "@id": `${site.url}/#professional-service` }, areaServed: citySpecific ? { "@type": "City", name: "الرياض" } : { "@type": "Country", name: site.country }, description: lead }, faqSchema(faq), breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: citySpecific ? "السيو المحلي في الرياض" : "السيو المحلي", path }])];
-  return page({ title: seoTitle, description: lead, path, active: "services", body, modified: latestRevision(searchRevision, caseLinkRevision), schema });
+  return page({ title: seoTitle, description: lead, path, active: "services", body, modified: latestRevision(searchRevision, serviceEvidenceRevisions["local-seo"]), schema });
 }
 
 function blogIndexPage() {
@@ -1331,7 +1332,7 @@ ${serviceEvidenceSection(service.slug, "en")}
 <section class="section-pad faq-section"><div class="container faq-grid"><div class="faq-intro reveal">${eyebrow("Service questions")}<h2>Scope, risk, ownership, and expectations</h2>${button(`/en/contact/?service=${service.slug}#project-brief`, "Request a scoped discussion", "button-ghost")}</div>${faqBlock(service.faq)}</div></section>
 <section class="section-pad related-section"><div class="container"><div class="section-heading reveal">${eyebrow("Connected capabilities")}<h2>Services that can strengthen the same outcome</h2></div><div class="services-grid related-services">${related.map(englishServiceCard).join("")}</div></div></section>
 ${englishFinalCta(`Need ${service.title} within a clearly bounded project?`, "Share the current state and desired outcome. We can define realistic scope, reviewable deliverables, dependencies, and a practical first release.")}`;
-  return page({ title: service.seoTitle, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, ["web-development", "seo"].includes(service.slug) && caseLinkRevision, service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), lang: "en", keywords: service.keywords, schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Services", path: "/en/services/" }, { name: service.title, path }])] });
+  return page({ title: service.seoTitle, description: service.meta, path, active: "services", body, stylesheets: service.slug === "seo" ? [seoOfferStylesheet] : service.slug === "google-business-profile" ? [googleProfilePricingStylesheet] : [], modified: latestRevision(serviceStudioRevision, serviceEvidenceRevisions[service.slug], service.slug === "seo" ? seoOfferRevision : service.slug === "google-business-profile" ? googleProfilePricingUpdatedAt : serviceEvidence[service.slug] || related.some((item) => item.slug === "seo") ? searchRevision : site.lastUpdated), lang: "en", keywords: service.keywords, schema: [serviceSchema, faqSchema(service.faq), breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Services", path: "/en/services/" }, { name: service.title, path }])] });
 }
 
 function englishLocalSeoPage() {
@@ -1360,7 +1361,7 @@ function englishLocalSeoPage() {
 ${serviceEvidenceSection("local-seo", "en")}
 ${englishFinalCta("Want to improve qualified local discovery in Riyadh?", "Share the website, Business Profile, target services, and genuine service coverage. I will identify where visibility or conversion is being lost and what to address first.")}`;
   const schema = [{ "@type": "Service", name: "Local SEO in Riyadh", serviceType: "Local SEO", provider: { "@id": `${site.url}/#professional-service` }, areaServed: { "@type": "City", name: "Riyadh" }, description: lead }, faqSchema(faq), breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Local SEO in Riyadh", path }])];
-  return page({ title: "Local SEO Services in Riyadh", description: lead, path, active: "services", body, modified: latestRevision(searchRevision, caseLinkRevision), lang: "en", keywords: ["local SEO Riyadh", "Google Maps visibility", "service business SEO Saudi Arabia"], schema });
+  return page({ title: "Local SEO Services in Riyadh", description: lead, path, active: "services", body, modified: latestRevision(searchRevision, serviceEvidenceRevisions["local-seo"]), lang: "en", keywords: ["local SEO Riyadh", "Google Maps visibility", "service business SEO Saudi Arabia"], schema });
 }
 
 function englishAboutPage() {

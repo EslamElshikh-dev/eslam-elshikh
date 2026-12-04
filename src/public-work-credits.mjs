@@ -3,6 +3,20 @@ export const publicWorkCreditsReviewedAt = "2026-10-11";
 const pair = (ar, en) => ({ ar, en });
 
 export const publicWorkCredits = {
+  "abu-ghaith-haddad-riyadh": {
+    reviewedAt: "2026-12-04",
+    sourceUrl: "https://abu-ghaith-haddad-riyadh.vercel.app/",
+    sourceTitle: pair("تذييل موقع أبو غيث", "Abu Ghaith website footer"),
+    role: pair("تصميم وتطوير موقع خدمات الحدادة", "Design and development of the metalwork website"),
+    credit: pair("يذكر الموقع إسلام الشيخ بصفته مصمم الموقع ومطوّره، ويربط بمعرض أعماله.", "The website footer credits Eslam Elshikh for design and development and links to his portfolio.")
+  },
+  "aqeq-alsharq-store": {
+    reviewedAt: "2026-12-04",
+    sourceUrl: "https://eslamelshikh-dev.github.io/aqeq-alsharq-store/",
+    sourceTitle: pair("تذييل موقع عقيق الشرق", "Aqeeq Al Sharq website footer"),
+    role: pair("تصميم وتطوير موقع عرض المنتجات والاستفسارات", "Design and development of the product and enquiry website"),
+    credit: pair("ينسب تذييل متجر عقيق الشرق تصميم الموقع وتطويره إلى إسلام الشيخ، مع رابط لموقعه المهني.", "The Aqeeq Al Sharq footer credits Eslam Elshikh for website design and development and links to his professional site.")
+  },
   "maqliya": {
     reviewedAt: "2026-12-03",
     sourceUrl: "https://maqliya.vercel.app/menu/",
