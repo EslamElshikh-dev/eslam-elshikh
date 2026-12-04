@@ -6,6 +6,7 @@ export const mapsWorkAudit = {
   "newProfiles": 15,
   "historicalRecords": 78,
   "publicRecords": 74,
+  "addedSinceAudit": 1,
   "archivedRecords": 4
 };
 
@@ -123,7 +124,10 @@ export const mapsProjects = [
     "evidence": "قبول الاستئناف وإشعار ظهور الملف في 24 سبتمبر 2026؛ الرابط العام متاح.",
     "evidenceEn": "Appeal approved and profile-live notification received on 24 September 2026; the public link is available.",
     "storyTitle": "استعادة الملف واستكمال تجربة العميل",
-    "storyTitleEn": "A restored profile and a connected customer journey"
+    "storyTitleEn": "A restored profile and a connected customer journey",
+    "identityNote": "تُظهر بطاقة Google اسم «دهانات وعوازل» في مراجعة 4 ديسمبر 2026. يوثق هذا السجل عملي على دهانات عليا وقت الاستعادة.",
+    "identityNoteEn": "The public Google card displayed «دهانات وعوازل» on 4 December 2026. This record documents the earlier reinstatement work for Alya Paints.",
+    "identityReviewedAt": "2026-12-04"
   },
   {
     "title": "مؤسسة فيصل الحربي للألمنيوم والزجاج",
@@ -632,6 +636,9 @@ export const mapsProjects = [
     "category": "تبريد وتكييف",
     "location": "النهضة، الرياض",
     "cid": "5203751725819476743",
+    "identityNote": "أحال هذا الرابط في 4 ديسمبر 2026 إلى ملف حمود فوزان المسجل أيضًا في المعرض. السجلان يوثقان رابطين محفوظين لوجهة حالية واحدة.",
+    "identityNoteEn": "On 4 December 2026 this link resolved to the Hamoud Fawzan profile also recorded in the gallery. The two saved addresses now lead to one listing.",
+    "identityReviewedAt": "2026-12-04",
     "url": "https://maps.google.com/maps?cid=5203751725819476743",
     "publicTitle": "مؤسسة حمود فوزان عايض المطيري للتبريد و التكييف",
     "imageKind": "profile-photo",
@@ -1546,6 +1553,27 @@ mapsProjects.push({
   evidenceEn: "The profile displayed verified status in the account review on 7 October 2026. The live website, menu and operations tour using demonstration data are available to inspect.",
   storyTitle: "من موقع المقهى إلى إدارة العمل اليومي", storyTitleEn: "From the cafe website to daily operations"
 });
+mapsProjects.push({
+  title: "مقلية للحلويات",
+  publicTitle: "مقلية",
+  category: "مطاعم وضيافة",
+  location: "الرياض",
+  region: "riyadh",
+  cid: "1261352523102444104",
+  url: "https://www.google.com/maps?cid=1261352523102444104",
+  website: "https://maqliya.vercel.app/",
+  imageKind: "website-preview",
+  image: "/assets/projects/maqliya-menu-20261203.webp",
+  featured: false,
+  recentAddition: true,
+  scope: "ربط الموقع والمنيو بالملف التجاري",
+  scopeEn: "Linking the website and menu to the Business Profile",
+  summary: "بنيت موقع مقلية ومنيو الطلب من الصفر، وربطت تجربة الموقع بوجهة النشاط على Google. يستطيع الزائر مراجعة قائمة الأصناف والعودة إلى بطاقة النشاط.",
+  summaryEn: "I built Maqliya’s website and menu from scratch and connected them with the business's Google listing. Visitors can explore the menu alongside the business profile.",
+  evidence: "أعاد رابط Google المنشور في موقع مقلية بطاقة «مقلية» بالمعرّف نفسه في 4 ديسمبر 2026.",
+  evidenceEn: "The Google link published on Maqliya’s site returned the matching business profile on 4 December 2026.",
+  identityReviewedAt: "2026-12-04"
+});
 for (const item of mapsProjects) {
   const reviewed = accountReviewByCid.get(item.cid);
   if (reviewed) Object.assign(item, { reviewState: reviewed.state, accountReviewedAt: accountReviewDate });
@@ -1578,6 +1606,8 @@ export const mapsArchive = [
     "category": "بلاط وسيراميك",
     "location": "نشاط نطاق خدمة",
     "cid": "16107886293873683899",
+    "identityNote": "ظهر الاسم والمعرّف «المبلط مينا» في فحص 4 ديسمبر 2026.",
+    "identityNoteEn": "The registered name and CID for Al Moblat Mina were visible on 4 December 2026.",
     "url": "https://maps.google.com/maps?cid=16107886293873683899"
   }
 ];

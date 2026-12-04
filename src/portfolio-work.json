@@ -178,6 +178,13 @@
             "en": "Website and menu"
           },
           "url": "https://maqliya.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف مقلية على خرائط Google",
+            "en": "Maqliya on Google Maps"
+          },
+          "url": "https://www.google.com/maps?cid=1261352523102444104"
         }
       ]
     },
@@ -1395,6 +1402,13 @@
             "en": "Website"
           },
           "url": "https://maqliya.vercel.app/"
+        },
+        {
+          "label": {
+            "ar": "ملف مقلية على خرائط Google",
+            "en": "Maqliya on Google Maps"
+          },
+          "url": "https://www.google.com/maps?cid=1261352523102444104"
         }
       ]
     },

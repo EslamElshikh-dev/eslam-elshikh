@@ -20,6 +20,8 @@ import { renderRecentWork, renderAccountReview, renderWorkEvidence } from "./src
 import { latestWorkReviewedAt } from "./src/latest-work.mjs";
 import { products, productText } from "./src/products.mjs";
 import { renderCaseStudy, renderProductCollection, renderProductsIndex, renderProductPage, projectNarrativeRevision } from "./src/project-stories.mjs";
+import { portfolioEvidenceRevision, renderCaseSearchEvidence, renderPortfolioResults } from "./src/portfolio-results.mjs";
+import { portfolioStyles } from "./src/portfolio-studio.mjs";
 import { guides } from "./src/guides.mjs";
 import { serviceTranslations, enrichPost, guideToPost, completeFaqs } from "./src/editorial.mjs";
 import { renderAbout } from "./src/about.mjs";
@@ -883,13 +885,14 @@ function googleMapsProjectsPage(english = false) {
       item: {
         "@type": "CreativeWork", "@id": `${absolute(path)}#proof-${index + 1}`,
         name: item.title, creator: { "@id": `${site.url}/#person` },
-        about: item.category, sameAs: item.url, image: absolute(item.image),
+        about: item.category, citation: item.url, image: absolute(item.image),
         contentLocation: { "@type": "Place", name: item.location },
-        dateModified: mapsWorkAudit.reviewedAt
+        dateModified: item.identityReviewedAt || mapsWorkAudit.reviewedAt
       }
     }))
   };
   const body = `${renderMapsHero({ english, esc, icon })}
+${renderPortfolioResults({english, esc, mapsOnly: true})}
 ${renderMapsStories({ english, esc, icon })}
 ${renderAccountReview({ english, esc, icon })}
 ${renderMapsCollection({ english, esc, icon })}
@@ -901,9 +904,9 @@ ${english
     description: english
       ? `Explore ${mapsProjects.length} public Google Business Profile projects by Eslam Elshikh, with genuine images, work stories, sector and area filters, and related website case studies.`
       : `استعرض ${mapsProjects.length} ملفًا تجاريًا عامًا من أعمال إسلام الشيخ على خرائط Google، بصور حقيقية وحكايات عمل وتصفية حسب القطاع والمنطقة ودراسات للمواقع المرتبطة.`,
-    path, active: "maps", body, lang: english ? "en" : "ar", modified: mapsWorkAudit.reviewedAt,
+    path, active: "maps", body, lang: english ? "en" : "ar", modified: latestRevision(mapsWorkAudit.reviewedAt, portfolioEvidenceRevision),
     image: mapsProjects[0].image, preloadImage: mapsProjects[0].image,
-    stylesheets: [`/assets/css/google-growth.css?v=${version}`],
+    stylesheets: [`/assets/css/google-growth.css?v=${version}`, ...portfolioStyles],
     pageScripts: [`/assets/js/google-proof.js?v=${version}`],
     keywords: english ? ["Google Maps portfolio", "Business Profile work", "local SEO Saudi Arabia"] : ["أعمال خرائط جوجل", "توثيق ملف تجاري", "استعادة ملف جوجل", "السيو المحلي"],
     schema: [mapListSchema, breadcrumbSchema([
@@ -947,6 +950,7 @@ function projectsPage() {
     dateModified: projectAudit.registryUpdatedAt
   };
   const body = `${renderWorkHero({ esc, icon })}
+${renderPortfolioResults({esc})}
 ${renderRecentWork({ esc, icon })}
 ${renderWorkStories({ esc, icon, name: project => esc(project.title), description: project => project.description, category: project => project.category })}
 ${renderCrmInvitation({ esc, icon })}
@@ -955,7 +959,7 @@ ${mapsWorkTeaser()}
 ${googleGrowthTeaser()}
 <section class="section-pad"><div class="container case-method reveal"><div><span>منهج المشروع</span><h2>لا توجد نسخة واحدة تُكرر على كل نشاط</h2></div><p>تختلف بنية الموقع والمحتوى والدعوات والبيانات المنظمة حسب نموذج النشاط ورحلة العميل والمنافسة والقدرة التشغيلية. الهدف هو حل يناسب العمل الحقيقي، لا قالبًا يغير الألوان والشعار فقط.</p>${button("/contact/", "ناقش مشروعًا مشابهًا")}</div></section>
 ${renderWorkClosing({ english: false, icon })}`;
-  return page({ title: `${projectAudit.listedProjects} مشروع ويب موثق | أعمال المهندس إسلام الشيخ`, description: `استعرض ${projectAudit.listedProjects} مشروع ويب من أعمال المهندس إسلام الشيخ في تطوير المواقع والمنصات وتجربة المستخدم والسيو التقني والمحلي.`, path: "/projects/", active: "projects", body, modified: latestRevision(projectAudit.registryUpdatedAt, crmStudioRevision), schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الأعمال", path: "/projects/" }])] });
+  return page({ title: `${projectAudit.listedProjects} مشروع ويب موثق | أعمال المهندس إسلام الشيخ`, description: `استعرض ${projectAudit.listedProjects} مشروع ويب من أعمال المهندس إسلام الشيخ في تطوير المواقع والمنصات وتجربة المستخدم والسيو التقني والمحلي.`, path: "/projects/", active: "projects", body, modified: latestRevision(projectAudit.registryUpdatedAt, crmStudioRevision, portfolioEvidenceRevision), schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "الرئيسية", path: "/" }, { name: "الأعمال", path: "/projects/" }])] });
 }
 
 function projectCaseStudyPage(study, english = false) {
@@ -963,8 +967,9 @@ function projectCaseStudyPage(study, english = false) {
   const name = english ? study.englishName : study.title;
   const modified = study.reviewedAt || study.proof?.updatedAt || projectAudit.auditedAt;
   const publicCredit = publicWorkCredits[study.slug];
+  const searchEvidence = renderCaseSearchEvidence(study, english, esc);
   const pageModified = latestRevision(modified, publicCredit && (publicCredit.reviewedAt || publicWorkCreditsReviewedAt),
-    !study.proof && projectNarrativeRevision, english && !study.proof && caseLinkRevision,
+    !study.proof && projectNarrativeRevision, english && !study.proof && caseLinkRevision, searchEvidence && portfolioEvidenceRevision,
     ["kermez-cafe", "naqada-directory"].includes(study.slug) && caseLinkRevision);
   const rawDescription = study.meta ? study.meta[english ? 1 : 0] : english
     ? study.englishOutcome
@@ -990,7 +995,7 @@ function projectCaseStudyPage(study, english = false) {
       ]
     } : {})
   };
-  const body = `${renderCaseStudy(study, { english, esc, icon })}${projectServicesSection(study.slug, english ? "en" : "ar")}`;
+  const body = `${renderCaseStudy(study, { english, esc, icon, searchEvidence })}${projectServicesSection(study.slug, english ? "en" : "ar")}`;
   return page({ title: english ? metaName.length > 54 ? `${metaName} | Case` : `${metaName} Case Study` : `دراسة حالة ${metaName}`, description, path,
     active: "projects", body, image: study.image, modified: pageModified, lang: english ? "en" : "ar",
     stylesheets: study.proof ? ["/assets/css/case-results.css?v=20261010.2"] : [],
@@ -1016,7 +1021,7 @@ function productsIndexPage(english = false) {
   return page({ title: name, description: english
     ? "Explore five digital products: Sama Scan, Tawod, Kermez, Alya and the ALARGAN concept, with interface tours, delivery scope and clear implementation stages."
     : "استعرض خمسة منتجات لسما سكان وتعاود وكرمز وعليا وتصوّر الأرجان CRM، مع صور الواجهات وجولات الوظائف ونطاق العمل ومرحلة تنفيذ كل منتج.",
-    path, active: "projects", lang: english ? "en" : "ar", modified: projectAudit.auditedAt,
+    path, active: "projects", lang: english ? "en" : "ar", modified: portfolioEvidenceRevision,
     body: renderProductsIndex({ english, esc, icon }), schema: [list,
       { "@type": "CollectionPage", "@id": `${absolute(path)}#collection`, name, url: absolute(path), mainEntity: { "@id": list["@id"] } },
       breadcrumbSchema([{ name: english ? "Home" : "الرئيسية", path: english ? "/en/" : "/" }, { name: english ? "Products" : "المنتجات", path }])]
@@ -1490,6 +1495,7 @@ function englishProjectsPage() {
   const projectList = { "@type": "ItemList", "@id": `${absolute(path)}#project-list`, name: "Verified live web projects by Eslam Elshikh", numberOfItems: webProjects.length, itemListElement: webProjects.map((project, index) => ({ "@type": "ListItem", position: index + 1, name: caseStudies[index].englishName, url: absolute(caseHref(caseStudies[index], true)) })) };
   const collectionSchema = { "@type": "CollectionPage", "@id": `${absolute(path)}#collection`, url: absolute(path), name: "Web projects and case studies by Eslam Elshikh", description: `${projectAudit.listedProjects} web projects in the portfolio, with a dedicated case study for each project and public tours of independent products.`, creator: { "@id": `${site.url}/#person` }, mainEntity: { "@id": projectList["@id"] }, dateModified: projectAudit.registryUpdatedAt };
   const body = `${renderWorkHero({ english: true, esc, icon })}
+${renderPortfolioResults({english: true, esc})}
 ${renderRecentWork({ english: true, esc, icon })}
 ${renderWorkStories({ english: true, esc, icon, name: officialProjectName, description: englishProjectDescription, category: project => englishProjectStudies[project.slug]?.category || englishProjectCategory(project.category) })}
 ${renderCrmInvitation({ english: true, esc, icon })}
@@ -1498,7 +1504,7 @@ ${englishMapsWorkTeaser()}
 ${googleGrowthTeaser("en")}
 <section class="section-pad"><div class="container case-method reveal"><div><span>Project method</span><h2>No single template is repeated across every business</h2></div><p>Page structure, content, proof, calls to action, data, and technology follow the operating model, customer journey, market, and constraints. The objective is a system that fits the real business—not the same layout with a different logo.</p>${button("/en/contact/", "Discuss a similar project")}</div></section>
 ${renderWorkClosing({ english: true, icon })}`;
-  return page({ title: `${projectAudit.listedProjects} Verified Web Projects | Eslam Elshikh`, description: `Explore ${projectAudit.listedProjects} web projects in the portfolio by Eslam Elshikh across corporate websites, local services, platforms, responsive UX, and SEO.`, path, active: "projects", body, modified: latestRevision(projectAudit.registryUpdatedAt, crmStudioRevision), lang: "en", schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Work", path }])] });
+  return page({ title: `${projectAudit.listedProjects} Verified Web Projects | Eslam Elshikh`, description: `Explore ${projectAudit.listedProjects} web projects in the portfolio by Eslam Elshikh across corporate websites, local services, platforms, responsive UX, and SEO.`, path, active: "projects", body, modified: latestRevision(projectAudit.registryUpdatedAt, crmStudioRevision, portfolioEvidenceRevision), lang: "en", schema: [collectionSchema, projectList, breadcrumbSchema([{ name: "Home", path: "/en/" }, { name: "Work", path }])] });
 }
 
 function englishProjectCaseStudyPage(study) {
