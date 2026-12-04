@@ -75,6 +75,10 @@
   "functions": {
     "api/marsad.js": {
       "maxDuration": 30
+    },
+    "api/seo-monitor.js": {
+      "maxDuration": 60,
+      "includeFiles": "ops/seo-control-center/sites.json"
     }
   },
   "rewrites": [

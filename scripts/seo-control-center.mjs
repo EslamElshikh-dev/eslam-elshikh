@@ -59,7 +59,7 @@ function monitorOptions(options) {
   const sitemapUrl = siteUrl(sitemapInput ?? `${origin}/sitemap.xml`, origin, "sitemapUrl");
   const requestedMode = options.mode ?? process.env.SEO_MODE ?? "auto";
   if (!["auto", "public_only", "require_gsc"].includes(requestedMode)) throw new Error("mode must be auto, public_only, or require_gsc");
-  const credentialsDeclared = Boolean(process.env.GSC_SERVICE_ACCOUNT_JSON || process.env.GOOGLE_APPLICATION_CREDENTIALS);
+  const credentialsDeclared = Boolean(process.env.GSC_SERVICE_ACCOUNT_JSON || process.env.GOOGLE_APPLICATION_CREDENTIALS || process.env.GOOGLE_CLIENT_EMAIL || process.env.GOOGLE_PRIVATE_KEY);
   const mode = requestedMode === "auto" ? (credentialsDeclared ? "require_gsc" : "public_only") : requestedMode;
   const property = options.property ?? process.env.GSC_SITE_PROPERTY ?? (origin === DEFAULT_ORIGIN ? DEFAULT_PROPERTY : null);
   if (mode === "require_gsc" && !property) throw new Error("property is required for require_gsc on a custom origin");
@@ -248,19 +248,23 @@ async function auditPublicUrl(entry, { origin, fetchTimeoutMs }) {
   };
 }
 
-async function loadServiceAccount() {
-  if (process.env.GSC_SERVICE_ACCOUNT_JSON) {
-    try { return JSON.parse(process.env.GSC_SERVICE_ACCOUNT_JSON); }
+export async function loadServiceAccount(env = process.env) {
+  if (env.GSC_SERVICE_ACCOUNT_JSON) {
+    try { return JSON.parse(env.GSC_SERVICE_ACCOUNT_JSON); }
     catch { throw new Error("GSC_SERVICE_ACCOUNT_JSON is not valid JSON"); }
   }
-  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    const raw = await readFile(resolve(process.env.GOOGLE_APPLICATION_CREDENTIALS), "utf8");
+  if (env.GOOGLE_APPLICATION_CREDENTIALS) {
+    const raw = await readFile(resolve(env.GOOGLE_APPLICATION_CREDENTIALS), "utf8");
     return JSON.parse(raw);
+  }
+  if (env.GOOGLE_CLIENT_EMAIL || env.GOOGLE_PRIVATE_KEY) {
+    if (typeof env.GOOGLE_CLIENT_EMAIL !== "string" || !env.GOOGLE_CLIENT_EMAIL.trim() || typeof env.GOOGLE_PRIVATE_KEY !== "string" || !env.GOOGLE_PRIVATE_KEY.trim()) throw new Error("Google service-account environment pair is incomplete");
+    return { client_email: env.GOOGLE_CLIENT_EMAIL.trim(), private_key: env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, "\n") };
   }
   return null;
 }
 
-async function getGoogleAccessToken(serviceAccount, scopes, timeoutMs) {
+export async function getGoogleAccessToken(serviceAccount, scopes, timeoutMs) {
   if (!serviceAccount?.client_email || !serviceAccount?.private_key) {
     throw new Error("Service-account JSON must include client_email and private_key");
   }
@@ -280,13 +284,14 @@ async function getGoogleAccessToken(serviceAccount, scopes, timeoutMs) {
   const assertion = `${unsigned}.${signer.sign(serviceAccount.private_key).toString("base64url")}`;
   const response = await fetchJson("https://oauth2.googleapis.com/token", {
     method: "POST",
+    redirect: "error",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion
     })
   }, timeoutMs);
-  if (!response.access_token || typeof response.access_token !== "string") throw new Error("Google authentication did not return an access token");
+  if (typeof response.access_token !== "string" || !response.access_token.trim()) throw new Error("Google authentication did not return an access token");
   return response.access_token;
 }
 

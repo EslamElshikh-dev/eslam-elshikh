@@ -6,6 +6,10 @@ on:
       - "scripts/seo-control-center.mjs"
       - "scripts/test-seo-control-center.mjs"
       - "scripts/seo-portfolio.mjs"
+      - "scripts/seo-private-preflight.mjs"
+      - "scripts/test-seo-private-preflight.mjs"
+      - "api/seo-monitor.js"
+      - "vercel.json"
       - "scripts/test-seo-portfolio.mjs"
       - "ops/seo-control-center/sites.json"
       - ".github/workflows/seo-portfolio-tests.yml"
@@ -24,8 +28,9 @@ jobs:
         with:
           node-version: '24.22.1'
       - name: Test with mocked network and no Google credentials
-        run: node --test scripts/test-seo-control-center.mjs scripts/test-seo-portfolio.mjs
+        run: node --test scripts/test-seo-control-center.mjs scripts/test-seo-portfolio.mjs scripts/test-seo-private-preflight.mjs
       - name: Existing monitor self-test
         run: node scripts/seo-control-center.mjs --self-test
       - name: Validate starter registry without network access
         run: node scripts/seo-portfolio.mjs --plan
+
