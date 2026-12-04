@@ -80,6 +80,8 @@ for (const english of [false, true]) {
     const home = await load("/");
     const routes = [
       ["/local-seo/riyadh/", "/projects/kermez-cafe/"],
+      ["/local-seo/riyadh/", "/projects/abu-ghaith-haddad-riyadh/"],
+      ["/services/web-development/", "/projects/aqeq-alsharq-store/"],
       ["/services/seo/", "/projects/naqada-directory/"],
       ["/services/web-development/", "/projects/bowdy-labs/"],
       ["/services/crm-systems/", "/products/sama-scan-control-center/"],
@@ -98,6 +100,9 @@ for (const english of [false, true]) {
       const work = graph.find(node => node["@type"] === "CreativeWork");
       assert.equal(work.dateModified, study.reviewedAt);
       assert.ok(work.author["@id"].endsWith("/#person"));
+      assert.equal(work.about.url, study.liveUrl);
+      assert.equal(work.about["@type"], "WebSite");
+      assert.notEqual(work.about.url, work.author["@id"]);
       for (const source of study.sourceLinks) {
         assert.ok(work.citation.includes(source.url) && html.includes('href="' + source.url + '"'), source.url);
       }
