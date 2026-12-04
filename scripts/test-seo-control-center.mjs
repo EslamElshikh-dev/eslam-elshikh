@@ -20,7 +20,7 @@ const ORIGIN = "https://portfolio.example";
 const PROPERTY = "sc-domain:portfolio.example";
 const ROOT = `${ORIGIN}/`;
 const URLS = [ROOT, ...["a", "b", "c", "d", "e", "f"].map((path) => `${ORIGIN}/${path}/`)];
-const ENV_KEYS = ["GSC_SERVICE_ACCOUNT_JSON", "GOOGLE_APPLICATION_CREDENTIALS", "PAGESPEED_API_KEY", "CRUX_API_KEY", "SEO_ORIGIN", "SEO_SITEMAP_URL", "GSC_SITE_PROPERTY", "SEO_PRIORITY_URLS", "SEO_MODE", "SEO_INSPECTION_LIMIT", "SEO_INSPECTION_DELAY_MS", "SEO_FETCH_TIMEOUT_MS", "SEO_HTTP_CONCURRENCY"];
+const ENV_KEYS = ["GSC_SERVICE_ACCOUNT_JSON", "GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_CLIENT_EMAIL", "GOOGLE_PRIVATE_KEY", "PAGESPEED_API_KEY", "CRUX_API_KEY", "SEO_ORIGIN", "SEO_SITEMAP_URL", "GSC_SITE_PROPERTY", "SEO_PRIORITY_URLS", "SEO_MODE", "SEO_INSPECTION_LIMIT", "SEO_INSPECTION_DELAY_MS", "SEO_FETCH_TIMEOUT_MS", "SEO_HTTP_CONCURRENCY"];
 const privateKey = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } }).privateKey;
 const credentials = JSON.stringify({ client_email: "fixture@example.invalid", private_key: privateKey });
 const baseOptions = { origin: ORIGIN, sitemapUrl: `${ORIGIN}/sitemap.xml`, property: PROPERTY, priorityUrls: [ROOT], inspectionDelayMs: 150, samplingDate: "2026-12-04" };
@@ -38,6 +38,7 @@ async function withFixture(options, run) {
   const urls = options.urls || URLS.slice(0, 3);
   for (const key of ENV_KEYS) delete process.env[key];
   if (options.credentials) process.env.GSC_SERVICE_ACCOUNT_JSON = credentials;
+  if (options.environmentPair) { process.env.GOOGLE_CLIENT_EMAIL = "fixture@example.invalid"; process.env.GOOGLE_PRIVATE_KEY = privateKey.replace(/\n/g, "\\n"); }
   if (options.apiKeys) { process.env.PAGESPEED_API_KEY = "fixture-key"; process.env.CRUX_API_KEY = "fixture-key"; }
   globalThis.fetch = async (input, init = {}) => {
     const url = String(input);
@@ -94,7 +95,7 @@ test("require_gsc preserves public report when credentials are missing", async (
 });
 
 test("explicit public_only makes no Google request even with credentials and API keys", async () => {
-  await withFixture({ credentials: true, apiKeys: true }, async ({ calls }) => {
+  await withFixture({ credentials: true, environmentPair: true, apiKeys: true }, async ({ calls }) => {
     const report = await monitor.runSeoControlCenter({ ...baseOptions, mode: "public_only" });
     assert.equal(googleCalls(calls).length, 0);
     assert.equal(report.status, "PUBLIC_ONLY");
@@ -102,6 +103,30 @@ test("explicit public_only makes no Google request even with credentials and API
     assert.equal(monitor.reportExitCode(report), 0);
     assert.equal(report.pageSpeed.configured, false);
     assert.equal(report.crux.configured, false);
+  });
+});
+
+test("existing Google environment pair is usable without changing the JSON credential precedence", async () => {
+  const env = { GOOGLE_CLIENT_EMAIL: "fixture@example.invalid", GOOGLE_PRIVATE_KEY: "line1\\nline2", GSC_SERVICE_ACCOUNT_JSON: credentials };
+  assert.deepEqual(await monitor.loadServiceAccount(env), JSON.parse(credentials));
+  delete env.GSC_SERVICE_ACCOUNT_JSON;
+  assert.deepEqual(await monitor.loadServiceAccount(env), { client_email: "fixture@example.invalid", private_key: "line1\nline2" });
+  assert.equal(env.GOOGLE_PRIVATE_KEY, "line1\\nline2");
+  await assert.rejects(monitor.loadServiceAccount({ GOOGLE_CLIENT_EMAIL: "fixture@example.invalid" }));
+  await assert.rejects(monitor.loadServiceAccount({ ...env, GSC_SERVICE_ACCOUNT_JSON: "invalid JSON" }));
+  await withFixture({ environmentPair: true }, async ({ calls }) => {
+    const report = await monitor.runSeoControlCenter(baseOptions);
+    assert.equal(report.summary.mode, "require_gsc");
+    assert.equal(report.status, "COMPLETE");
+    assert.equal(calls.filter(call => call.url.includes("oauth2.googleapis.com/token")).length, 1);
+  });
+});
+
+test("whitespace-only OAuth tokens cannot produce a successful Google connection", async () => {
+  await withFixture({ credentials: true, intercept: call => call.url.includes("oauth2.googleapis.com/token") ? response(call.url, { access_token: "   " }) : null }, async ({ calls }) => {
+    const report = await monitor.runSeoControlCenter({ ...baseOptions, mode: "require_gsc" });
+    assert.equal(report.status, "INCOMPLETE");
+    assert.equal(inspections(calls).length, 0);
   });
 });
 
