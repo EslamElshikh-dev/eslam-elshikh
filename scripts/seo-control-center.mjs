@@ -1,4 +1,4 @@
-import { createSign } from "node:crypto";
+import { createPrivateKey, createSign } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -264,10 +264,21 @@ export async function loadServiceAccount(env = process.env) {
   return null;
 }
 
+function authenticationFailure(authCode, source) {
+  const error = new Error("Google authentication failed");
+  error.authCode = authCode;
+  if (Number.isInteger(source?.status) && source.status >= 400 && source.status < 600) error.status = source.status;
+  if (source?.code === "INVALID_RESPONSE") error.code = "INVALID_RESPONSE";
+  if (source?.name === "TimeoutError") error.name = "TimeoutError";
+  return error;
+}
+
 export async function getGoogleAccessToken(serviceAccount, scopes, timeoutMs) {
-  if (!serviceAccount?.client_email || !serviceAccount?.private_key) {
-    throw new Error("Service-account JSON must include client_email and private_key");
-  }
+  if (typeof serviceAccount?.client_email !== "string" || !serviceAccount.client_email.trim() || typeof serviceAccount?.private_key !== "string" || !serviceAccount.private_key.trim()) throw authenticationFailure("CREDENTIAL_FIELDS_INVALID");
+  let privateKey;
+  try { privateKey = createPrivateKey(serviceAccount.private_key); }
+  catch { throw authenticationFailure("PRIVATE_KEY_PARSE_FAILED"); }
+  if (privateKey.asymmetricKeyType !== "rsa") throw authenticationFailure("PRIVATE_KEY_TYPE_UNSUPPORTED");
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: "RS256", typ: "JWT" };
   const claim = {
@@ -278,20 +289,29 @@ export async function getGoogleAccessToken(serviceAccount, scopes, timeoutMs) {
     exp: now + 3600
   };
   const unsigned = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(claim))}`;
-  const signer = createSign("RSA-SHA256");
-  signer.update(unsigned);
-  signer.end();
-  const assertion = `${unsigned}.${signer.sign(serviceAccount.private_key).toString("base64url")}`;
-  const response = await fetchJson("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    redirect: "error",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion
-    })
-  }, timeoutMs);
-  if (typeof response.access_token !== "string" || !response.access_token.trim()) throw new Error("Google authentication did not return an access token");
+  let assertion;
+  try {
+    const signer = createSign("RSA-SHA256");
+    signer.update(unsigned);
+    signer.end();
+    assertion = `${unsigned}.${signer.sign(privateKey).toString("base64url")}`;
+  } catch { throw authenticationFailure("JWT_SIGNING_FAILED"); }
+  let response;
+  try {
+    response = await fetchJson("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      redirect: "error",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+        assertion
+      })
+    }, timeoutMs);
+  } catch (error) {
+    const code = error?.status ? "OAUTH_REJECTED" : error?.code === "INVALID_RESPONSE" ? "OAUTH_RESPONSE_INVALID" : error?.name === "TimeoutError" ? "OAUTH_TIMEOUT" : "OAUTH_TRANSPORT_FAILED";
+    throw authenticationFailure(code, error);
+  }
+  if (typeof response.access_token !== "string" || !response.access_token.trim()) throw authenticationFailure("OAUTH_TOKEN_INVALID");
   return response.access_token;
 }
 

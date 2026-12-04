@@ -36,6 +36,34 @@ function failure(error) {
   return { status: error?.name === 'TimeoutError' ? 'TIMEOUT' : 'FAILED' };
 }
 
+const AUTHENTICATION_STAGES = Object.freeze({
+  CREDENTIAL_FIELDS_INVALID: 'credentials',
+  PRIVATE_KEY_PARSE_FAILED: 'key_parse',
+  PRIVATE_KEY_TYPE_UNSUPPORTED: 'key_type',
+  JWT_SIGNING_FAILED: 'signing',
+  OAUTH_REJECTED: 'token_exchange',
+  OAUTH_TRANSPORT_FAILED: 'token_transport',
+  OAUTH_TIMEOUT: 'token_transport',
+  OAUTH_RESPONSE_INVALID: 'token_response',
+  OAUTH_TOKEN_INVALID: 'token_response',
+});
+
+function authenticationDiagnostic(error, account) {
+  const code = typeof error?.authCode === 'string' && Object.hasOwn(AUTHENTICATION_STAGES, error.authCode) ? error.authCode : 'AUTHENTICATION_FAILED';
+  const diagnostic = { ...failure(error), stage: AUTHENTICATION_STAGES[code] || 'unknown', code };
+  if (code === 'PRIVATE_KEY_PARSE_FAILED' && typeof account?.private_key === 'string') {
+    const key = account.private_key.trim();
+    diagnostic.format = {
+      hasPemBegin: /-----BEGIN (?:RSA )?PRIVATE KEY-----/.test(key),
+      hasPemEnd: /-----END (?:RSA )?PRIVATE KEY-----/.test(key),
+      hasLiteralNewlineEscape: key.includes('\\n'),
+      hasOuterQuotes: (key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'")),
+      startsWithObjectBrace: key.startsWith('{'),
+    };
+  }
+  return diagnostic;
+}
+
 async function googleJson(fetcher, token, url, options = {}) {
   const response = await fetcher(url, {
     ...options,
@@ -73,7 +101,7 @@ export function createPreflightHandler({ env = process.env, fetcher = fetch, loa
     if (!identity) return json(503, { status: 'CONFIGURATION_INVALID' });
     let token;
     try { token = await exchangeToken(account, [READONLY], TIMEOUT_MS); }
-    catch (error) { return json(502, { status: 'AUTH_FAILED', identity, authentication: failure(error) }); }
+    catch (error) { return json(502, { status: 'AUTH_FAILED', identity, authentication: authenticationDiagnostic(error, account) }); }
     const report = { status: 'READY', kind: 'connection_preflight', generatedAt: new Date().toISOString(), identity, scope: READONLY, inspectionLimitPerProperty: 1, indexingRequests: 0, sites: [] };
     let stop = false;
     for (const site of sites) {
