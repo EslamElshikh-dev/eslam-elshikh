@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sites": [
+    {
+      "id": "eslam-elshikh",
+      "origin": "https://www.eslam-elshikh.com",
+      "sitemapUrl": "https://www.eslam-elshikh.com/sitemap.xml",
+      "property": "sc-domain:eslam-elshikh.com",
+      "mode": "require_gsc",
+      "inspectionLimit": 100,
+      "inspectionDelayMs": 250,
+      "priorityUrls": ["/", "/google-expert/", "/services/google-business-profile/", "/services/web-development/", "/services/seo/"]
+    },
+    {
+      "id": "naqada-directory",
+      "origin": "https://naqada-directory.vercel.app",
+      "sitemapUrl": "https://naqada-directory.vercel.app/sitemap.xml",
+      "property": "https://naqada-directory.vercel.app/",
+      "mode": "require_gsc",
+      "inspectionLimit": 100,
+      "inspectionDelayMs": 250,
+      "priorityUrls": ["/", "/villages/بشلاو/", "/listing/مركز-شباب-كوم-الضبع-كوم-الضبع/", "/role-models/aya-refai-abdelshafi/"]
+    }
+  ]
+}
