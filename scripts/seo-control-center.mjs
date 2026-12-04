@@ -273,11 +273,27 @@ function authenticationFailure(authCode, source) {
   return error;
 }
 
+export function normalizePrivateKeyPem(value) {
+  if (typeof value !== "string") return value;
+  const match = value.trim().match(/^-----BEGIN (PRIVATE KEY|RSA PRIVATE KEY)-----([\s\S]*?)-----END \1-----$/);
+  if (!match) return value;
+  // Only formatting whitespace and a residual backslash before a real line break
+  // may be removed. Never discard arbitrary characters or infer missing key data.
+  const body = match[2].replace(/\\(?=\r?\n)/g, "").replace(/[ \t\r\n\f\v]/g, "");
+  if (!body || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(body) || Buffer.from(body, "base64").toString("base64") !== body) return value;
+  return `-----BEGIN ${match[1]}-----\n${body.match(/.{1,64}/g).join("\n")}\n-----END ${match[1]}-----\n`;
+}
+
 export async function getGoogleAccessToken(serviceAccount, scopes, timeoutMs) {
   if (typeof serviceAccount?.client_email !== "string" || !serviceAccount.client_email.trim() || typeof serviceAccount?.private_key !== "string" || !serviceAccount.private_key.trim()) throw authenticationFailure("CREDENTIAL_FIELDS_INVALID");
   let privateKey;
   try { privateKey = createPrivateKey(serviceAccount.private_key); }
-  catch { throw authenticationFailure("PRIVATE_KEY_PARSE_FAILED"); }
+  catch {
+    const normalized = normalizePrivateKeyPem(serviceAccount.private_key);
+    if (normalized === serviceAccount.private_key) throw authenticationFailure("PRIVATE_KEY_PARSE_FAILED");
+    try { privateKey = createPrivateKey(normalized); }
+    catch { throw authenticationFailure("PRIVATE_KEY_PARSE_FAILED"); }
+  }
   if (privateKey.asymmetricKeyType !== "rsa") throw authenticationFailure("PRIVATE_KEY_TYPE_UNSUPPORTED");
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: "RS256", typ: "JWT" };

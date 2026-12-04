@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
+import { createPrivateKey, generateKeyPairSync } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -165,6 +165,61 @@ test("authentication failures identify a safe local or OAuth stage without forwa
       assert.equal(calls[0].url, "https://oauth2.googleapis.com/token");
     });
   }
+});
+
+test("PEM repair preserves key material while restoring only envelope and line formatting", async () => {
+  const originalDer = createPrivateKey(privateKey).export({ type: "pkcs8", format: "der" });
+  const pkcs1 = createPrivateKey(privateKey).export({ type: "pkcs1", format: "pem" }).toString();
+  const variants = [];
+  for (const source of [privateKey, pkcs1]) {
+    const lines = source.trim().split("\n");
+    const begin = lines[0], end = lines.at(-1), body = lines.slice(1, -1).join("");
+    variants.push(
+      `${begin}${body}${end}`,
+      ` \n${begin}  \t${body.match(/.{1,17}/g).join(" \t\r\n") }\n${end}\n `,
+      `${begin}\\\n${body.match(/.{1,64}/g).join("\\\n")}\\\n${end}`,
+    );
+  }
+  for (const value of [privateKey, ...variants]) {
+    const normalized = monitor.normalizePrivateKeyPem(value);
+    const resultDer = createPrivateKey(normalized).export({ type: "pkcs8", format: "der" });
+    assert.deepEqual(resultDer, originalDer);
+    const account = { client_email: "fixture@example.invalid", private_key: value };
+    await withFixture({}, async ({ calls }) => {
+      assert.equal(await monitor.getGoogleAccessToken(account, ["https://www.googleapis.com/auth/webmasters.readonly"], 20), "fixture-token");
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].url, "https://oauth2.googleapis.com/token");
+    });
+    assert.equal(account.private_key, value);
+  }
+});
+
+test("PEM repair keeps malformed material before OAuth and leaves unsupported shapes unchanged", async () => {
+  const lines = privateKey.trim().split("\n");
+  const begin = lines[0], end = lines.at(-1), body = lines.slice(1, -1).join("");
+  const invalid = [
+    `${begin}${body.slice(0, -16)}${end}`,
+    `${begin}${body.slice(0, 40)}!${body.slice(40)}${end}`,
+    `${begin}${body}=x${end}`,
+    `${begin}${body}-----END RSA PRIVATE KEY-----`,
+    `${begin}AB==${end}`,
+    JSON.stringify(privateKey),
+    Buffer.from(privateKey).toString("base64"),
+    `${begin}${body.slice(0, 40)}\\r${body.slice(40)}${end}`,
+    `${begin}${body.slice(0, 40)}\\x\n${body.slice(40)}${end}`,
+  ];
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error("No network allowed"); };
+  try {
+    for (const value of invalid) {
+      await assert.rejects(monitor.getGoogleAccessToken({ client_email: "fixture@example.invalid", private_key: value }, ["https://www.googleapis.com/auth/webmasters.readonly"], 20), error => error.authCode === "PRIVATE_KEY_PARSE_FAILED");
+    }
+    assert.equal(calls, 0);
+    // Existing native parser behavior is unchanged; the fallback itself must
+    // never extract a key from unrelated text or reinterpret another format.
+    for (const value of ["no PEM data", JSON.stringify(privateKey), Buffer.from(privateKey).toString("base64"), `${begin}${body}!${end}`, `${begin}AB==${end}`, `${privateKey}\n${privateKey}`, `prefix${privateKey}`, `${privateKey}suffix`]) assert.equal(monitor.normalizePrivateKeyPem(value), value);
+  } finally { globalThis.fetch = originalFetch; }
 });
 
 test("auto explicitly reports its effective mode and defaults to a public audit without credentials", async () => {

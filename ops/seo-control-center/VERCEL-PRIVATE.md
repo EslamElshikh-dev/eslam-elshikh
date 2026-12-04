@@ -20,6 +20,8 @@ The protected response contains only the service-account email, the requested pr
 
 Authentication failures include an allowlisted diagnostic code and stage: missing credential fields, local key parsing/type, JWT signing, OAuth transport/timeout, rejection status, or invalid response/token. Local PEM parse failure additionally reports five booleans about PEM markers, literal newline escapes, outer quotes, and a leading object brace. It never returns key contents, length, fingerprints, runtime exception messages, stack, or cause. This diagnoses existing deployment configuration without retrieving its secret or changing how unknown key formats are interpreted.
 
+If native key parsing fails, one formatting-only fallback accepts a single exact `PRIVATE KEY` or `RSA PRIVATE KEY` envelope. It removes ASCII whitespace from the Base64 body, and a residual backslash immediately before a real line break only when the result is strict, round-trippable Base64; it then restores standard PEM line wrapping. The Base64 material is preserved, and the candidate must parse successfully as an RSA key before signing. This does not decode JSON or whole-key Base64, infer missing content, discard other characters, or change environment variables. Invalid or truncated material remains a local failure before OAuth.
+
 On HTTP 401 or 429 from Google, remaining checks are left explicitly unattempted. A denial for one property does not cause that property to be inspected and does not prevent checking the other property. Missing or invalid credentials, malformed responses, or mismatched property identifiers cannot produce a successful preflight.
 
 ## Activation boundary
