@@ -5,10 +5,11 @@ import { caseStudies, caseByUrl, caseHref } from "./case-studies.mjs";
 import { mapsProjects, projects } from "./content.mjs";
 import { products } from "./products.mjs";
 import { webProjects } from "./web-projects.mjs";
+import { portfolioEvidenceRevision, renderDirectoryEvidence, renderMarketSamples } from "./portfolio-results.mjs";
 
-export const portfolioRevision = "2026-12-03";
-export const portfolioStyles = ["/assets/css/portfolio-studio.css?v=20261203.1"];
-export const portfolioScripts = ["/assets/js/portfolio-studio.js?v=20261203.1"];
+export const portfolioRevision = portfolioEvidenceRevision;
+export const portfolioStyles = ["/assets/css/portfolio-studio.css?v=20261204.1"];
+export const portfolioScripts = ["/assets/js/portfolio-studio.js?v=20261204.1"];
 const media = "/assets/projects/studio/";
 const archivePath = english => english ? "/en/projects/archive/" : "/projects/archive/";
 const language = english => english ? "en" : "ar";
@@ -16,17 +17,17 @@ const number = (value, english) => new Intl.NumberFormat(english ? "en" : "ar-EG
 
 const editions = [
   {
-    id: "sama", slug: "sama-scan", name: ["سما سكان", "Sama Scan"], photo: "sama-exterior.webp",
+    id: "sama", slug: "sama-scan", mapCid: "249734721661275541", name: ["سما سكان", "Sama Scan"], photo: "sama-exterior.webp",
     front: ["أمام المريض", "Patient website"], team: ["داخل الاستقبال", "Reception desk"],
     note: ["يختار المريض نوع الفحص ويطلب موعدًا من الموقع.", "Patients choose an examination and request an appointment on the website."]
   },
   {
-    id: "kermez", slug: "kermez-cafe", name: ["كرمز كافيه", "Kermez Café"], photo: "kermez-coffee.webp",
+    id: "kermez", slug: "kermez-cafe", mapCid: "11638879468923755595", name: ["كرمز كافيه", "Kermez Café"], photo: "kermez-coffee.webp",
     front: ["أمام الزائر", "Café website"], team: ["داخل المقهى", "Café operations"],
     note: ["يتصفّح الزائر المنيو ويصل إلى مسار الاستفسار عن الحجز.", "Guests browse the menu and can send a booking enquiry."]
   },
   {
-    id: "tawod", slug: "tawod-contracting", name: ["تعاود", "Tawod"], photo: "tawod-site.webp",
+    id: "tawod", slug: "tawod-contracting", mapCid: "10137711914490617617", name: ["تعاود", "Tawod"], photo: "tawod-site.webp",
     front: ["أمام العميل", "Client website"], team: ["داخل المبيعات", "Sales workspace"],
     note: ["يستعرض العميل خدمات المقاولات ويطلب عرض سعر للمشروع.", "Clients review contracting services and can request a project quote."]
   }
@@ -73,7 +74,14 @@ function primaryStudies(english, esc) {
         <span class="pf-chrome" aria-hidden="true"><i></i><i></i><i></i></span>
         ${picture(src, edition.name[index] + " · " + label + (side === "team" ? (english ? " · demonstration data" : " · بيانات توضيحية") : ""), esc, "pf-screen", position === 0 ? (side === "front" ? "high" : "eager") : "lazy")}
       </figure>`).join("");
-    return {edition, study, sides, title: edition.name[index], html: `<div class="pf-scene pf-scene-${edition.id}" data-pf-scene="${edition.id}" data-name="${esc(edition.name[index])}" data-face="front"${position ? " hidden" : ""}>
+    const listing = mapsProjects.find(item => item.cid === edition.mapCid);
+    const links = [
+      { role: ["كيف يجده العميل", "Discovery"], label: ["الملف على خرائط Google", "Google Maps profile"], url: listing.url },
+      { role: ["ما يراه الزائر", "Website"], label: edition.front, url: study.liveUrl },
+      { role: ["كيف يعمل الفريق", "Operations"], label: edition.team, url: sides[1].url }
+    ];
+    const journey = `<ol class="pf-journey" data-pf-journey="${edition.id}" aria-label="${esc(edition.name[index])}"${position ? " hidden" : ""}>${links.map(item => `<li><a href="${esc(item.url)}"><small>${item.role[index]}</small><strong>${esc(item.label[index])}</strong></a></li>`).join("")}<li class="pf-journey-case"><a href="${caseHref(study, english)}">${english ? "Case study" : "دراسة الحالة"}</a></li></ol>`;
+    return {edition, study, sides, journey, title: edition.name[index], html: `<div class="pf-scene pf-scene-${edition.id}" data-pf-scene="${edition.id}" data-name="${esc(edition.name[index])}" data-face="front"${position ? " hidden" : ""}>
       ${picture(media + edition.photo, "", esc, "pf-atmosphere")}<span class="pf-optic" aria-hidden="true"></span>${slides}</div>`};
   });
 }
@@ -89,7 +97,7 @@ export function renderPortfolioOpening({english = false, esc, icon}) {
     <div class="container pf-cover-grid">
       <div class="pf-intro"><nav class="breadcrumbs" aria-label="${t("مسار التنقل","Breadcrumb")}"><a href="${prefix}/">${t("الرئيسية","Home")}</a>${icon("chevron")}<span>${t("الأعمال","Work")}</span></nav>
         <p class="pf-kicker">${t("معرض أعمال إسلام الشيخ","Eslam Elshikh’s portfolio")}</p>
-        <h1 id="work-hero-title">${t("من واجهة الموقع","From the website")}<br><em>${t("إلى لوحة التشغيل.","to the workspace.")}</em></h1>
+        <h1 id="work-hero-title">${t("أبني الموقع والنظام","I build the website")}<br><em>${t("من أول سطر.","and the system behind it.")}</em></h1>
       </div>
       <section class="pf-lens" data-pf-lens data-project="sama" aria-labelledby="pf-lens-title">
         <div class="pf-lens-top"><h2 id="pf-lens-title">${t("داخل المشروع","Inside the project")}</h2>
@@ -98,6 +106,7 @@ export function renderPortfolioOpening({english = false, esc, icon}) {
         <div class="pf-lens-controls"><div class="pf-faces pf-js" role="group" aria-label="${t("جانب المشروع","Project view")}">${initial.sides.map(({side,label},i)=>`<button type="button" data-pf-face="${side}" aria-pressed="${i===0}">${esc(label)}</button>`).join("")}<button type="button" data-pf-face="both" aria-pressed="false">${t("قارن","Compare")}</button></div>
           <button type="button" class="pf-zoom pf-js" data-pf-zoom aria-haspopup="dialog">${icon("search")} ${t("تكبير اللقطة","Enlarge image")}</button></div>
         <div class="pf-lens-foot"><p data-pf-caption aria-live="polite">${esc(initial.sides[0].note)}</p><div><a data-pf-source href="${initial.study.liveUrl}">${t("فتح المصدر","View source")}</a><a data-pf-second-source hidden href="${initial.sides[1].url}">${t("جولة النظام","Product tour")}</a></div></div>
+        ${editions.map(item => item.journey).join("")}
         <noscript><ul class="pf-static-tours">${editions.map(({title,sides})=>`<li>${esc(title)} · ${sides.map(s=>`<a href="${esc(s.url)}">${esc(s.label)}</a>`).join(" · ")}</li>`).join("")}</ul></noscript>
         <dialog class="pf-dialog" data-pf-dialog aria-labelledby="pf-dialog-title"><div class="pf-light">
           <div class="pf-light-head"><div><h2 id="pf-dialog-title"></h2><p data-pf-dialog-note></p></div><button type="button" data-pf-close autofocus>${t("إغلاق","Close")}</button></div>
@@ -105,15 +114,15 @@ export function renderPortfolioOpening({english = false, esc, icon}) {
           <div class="pf-light-foot"><button type="button" data-pf-size aria-pressed="false" data-fit="${t("ملاءمة الشاشة","Fit to screen")}" data-original="${t("الحجم الأصلي","Actual size")}">${t("الحجم الأصلي","Actual size")}</button><a data-pf-proof href="${initial.study.liveUrl}">${t("عرض المصدر","View source")}</a><a data-pf-second-proof href="${initial.sides[1].url}" hidden>${t("جولة النظام","Product tour")}</a></div></div></dialog>
       </section>
       <div class="pf-intro-copy">
-        <p class="pf-lead">${t("أصمّم ما يراه العميل وأبني الأدوات التي يستخدمها الفريق لمتابعة الطلبات، وأربط تجربة الموقع بالبحث المحلي والإعلانات. استكشف ما نفّذته للعيادات والمقاولين والمقاهي والأنشطة المحلية.", "I build customer-facing websites and the systems teams use to manage enquiries. Explore my work for clinics, contractors, cafés and local businesses, from software delivery to local search and advertising.")}</p>
-        <div class="pf-actions"><a class="button" href="${archive}#selected-work">${t("تصفّح حالات التنفيذ","Explore case studies")}</a><a class="pf-text-link" href="${archive}#all-work">${t("الأرشيف الكامل","Work directory")} <b>${number(work.entries.length, english)}</b></a></div>
+        <p class="pf-lead">${t("أصمّم وأبرمج المواقع والأنظمة من الصفر، وأهيّئ ملفات الأنشطة على خرائط Google. افتح مشروعًا لترى كيف يجدك العميل، وكيف يتابع فريقك طلبه.", "I design and code websites and systems from scratch, and set up and improve Google Business Profiles. Open a project to see how customers discover the business and how the team handles their requests.")}</p>
+        <div class="pf-actions"><a class="button" href="#work-results">${t("شاهد النتائج بالأرقام","See the measured results")}</a><a class="pf-text-link" href="${archive}#all-work">${t("الأرشيف الكامل","Work directory")} <b>${number(work.entries.length, english)}</b></a></div>
         <nav class="pf-legacy" aria-label="${t("مجموعات الأعمال","Portfolio collections")}">
           <a href="#work-gallery">${number(webProjects.length,english)} ${t("دراسة موقع","website case studies")}</a>
           <a href="${prefix}/google-maps-projects/">${number(mapsProjects.length,english)} ${t("ملف خرائط","Maps profiles")}</a>
-          <a href="${prefix}/products/">${t("جولات المنتجات","Product tours")}</a></nav>
+          <a href="${prefix}/products/">${number(products.length, english)} ${t("جولات للمنتجات","product tours")}</a></nav>
       </div>
     </div>
-    <nav class="container pf-stories-link" aria-label="${t("قصص المشاريع","Project stories")}"><a href="#featured-work">${t("قصص المشاريع","Project stories")}</a>${projects.slice(0,3).map((project,i)=>`<a href="#featured-work" data-work-jump="${project.slug}">${legacyNames[i]}</a>`).join("")}</nav>
+    <nav class="container pf-stories-link" aria-label="${t("قصص المشاريع","Project stories")}"><a href="#featured-work">${t("قصص المشاريع","Project stories")}</a><a href="${archive}#search-context">${t("المنافسة في نتائج البحث","Competition in web results")}</a>${projects.slice(0,3).map((project,i)=>`<a href="#featured-work" data-work-jump="${project.slug}">${legacyNames[i]}</a>`).join("")}</nav>
   </section>`;
 }
 
@@ -155,8 +164,8 @@ const sourceLabels = {
 function renderScope(english, esc) {
   const lang = language(english), t = (ar,en) => english ? en : ar;
   return `<section class="pf-section pf-scopes" id="work-scope"><h2>${t("الأنظمة والإعلانات","Systems and advertising")}</h2>
-    <p>${t("اختر مجالًا لمعرفة ما نُفّذ لكل نشاط. افتح جولات الأنظمة المنشورة، وراجع إجمالي أعمال الأدوات الخاصة والإعلانات بحسب نوع التنفيذ.", "Explore public product tours and concepts. Private tools and advertising work are grouped by delivery type.")}</p>
-    <div>${scopeGroups.map(group=>`<details id="scope-${group.tag}"><summary>${group.title[lang]} <small>${number(group.rows.reduce((sum, row) => sum + (row.count ?? 1), 0), english)}</small></summary><ul>${group.rows.map(item=>{
+    <p>${t("صممت وبرمجت الأنظمة من الصفر، من شكل الواجهة إلى ما يحتاجه الفريق في عمله اليومي. اختر نظامًا لمراجعة نطاقه وجولته.", "I designed and coded these systems from scratch, from their interfaces to the team's daily work. Choose a system for its scope and tour.")}</p>
+    <div>${scopeGroups.map(group=>`<details id="scope-${group.tag}"${group.tag === "systems" ? " open" : ""}><summary>${group.title[lang]} <small>${number(group.rows.reduce((sum, row) => sum + (row.count ?? 1), 0), english)}</small></summary><ul>${group.rows.map(item=>{
       const entry = entriesByKey.get(item.entryKey);
       return `<li id="scope-${group.tag}-${item.id}"><span class="pf-sector">${item.owner ? esc(item.owner[lang]) + " · " : ""}${esc(scope.stages[item.stage][lang])}${item.count ? " · " + number(item.count,english) : ""}</span>
         ${item.title ? `<h3>${esc(item.title[lang])}</h3>` : ""}<p>${esc(item.scope[lang])}</p><div class="pf-links">
@@ -183,7 +192,7 @@ function directoryRow(entry, english, esc) {
   }
   const tags = entry.recordType === "historical-reference" ? t("دعوة إدارة سابقة","Historical management invitation") : [...services].map(key=>work.labels[key][lang]).join(" · ");
   return `<li id="${recordId(entry)}" class="pf-record" data-pf-record="${[...services].join(" ")}" data-sector="${esc(entry.sector[lang])}">
-    <div><h3>${esc(entry.title[lang])}</h3><p>${esc(entry.sector[lang])}</p></div><p class="pf-record-services">${esc(tags)}</p>
+    <div><h3>${esc(entry.title[lang])}</h3><p>${esc(entry.sector[lang])}</p>${renderDirectoryEvidence(entry, oldStudy, english, esc)}</div><p class="pf-record-services">${esc(tags)}</p>
     <div class="pf-record-links">${[...links].map(([url,label])=>`<a href="${esc(url)}">${esc(label)}</a>`).join("")}${oldDomains}</div></li>`;
 }
 
@@ -209,8 +218,8 @@ export function portfolioArchive(english, {esc, absolute, breadcrumbSchema}) {
   const body = `<div class="pf-archive" data-pf-archive data-lang="${lang}">
     <div class="pf-archive-head"><div class="container"><nav class="breadcrumbs" aria-label="${t("مسار التنقل","Breadcrumb")}"><a href="${prefix}/">${t("الرئيسية","Home")}</a><span>/</span><a href="${prefix}/projects/">${t("الأعمال","Work")}</a><span>/</span><span>${t("الأرشيف","Directory")}</span></nav>
       <p class="pf-kicker">${t("إسلام الشيخ · الرياض","Eslam Elshikh · Riyadh")}</p><h1>${t("أرشيف الأعمال","Work directory")}</h1>
-      <p class="pf-lead">${t("من استقبال طلب الفحص في عيادة، إلى تحديث منيو مقهى، إلى ظهور نشاط على الخريطة. اختر حالة لترى دوري، أو ابحث عن اسم النشاط في الفهرس.", "From a clinic’s booking requests to a café menu or a local Maps listing, explore what I delivered for each business. Start with a case study or look up a business in the directory.")}</p>
-      <div class="pf-actions"><a class="button" href="#selected-work">${number(work.cases.length,english)} ${t("حالة تنفيذ","delivery studies")}</a><a class="pf-text-link" href="#all-work">${t("ابحث في","Search")} ${number(work.entries.length,english)} ${t("مدخلًا","entries")}</a><a class="pf-text-link" href="#work-scope">${t("الأنظمة والإعلانات", "Systems and advertising")}</a></div></div></div>
+      <p class="pf-lead">${t("ابحث عن نشاط لتجد موقعه، أو النظام الذي بنيته له، أو عمله على خرائط Google. افتح دراسة الحالة لمراجعة نطاق التنفيذ والأدلة والأرقام المتاحة.", "Look up a business to find its website, the system I built for it or its Google Maps work. Open a case for the scope, public evidence and available measurements.")}</p>
+      <div class="pf-actions"><a class="button" href="#selected-work">${number(work.cases.length,english)} ${t("حالة تنفيذ","delivery studies")}</a><a class="pf-text-link" href="#all-work">${t("ابحث في","Search")} ${number(work.entries.length,english)} ${t("مدخلًا","entries")}</a><a class="pf-text-link" href="#work-scope">${t("الأنظمة والإعلانات", "Systems and advertising")}</a><a class="pf-text-link" href="#search-context">${t("عينة المنافسة","Search competition")}</a></div></div></div>
     <div class="container">
       <section class="pf-section" id="selected-work"><h2>${t("دراسات الحالة","Case studies")}</h2>
         <div class="pf-tools pf-js"><div class="pf-options" role="group" aria-label="${t("نوع العمل","Type of work")}">${filterButtons.map(([id,label])=>`<button type="button" data-pf-filter="${id}" aria-pressed="${id==="all"}">${esc(label)}</button>`).join("")}</div>
@@ -220,6 +229,7 @@ export function portfolioArchive(english, {esc, absolute, breadcrumbSchema}) {
         <div class="pf-case-actions pf-js"><button type="button" data-pf-more aria-expanded="false">${t("عرض جميع الحالات","Show all case studies")}</button><a href="#all-work" data-pf-cross-search>${t("ابحث في الفهرس","Search the directory")}</a></div>
       </section>
       ${renderScope(english, esc)}
+      ${renderMarketSamples(english, esc)}
       <section class="pf-section pf-index" id="all-work" aria-labelledby="pf-index-title"><h2 id="pf-index-title">${t("فهرس الأعمال","Browse the work")}</h2><p class="pf-index-intro">${t("يجمع كل مدخل روابط النشاط المتاحة. تُعرض فروع الخرائط وإصدارات الموقع تحت النشاط المرتبط بها متى أمكن. وتشمل الأعمال مشاريع سُلّمت لأصحابها. يوضّح عنوان كل رابط إن كان يقود إلى ملف تجاري أو إلى موقع جغرافي.", "Each entry brings together the available links for a business. Related Maps branches and website editions are grouped when possible. The directory includes projects handed over to their owners. Links distinguish a business profile from a location or directions.")}</p>
         <div class="pf-directory-tools pf-js"><label>${t("ابحث بالاسم أو الخدمة","Search by name or service")}<input type="search" data-pf-search autocomplete="off"></label>
           <label>${t("الخدمة","Service")}<select data-pf-type><option value="">${t("كل الخدمات","All services")}</option>${Object.entries(work.labels).map(([key,label])=>`<option value="${key}">${esc(label[lang])}</option>`).join("")}</select></label>

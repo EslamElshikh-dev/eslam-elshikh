@@ -78,8 +78,8 @@ for (const english of [false, true]) {
     path: galleryPath,
     title: english ? "Eslam Elshikh’s Portfolio | Websites, Systems, Ads and Local SEO" : "أعمال إسلام الشيخ | مواقع وأنظمة وإعلانات وسيو محلي",
     description: english
-      ? "Explore websites, systems, local SEO and advertising work by Eslam Elshikh, including " + webProjects.length + " website case studies, live websites and operations dashboard tours."
-      : "استعرض أعمال إسلام الشيخ في تطوير المواقع والأنظمة والإعلانات والسيو المحلي، مع " + webProjects.length + " دراسة موقع وروابط لتجربة المواقع ولوحات التشغيل."
+      ? "Explore websites, systems, local SEO and advertising work by Eslam Elshikh, including " + webProjects.length + " case studies, systems built from scratch, Google Maps work and dated performance evidence."
+      : "استعرض أعمال إسلام الشيخ في تطوير المواقع والأنظمة والإعلانات والسيو المحلي، مع " + webProjects.length + " دراسة حالة وأمثلة لأنظمة بناها من الصفر، مع أدلة الخرائط والأداء بتاريخها ومصدرها."
   };
   const archive = portfolioArchive(english, {esc, absolute, breadcrumbSchema});
   const archiveFile = join(out, archive.path, "index.html");

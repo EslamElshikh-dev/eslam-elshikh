@@ -4,6 +4,7 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { preparePreviewLinks } from "./prepare-preview-links.mjs";
+import { portfolioEvidenceRevision } from "../src/portfolio-results.mjs";
 import { caseStudies, caseHref } from "../src/case-studies.mjs";
 import { mapsProjects } from "../src/content.mjs";
 import scope from "../src/portfolio-scope.json" with { type: "json" };
@@ -35,9 +36,17 @@ for (const lang of ["ar", "en"]) {
       const href = caseHref(study, lang === "en");
       assert.ok(gallery.includes('href="' + href + '"'), href);
     }
-    for (const id of ["work-hero-title", "featured-work", "work-gallery"]) {
+    for (const id of ["work-hero-title", "featured-work", "work-gallery", "work-results"]) {
       assert.ok(gallery.includes('id="' + id + '"'), id);
     }
+    assert.ok(archive.includes('id="search-context"'));
+    for (const edition of ["sama", "kermez", "tawod"]) {
+      assert.ok(gallery.includes('data-pf-journey="' + edition + '"'), edition);
+    }
+    const mapsPath = lang === "en" ? "dist/en/google-maps-projects/" : "dist/google-maps-projects/";
+    const maps = await readFile(mapsPath + "index.html", "utf8");
+    assert.ok(maps.includes('id="work-results"'));
+    assert.ok(maps.includes('id="map-1261352523102444104"'));
     for (const profile of mapsProjects) assert.ok(archive.includes('cid=' + profile.cid + '"'), profile.cid);
     for (const link of scope.profileLinks) assert.ok(archive.includes('href="' + link.url.replaceAll("&", "&amp;") + '"'), link.url);
     const graph = JSON.parse(archive.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"];
@@ -98,7 +107,7 @@ for (const english of [false, true]) {
       const html = await load("/projects/" + study.slug + "/");
       const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"];
       const work = graph.find(node => node["@type"] === "CreativeWork");
-      assert.equal(work.dateModified, study.reviewedAt);
+      assert.equal(work.dateModified, html.includes('id="search-evidence"') ? portfolioEvidenceRevision : study.reviewedAt);
       assert.ok(work.author["@id"].endsWith("/#person"));
       assert.equal(work.about.url, study.liveUrl);
       assert.equal(work.about["@type"], "WebSite");

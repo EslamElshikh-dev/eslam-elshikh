@@ -8,6 +8,7 @@
   function enableLens(root) {
     const scenes = all(root, "[data-pf-scene]");
     const picks = all(root, "[data-pf-pick]");
+    const journeys = all(root, "[data-pf-journey]");
     const faces = all(root, "[data-pf-face]");
     const dialog = root.querySelector("[data-pf-dialog]");
     const viewport = dialog.querySelector("[data-pf-viewport]");
@@ -26,6 +27,7 @@
     function update() {
       const visible = sheets();
       for (const item of scenes) item.hidden = item !== scene;
+      for (const journey of journeys) journey.hidden = journey.dataset.pfJourney !== scene.dataset.pfScene;
       scene.dataset.face = side;
       for (const pick of picks) pressed(pick, pick.dataset.pfPick === scene.dataset.pfScene);
       for (const sheet of all(scene, "[data-pf-side]")) {

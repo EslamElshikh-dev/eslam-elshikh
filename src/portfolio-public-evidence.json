@@ -1,0 +1,141 @@
+{
+  "reviewedOn": "2026-12-04",
+  "observedResults": {
+    "tawod-contracting": "https://tawodco.com/",
+    "tawod-maintenance": "https://tawodco.com/maintenance/technical-maintenance.html",
+    "al-osairat-directory": "https://usayrat.online/localities",
+    "naqada-directory": "https://naqada-directory.vercel.app/",
+    "alwaqf-directory": "https://alwaqf-directory.vercel.app/directory",
+    "bowdy-labs": "https://bowdylabs.com/",
+    "sama-scan": "https://samascan.vercel.app/contact",
+    "dahanat-alya-riyadh": "https://dahanat-alya-riyadh.vercel.app/contact",
+    "omar-shahzad-plumbing-electric": "https://omar-shahzad-plumbing-electric.vercel.app/",
+    "alanood-wood-decor": "https://alanoudfaraj.com/",
+    "hezmashoqafi-decoration": "https://www.hezmashoqafi-decoration.com/",
+    "almoablat-adel": "https://almoablat-adel.vercel.app/",
+    "anan-services": "https://ananservices.com/",
+    "makram-carpenter": "https://makram-carpnter.com/",
+    "abu-rayan-electrician": "https://youssef-electrician.vercel.app/about",
+    "najar-elsharqawy": "https://najar-elsharqawy.vercel.app/index.html",
+    "alahmadi-contracting": "https://alahmadi-contracting-riyadh.vercel.app/contact",
+    "reda-tafseel-khazain": "https://reda-tfsellkhazain.com/",
+    "najar-tafseel-khazaen": "https://njartafsel-khazaen.com/",
+    "thebity-sebaka": "https://alwaleedpulbmercom.com/",
+    "abu-adm": "https://abuadm-carpenter.com/",
+    "meashal-soud-tabreed": "https://meshalelanzi-tabreed.com/",
+    "adel-alnajar": "https://adeladeb-fanidecor.com/",
+    "abo-mariim-najar-decor": "https://najaradecor.com/",
+    "mohamed-ahamed": "https://mohammed-alosimyest.com/",
+    "tamam-istiqdam": "https://tamamrec.com/",
+    "ata-nasr-fani-nejara": "https://atansrfninejaradecor.com/",
+    "abdulfatah-alhazmi-low-office": "https://alhazmioffice.com/index.html",
+    "salehabdalahglass-com": "https://salehabdalahglass.com/",
+    "kermez-cafe": "https://kermez-cafe.vercel.app/visit/",
+    "eslam-elshikh.com": "https://www.eslam-elshikh.com/credentials/"
+  },
+  "marketSamples": [
+    {
+      "query": "مركز أشعة رنين مغناطيسي الرياض",
+      "sector": {
+        "ar": "مراكز الأشعة",
+        "en": "Diagnostic imaging"
+      },
+      "caseSlugs": [
+        "sama-scan"
+      ],
+      "results": 7,
+      "providers": 3,
+      "observation": {
+        "ar": "ظهر رابط التواصل والحجز الرسمي لسما سكان إلى جانب دليل منشآت يحيل إلى المركز. تكررت صفحة المركز المنافس الواحد بأكثر من فرع أو دليل.",
+        "en": "Sama Scan’s direct contact and booking page and a directory listing for the center appeared. Some competing brands appeared through several branches or directories."
+      }
+    },
+    {
+      "query": "شركة صيانة وتشغيل المباني الرياض",
+      "sector": {
+        "ar": "التشغيل وصيانة المباني",
+        "en": "Building operations and maintenance"
+      },
+      "caseSlugs": [
+        "tawod-maintenance"
+      ],
+      "results": 7,
+      "providers": 3,
+      "observation": {
+        "ar": "العينة تجمع صفحات شركات محددة وأدلة موردين ونتيجة توظيف. العد يخص صفحات الشركات المحددة.",
+        "en": "The sample mixed provider pages, broad supplier directories and a recruitment listing. The count covers named provider pages."
+      }
+    },
+    {
+      "query": "تركيب ساندوتش بانل الرياض",
+      "sector": {
+        "ar": "تركيب الساندوتش بانل",
+        "en": "Sandwich-panel installation"
+      },
+      "caseSlugs": [
+        "abu-ghaith-haddad-riyadh"
+      ],
+      "results": 7,
+      "providers": 3,
+      "observation": {
+        "ar": "ظهرت مواقع متخصصة وعروض في منصات إعلانات مبوبة. عُدّت الجهات التي أمكن تأكيد اسمها وخدمتها من الصفحة.",
+        "en": "The returned pages included specialist sites and classified offers. The count covers providers whose name and service could be confirmed from the page."
+      }
+    },
+    {
+      "query": "تفصيل دواليب ملابس الرياض",
+      "sector": {
+        "ar": "تفصيل الدواليب والخزائن",
+        "en": "Fitted wardrobes and closets"
+      },
+      "caseSlugs": [
+        "wardrobes-riyadh"
+      ],
+      "results": 7,
+      "providers": 3,
+      "observation": {
+        "ar": "أمكن تأكيد ثلاث علامات بخدمات تفصيل. ظهر أحد المزودين في صفحتين، وردت نتائج أدلة عامة بلا اسم تجاري مميز.",
+        "en": "Three named fitted-wardrobe brands could be confirmed. One brand had two returned pages, and directories included generic business descriptions."
+      }
+    },
+    {
+      "query": "مصور فوتوغرافي الرياض خدمات تصوير",
+      "sector": {
+        "ar": "التصوير الفوتوغرافي",
+        "en": "Photography"
+      },
+      "caseSlugs": [
+        "yasser-abdelhakeem"
+      ],
+      "results": 7,
+      "providers": 5,
+      "observation": {
+        "ar": "تأكدت خمسة حسابات نشر مختلفة تعرض خدمات تصوير في الرياض. وحدة العد هنا هي الحساب المعلن، ولا تثبت الأدلة أنه يمثل منشأة قانونية مستقلة.",
+        "en": "Five distinguishable seller accounts advertised photography in Riyadh. The count is of listing accounts and does not establish separate legal businesses."
+      }
+    },
+    {
+      "query": "محل سباكة وكهرباء حي الصحافة الرياض",
+      "sector": {
+        "ar": "متاجر السباكة والكهرباء",
+        "en": "Plumbing and electrical supply stores"
+      },
+      "caseSlugs": [
+        "aqeq-alsharq-store"
+      ],
+      "results": 7,
+      "providers": 1,
+      "observation": {
+        "ar": "أمكن تأكيد اسم متجر واحد في الصحافة من النتائج. ظهرت أيضًا محلات بأسماء عامة وخدمات تركيب بدل التوريد ومحلات في أحياء أخرى.",
+        "en": "One distinct named shop in Al Sahafah could be confirmed. Other results included generic storefront listings, installation rather than retail, or shops in different neighborhoods."
+      }
+    }
+  ],
+  "publicReview": {
+    "reachableWebLinksChecked": 131,
+    "mapsLinksChecked": 101,
+    "sameMapListing": 90,
+    "redirectedMapListing": 1,
+    "unavailableMapListings": 10
+  }
+}

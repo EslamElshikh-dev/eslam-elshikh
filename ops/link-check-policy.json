@@ -89,6 +89,7 @@
     "https://www.google.com/maps?cid=11607258557510028203",
     "https://www.google.com/maps?cid=11661452015594781464",
     "https://www.google.com/maps?cid=11824696981310065887",
+    "https://www.google.com/maps?cid=1261352523102444104",
     "https://www.google.com/maps?cid=14964908567037473819",
     "https://www.google.com/maps?cid=15617481809758128997",
     "https://www.google.com/maps?cid=17174245106474769442",
@@ -125,5 +126,11 @@
     "reviewedAt": "2026-12-03",
     "sourceRun": "https://github.com/EslamElshikh-dev/eslam-elshikh/actions/runs/47048348657",
     "reason": "Twenty public Maps destinations linked by project websites returned HTTP 200 in individual browser-style reads and HTTP 403 in the Actions scanner. Only the exact HTTP 403 result is classified as blocked automated verification. Other HTTP and transport failures remain blocking."
+  },
+  "maqliyaMapsReview": {
+    "reviewedAt": "2026-12-04",
+    "sourceRun": "https://github.com/EslamElshikh-dev/eslam-elshikh/actions/runs/47282482984",
+    "url": "https://www.google.com/maps?cid=1261352523102444104",
+    "reason": "The direct Maps link returned HTTP 200. The public listing confirmed the Maqliya name and CID. GitHub Actions returned 403 for the same link. This exact 403 remains marked as blocked automated verification."
   }
 }
