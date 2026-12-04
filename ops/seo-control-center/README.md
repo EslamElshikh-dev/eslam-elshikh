@@ -6,7 +6,7 @@ This monitor is designed for `https://www.eslam-elshikh.com` and uses only suppo
 
 - Every canonical URL in `sitemap.xml`
 - HTTP status, redirects, canonical, robots, H1 count and basic content signals
-- Google Search Console URL Inspection status for every sitemap URL
+- Google Search Console indexed-state inspection for a bounded, rotating sample of sitemap URLs (100 per run by default)
 - Google-selected canonical vs user-declared canonical
 - Last crawl time, fetch state and indexing verdict
 - Search Analytics for pages and queries over the latest 29-day window
@@ -16,6 +16,14 @@ This monitor is designed for `https://www.eslam-elshikh.com` and uses only suppo
 - CrUX real-user PHONE p75 metrics for the origin and selected priority URLs
 
 The tool deliberately does **not** use Google's Indexing API for normal pages. That API is not intended for ordinary service/blog pages.
+
+## Multiple sites and explicit coverage
+
+See [PORTFOLIO.md](./PORTFOLIO.md) for the validated site registry, private multi-site runner, coverage states and activation requirements. `node scripts/seo-portfolio.mjs --plan` validates the two-site starter configuration without network access. It does not enable a recurring task.
+
+`SEO_MODE` or `--mode` accepts `auto`, `public_only`, or `require_gsc`. Auto preserves optional configuration: with Google credentials it requires Google results; without them it reports public-only coverage. Explicit public-only mode makes no Google API calls. Required Google checks report missing credentials or incomplete selected inspections and return a nonzero exit code. A completed sample is not whole-site index coverage.
+
+Google account reports for client properties must stay in a private runtime and private storage. The public contract-test workflow uses mocked network only and needs no credentials.
 
 ## Runtime modes
 

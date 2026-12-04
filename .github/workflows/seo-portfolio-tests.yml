@@ -1,0 +1,31 @@
+name: SEO portfolio contract tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/seo-control-center.mjs"
+      - "scripts/test-seo-control-center.mjs"
+      - "scripts/seo-portfolio.mjs"
+      - "scripts/test-seo-portfolio.mjs"
+      - "ops/seo-control-center/sites.json"
+      - ".github/workflows/seo-portfolio-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+      - name: Test with mocked network and no Google credentials
+        run: node --test scripts/test-seo-control-center.mjs scripts/test-seo-portfolio.mjs
+      - name: Existing monitor self-test
+        run: node scripts/seo-control-center.mjs --self-test
+      - name: Validate starter registry without network access
+        run: node scripts/seo-portfolio.mjs --plan
