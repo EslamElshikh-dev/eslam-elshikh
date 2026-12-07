@@ -7,7 +7,8 @@ import { products } from "./products.mjs";
 import { webProjects } from "./web-projects.mjs";
 import { portfolioEvidenceRevision, renderDirectoryEvidence, renderMarketSamples } from "./portfolio-results.mjs";
 
-export const portfolioRevision = portfolioEvidenceRevision;
+// Link wording was reviewed separately from the dated public-evidence snapshot.
+export const portfolioRevision = [portfolioEvidenceRevision, "2026-12-07"].sort().at(-1);
 export const portfolioStylesRevision = "20261207.1";
 export const portfolioStyles = [`/assets/css/portfolio-studio.css?v=${portfolioStylesRevision}`];
 export const portfolioScripts = ["/assets/js/portfolio-studio.js?v=20261204.1"];
