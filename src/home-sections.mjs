@@ -1,5 +1,7 @@
 import { verifiedCaseResults } from './verified-case-results.mjs';
 
+export const homeSectionsRevision = '2026-12-07';
+
 // The home curates existing deliveries. Figures remain sourced from the case records.
 const websites = [
  { title: ['تعاود للمقاولات', 'Tawod Contracting'], category: ['مقاولات · موقع وحضور محلي', 'Contracting · website & local presence'], image: '/assets/case-results/tawod-current-20261010.webp', width: 1348, height: 926, path: '/projects/tawod-contracting/', text: ['من بناء الموقع إلى إنشاء الملف التجاري والسيو؛ تجربة تشرح الخدمات وتربطها بخطوة تواصل واضحة.', 'From a website built from scratch to its Business Profile and SEO: services connected with a clear enquiry path.'], tags: [['تصميم وبرمجة من الصفر', 'Designed & built from scratch'], ['سيو محلي وتقني', 'Local & technical SEO']] },
@@ -68,7 +70,7 @@ export function renderHomeSections({ english = false, site, esc, icon, button, f
  ${heading('02', ['الأعمال / من الفكرة إلى التنفيذ', 'WORK / FROM IDEA TO DELIVERY'], ['أعمالٌ تحمل هوية أصحابها.<br><em>وبصمتي في تفاصيلها.</em>', 'Built around each business.<br><em>My approach in every detail.</em>'], ['صممت وبرمجت وطوّرت هذه المشاريع من الصفر. استكشف الواجهة، ثم ما وراءها من مسارات تشغيل ونتائج يمكن مراجعتها.', 'I designed, coded and developed these projects from scratch. Explore the interface, then the workflows and documented results behind it.'], link('/projects/', ['جميع الأعمال', 'All projects']))}
  <div class="home-work-explorer" data-home-tabs>${tabs('home-work', workModes, ['اختر زاوية استكشاف الأعمال', 'Choose how to explore the work'])}<div class="home-work-panels">
  <div ${panelAttrs('home-work', 'websites')}><div class="home-work-grid">${websites.map(workCard).join('')}</div></div>
- <div ${panelAttrs('home-work', 'systems')}><div class="home-work-grid">${systems.map(workCard).join('')}</div></div>
+ <div ${panelAttrs('home-work', 'systems')}><div class="home-work-grid">${systems.map(workCard).join('')}</div><div class="home-section-foot">${link('/products/', ['استعرض جميع الأنظمة وجولات المنتجات', 'Explore all systems and product tours'])}</div></div>
  <div ${panelAttrs('home-work', 'results')}><div class="home-results-grid">${['tawod-contracting', 'sama-scan'].map(resultCard).join('')}</div></div>
  </div></div><div class="home-section-foot"><span>${icon('layers')}${english ? 'Design, development and local presence. The scope is recorded in each project.' : 'تصميم وبرمجة وحضور محلي؛ نطاق التنفيذ موضّح داخل كل مشروع.'}</span>${link('/work-evidence/', ['سجل الأعمال وأدلّتها', 'Delivery record & evidence'])}${link('/projects/archive/', ['أرشيف المواقع والأنظمة والخرائط', 'Browse the work directory'])}</div>
  </div></section>

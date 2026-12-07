@@ -1,12 +1,13 @@
 import { renderHomeOpening, homeOpeningRevision } from "./src/home-opening.mjs";
 import { renderGooglePartnerBadge, googlePartnerBadgeRevision } from "./src/google-partner.mjs";
-import { renderHomeSections } from "./src/home-sections.mjs";
+import { renderHomeSections, homeSectionsRevision } from "./src/home-sections.mjs";
 import { renderSeoOffers, seoOfferRevision, seoOfferStylesheet } from "./src/seo-offers.mjs";
 import { renderServiceCard, renderServiceIntro, orderedServices, serviceStudioRevision } from "./src/service-studio.mjs";
 import { renderGoogleMapsExpert, googleMapsExpertFaq, googleMapsExpertStylesheet, googleMapsExpertScript } from "./src/google-maps-expert.mjs";
 import { renderGoogleProfilePricing, googleProfileOfferCatalog, googleProfilePricingUpdatedAt, googleProfilePricingStylesheet } from "./src/google-profile-pricing.mjs";
 import { renderCrmStudio, renderCrmInvitation, crmStudioRevision } from "./src/crm-studio.mjs";
 import { crmServiceAr, crmServiceEn } from "./src/crm-content.mjs";
+import { crmShowcaseRevision } from "./src/crm-showcase.mjs";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,7 +28,7 @@ import { serviceTranslations, enrichPost, guideToPost, completeFaqs } from "./sr
 import { renderAbout } from "./src/about.mjs";
 import { renderProfileSummary, profileSummaryRevision } from "./src/profile-summary.mjs";
 import { getOfficialProfiles, renderOfficialProfiles, renderContactCard, profileLinksRevision } from "./src/identity.mjs";
-import { renderCredentials, renderMediaKit, renderNotesIndex, renderPracticeNote, renderIdentityHighlights, credentialGraph, professionalRevision, credentialsRevision, identityAssetRoot } from "./src/professional-identity.mjs";
+import { renderCredentials, renderMediaKit, renderNotesIndex, renderPracticeNote, renderIdentityHighlights, credentialGraph, professionalRevision, credentialsRevision, mediaKitRevision, identityAssetRoot } from "./src/professional-identity.mjs";
 import { practiceNotes, noteHref } from "./src/practice-notes.mjs";
 import { publicWorkCredits, publicWorkCreditsReviewedAt } from "./src/public-work-credits.mjs";
 import { serviceEvidence, serviceEvidenceRevisions, searchRevision, caseLinkRevision } from "./src/service-evidence.mjs";
@@ -536,7 +537,7 @@ function homePage() {
     site, esc, icon, button, serviceItems: services,
     faqHtml: faqBlock(faq)
   });
-  return page({ title: "المهندس إسلام الشيخ | أمن سيبراني وتطوير مواقع بالرياض", description: site.description, path: "/", active: "home", body, modified: latestRevision(homeOpeningRevision, caseLinkRevision), schema: [faqSchema(faq)], preloadImage: profilePhoto });
+  return page({ title: "المهندس إسلام الشيخ | أمن سيبراني وتطوير مواقع بالرياض", description: site.description, path: "/", active: "home", body, modified: latestRevision(homeOpeningRevision, homeSectionsRevision, caseLinkRevision), schema: [faqSchema(faq)], preloadImage: profilePhoto });
 }
 
 function finalCta(title = "لنحوّل فكرتك أو مشكلتك إلى خطة واضحة قابلة للتنفيذ", text = "أرسل الهدف والوضع الحالي والروابط المتاحة والموعد المتوقع. ستحصل على نقطة بداية منظمة تساعدك على اتخاذ القرار الصحيح.") {
@@ -1009,7 +1010,7 @@ function crmServicePage(english = false) {
  const path = `${english ? "/en" : ""}/services/crm-systems/`;
  const service = english ? crmServiceEn : crmServiceAr;
  const list = { "@type": "ItemList", "@id": `${absolute(path)}#experiences`, numberOfItems: products.length, itemListElement: products.map((product,index) => ({ "@type": "ListItem", position: index+1, name: productText(product.name,english), url: absolute(`${english ? "/en" : ""}/products/${product.slug}/`) })) };
- return page({ title: service.seoTitle, description: service.meta, path, active: "services", lang: english ? "en" : "ar", keywords: service.keywords, modified: latestRevision(latestWorkReviewedAt, crmStudioRevision, caseLinkRevision), image: "/assets/products/sama-overview.webp", body: renderCrmStudio({english,esc,icon}), stylesheets: ["/assets/css/crm-showcase.css?v=20261010.2"], pageScripts: ["/assets/js/crm-studio.js?v=20261010.2", "/assets/js/crm-showcase.js?v=20261010.2"], schema: [ { "@type": "Service", "@id": `${absolute(path)}#service`, name: service.title, description: service.meta, url: absolute(path), serviceType: service.title, provider: { "@id": `${site.url}/#professional-service` }, areaServed: [{"@type":"City",name:"Riyadh"},{"@type":"Country",name:"Saudi Arabia"}] }, list, breadcrumbSchema([{name: english ? "Home" : "الرئيسية",path: english ? "/en/" : "/"},{name: english ? "Services" : "الخدمات",path: english ? "/en/services/" : "/services/"},{name: english ? "CRM & dashboards" : "CRM ولوحات التحكم",path}]) ] });
+ return page({ title: service.seoTitle, description: service.meta, path, active: "services", lang: english ? "en" : "ar", keywords: service.keywords, modified: latestRevision(latestWorkReviewedAt, crmStudioRevision, crmShowcaseRevision, caseLinkRevision), image: "/assets/products/sama-overview.webp", body: renderCrmStudio({english,esc,icon}), stylesheets: ["/assets/css/crm-showcase.css?v=20261010.2"], pageScripts: ["/assets/js/crm-studio.js?v=20261010.2", "/assets/js/crm-showcase.js?v=20261010.2"], schema: [ { "@type": "Service", "@id": `${absolute(path)}#service`, name: service.title, description: service.meta, url: absolute(path), serviceType: service.title, provider: { "@id": `${site.url}/#professional-service` }, areaServed: [{"@type":"City",name:"Riyadh"},{"@type":"Country",name:"Saudi Arabia"}] }, list, breadcrumbSchema([{name: english ? "Home" : "الرئيسية",path: english ? "/en/" : "/"},{name: english ? "Services" : "الخدمات",path: english ? "/en/services/" : "/services/"},{name: english ? "CRM & dashboards" : "CRM ولوحات التحكم",path}]) ] });
 }
 
 function productsIndexPage(english = false) {
@@ -1679,7 +1680,7 @@ function englishPage() {
     english: true, site, esc, icon, button, serviceItems: englishServices,
     faqHtml: faqBlock(englishHomeFaq)
   });
-  return page({ title: `${site.nameEn} | Cybersecurity & Software Engineer`, description: "Eslam Elshikh is a Riyadh-based cybersecurity engineer and software developer specializing in web development, AI agents, Google Maps, and technical SEO.", path: "/en/", active: "home", body, lang: "en", modified: latestRevision(homeOpeningRevision, caseLinkRevision), schema: [faqSchema(englishHomeFaq)], preloadImage: profilePhoto });
+  return page({ title: `${site.nameEn} | Cybersecurity & Software Engineer`, description: "Eslam Elshikh is a Riyadh-based cybersecurity engineer and software developer specializing in web development, AI agents, Google Maps, and technical SEO.", path: "/en/", active: "home", body, lang: "en", modified: latestRevision(homeOpeningRevision, homeSectionsRevision, caseLinkRevision), schema: [faqSchema(englishHomeFaq)], preloadImage: profilePhoto });
 }
 
 function professionalIdentityPage(kind, english = false, note = null) {
@@ -1697,7 +1698,7 @@ function professionalIdentityPage(kind, english = false, note = null) {
   const crumbs = [{ name: english ? "Home" : "الرئيسية", path: english ? "/en/" : "/" }];
   if (note) crumbs.push({ name: english ? "Practice notes" : "ملاحظات من العمل", path: (english ? "/en" : "") + "/notes/" });
   crumbs.push({ name: title, path });
-  return page({ title, description, path, active: "about", body, lang: english ? "en" : "ar", modified: kind === "notes" ? professionalRevision : credentialsRevision,
+  return page({ title, description, path, active: "about", body, lang: english ? "en" : "ar", modified: kind === "notes" ? professionalRevision : latestRevision(credentialsRevision, kind === "media-kit" && mediaKitRevision),
     ...(note ? { type: "article", published: note.date, articleSection: note.category[english ? 1 : 0], keywords: ["Eslam Elshikh", "إسلام الشيخ", note.category[english ? 1 : 0]] } : {}),
     schema: [breadcrumbSchema(crumbs)] });
 }
