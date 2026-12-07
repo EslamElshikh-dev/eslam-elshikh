@@ -1,5 +1,7 @@
 import { products, productText, productImageSize } from './products.mjs';
 
+export const crmShowcaseRevision = '2026-12-07';
+
 const experiences = {
   'sama-scan-control-center': { brand: ['سما سكان', 'Sama Scan'], field: ['المراكز الصحية', 'Healthcare centers'], focus: ['الطلبات والمواعيد', 'Requests & appointments'], sector: 'health', icon: 'user' },
   'alargan-crm': { brand: ['الأرجان', 'ALARGAN'], field: ['العقارات', 'Real estate'], focus: ['العميل والفرصة', 'Customers & opportunities'], sector: 'company', icon: 'briefcase' },
@@ -51,6 +53,7 @@ export function renderCrmShowcase({ english = false, esc, icon }) {
           </section>`;
         }).join('')}
       </div>
+      <div class="crm-showcase-actions"><a class="crm-text-link" href="${prefix}/products/">${english ? 'Compare product tours for your team’s workflow' : 'قارن جولات المنتجات حسب احتياج فريقك'}${icon('arrow')}</a></div>
       <p class="visually-hidden" data-showcase-announcement aria-live="polite" aria-atomic="true"></p>
     </div>
     <dialog class="crm-showcase-lightbox" data-showcase-lightbox aria-labelledby="crm-lightbox-title">

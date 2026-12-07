@@ -58,7 +58,7 @@ jobs:
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           lycheeVersion: v0.24.2
-          args: --offline --no-progress --include-fragments=anchor-only --index-files index.html --root-dir "${{ github.workspace }}/dist" "./dist/**/*.html" "./dist/**/*.xml" "./dist/**/*.json"
+          args: --offline --no-progress --include-fragments=anchor-only --index-files index.html --fallback-extensions html --root-dir "${{ github.workspace }}/dist" "./dist/**/*.html" "./dist/**/*.xml" "./dist/**/*.json"
           output: lychee/internal.md
           fail: true
           failIfEmpty: true
@@ -78,7 +78,7 @@ jobs:
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           lycheeVersion: v0.24.2
-          args: --no-progress --accept 200..=299 --max-concurrency 16 --max-retries 2 --retry-wait-time 2 --timeout 25 --index-files index.html --root-dir "${{ github.workspace }}/dist" lychee/urls.txt
+          args: --no-progress --accept 200..=299 --max-concurrency 16 --max-retries 2 --retry-wait-time 2 --timeout 25 --index-files index.html --fallback-extensions html --root-dir "${{ github.workspace }}/dist" lychee/urls.txt
           format: json
           output: lychee/results.json
           jobSummary: false

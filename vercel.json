@@ -144,6 +144,15 @@
       ]
     },
     {
+      "source": "/assets/identity-20261018/email-signature/",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"email-signature.html\""
+        }
+      ]
+    },
+    {
       "source": "/assets/brand/(.*)",
       "headers": [
         {

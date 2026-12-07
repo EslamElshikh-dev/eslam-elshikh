@@ -42,12 +42,23 @@ export const latestWork = [
       { label: pair("كتالوج المنتجات", "Product catalog"), url: "https://dahanat-alya-riyadh.vercel.app/products" }
     ],
     editorial: {
+      reviewedAt: "2026-12-07",
       englishName: "Alya Paints Riyadh", focus: "من هوية جديدة إلى كتالوج يُدار من داخل النشاط.",
       challenge: "احتاج متجر عليا إلى عرض منتجاته بأسمائها واستخداماتها، مع فصل المنتجات عن خدمات التنفيذ وتمكين الفريق من تحديث المحتوى دون الاعتماد على تعديل صفحات الموقع يدويًا.",
+      audience: ["عملاء متجر الدهانات الباحثون عن المنتج المناسب، وفريق المتجر المسؤول عن تحديث الكتالوج.", "Paint-store customers looking for a suitable product, and the store team responsible for maintaining the catalog."],
+      coreTask: ["مساعدة العميل على العثور على المنتج وفهم استخدامه ثم الاستفسار عنه، مع تمكين الفريق من تحديث بيانات المنتجات ونشرها.", "Help customers find a product, understand its use and enquire about it, while enabling staff to update and publish product information."],
+      journey: [
+        ["يستعرض التصنيفات أو يبحث عن المنتج.", "Browse categories or search for a product."],
+        ["يفتح صفحة المنتج ويقرأ وصفه واستخدامه.", "Read the product page and its intended use."],
+        ["يحدد استفساره عن المنتج.", "Prepare a product enquiry."],
+        ["يتواصل مع المتجر أو يراجع معلومات الزيارة.", "Contact the store or check visit information."]
+      ],
+      englishChallenge: "Alya needed to present its products by name and use, distinguish products from installation services, and let staff maintain the catalog without editing individual website pages.",
       solution: "صممت وبرمجت وطوّرت موقع دهانات عليا من الصفر، بهوية بصرية وتجربة لاختيار الألوان وكتالوج بتصنيفات وبحث وصفحات منتجات مستقلة. ترتبط إدارة الاسم والصورة والوصف والسعر والنشر بلوحة خاصة، وتظهر بيانات المتجر وساعات عمله والخريطة بوضوح.",
       outcome: "موقع متجر بكتالوج من 13 منتجًا وقت المراجعة، وصفحات للخدمات والتواصل، ولوحة لإدارة المنتجات ودليل استخدام مصوّر. جرى تحديث صورة المشروع لتعرض النسخة الحالية المنشورة.",
       englishFocus: "A refreshed brand and a catalog the business can manage.",
       englishNarrative: "I designed, coded and developed the Alya Paints website from scratch, separating product discovery from installation services. A searchable catalog, individual product pages, color inspiration and private product administration support day-to-day content changes, with store details aligned to Google Maps.",
+      englishTopics: ["Product catalog and dedicated pages", "Private product administration", "Store identity and Maps information"],
       topics: ["كتالوج المنتجات وصفحاتها", "لوحة إدارة المنتجات", "هوية المتجر والخريطة"], technology: "Next.js"
     }
   },
