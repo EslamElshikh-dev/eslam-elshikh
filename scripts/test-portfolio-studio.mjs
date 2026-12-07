@@ -4,7 +4,8 @@ import test from "node:test";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { preparePreviewLinks } from "./prepare-preview-links.mjs";
-import { portfolioEvidenceRevision } from "../src/portfolio-results.mjs";
+import { portfolioEvidenceRevision, renderPortfolioResults } from "../src/portfolio-results.mjs";
+import { verifiedCaseResults } from "../src/verified-case-results.mjs";
 import { caseStudies, caseHref } from "../src/case-studies.mjs";
 import { mapsProjects } from "../src/content.mjs";
 import scope from "../src/portfolio-scope.json" with { type: "json" };
@@ -24,6 +25,42 @@ test("new canonical URLs are checked against the PR build without hiding invalid
   assert.deepEqual(result.urls.split("\n"), [file, file + "#selected-work", ...urls.slice(2)]);
   await assert.rejects(preparePreviewLinks({urls: "", liveXml: "", candidateXml, directory:"dist"}));
   await assert.rejects(preparePreviewLinks({urls: candidate + "#missing", liveXml, candidateXml, directory:"dist"}));
+});
+
+test("portfolio result charts retain their period proportions using external CSS", async () => {
+  const css = await readFile("assets/css/portfolio-studio.css", "utf8");
+  const widths = new Map(Array.from(css.matchAll(/\.pf-result-track i\[data-pf-value="(\d+)"\]\s*\{\s*inline-size:\s*(\d+)%;\s*\}/g), match => [Number(match[1]), Number(match[2])]));
+  assert.equal(widths.size, 101, "the stylesheet must support every whole percentage from 0 to 100");
+  for (let value = 0; value <= 100; value++) assert.equal(widths.get(value), value);
+
+  const esc = value => String(value).replace(/[&<>"']/g, character => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[character]);
+  const sama = verifiedCaseResults["sama-scan"];
+  const tawod = verifiedCaseResults["tawod-contracting"];
+  for (const english of [false, true]) {
+    for (const mapsOnly of [false, true]) {
+      const html = renderPortfolioResults({english, mapsOnly, esc});
+      assert.doesNotMatch(html, /\sstyle\s*=|<style\b/i, "a strict CSP must not remove chart proportions");
+      const values = Array.from(html.matchAll(/<i data-pf-value="(\d+)"><\/i>/g), match => Number(match[1]));
+      const metrics = mapsOnly ? sama.metrics.slice(1) : [...sama.metrics.slice(1), tawod.metrics[1], tawod.metrics[3]];
+      assert.equal(values.length, metrics.length * 2);
+      metrics.forEach((metric, index) => {
+        const largest = Math.max(metric.before, metric.after, 1);
+        [metric.before, metric.after].forEach((amount, period) => {
+          const value = values[index * 2 + period];
+          assert.ok(value >= 0 && value <= 100, "bar values stay within the supported range");
+          const renderedWidth = widths.get(value);
+          assert.ok(Math.abs(renderedWidth - 100 * amount / largest) <= 0.5,
+            `${metric.label[english ? 1 : 0]}: CSS must represent ${amount} relative to ${largest}`);
+          const visibleValue = new Intl.NumberFormat(english ? "en-GB" : "ar-SA", {maximumFractionDigits: 2}).format(amount) + (metric.type === "rate" ? "%" : "");
+          assert.ok(html.includes(`<bdi>${esc(visibleValue)}</bdi>`), "source metric values remain visible");
+        });
+      });
+      for (const report of mapsOnly ? [sama] : [sama, tawod]) {
+        assert.ok(html.includes(esc(report.before.label[english ? 1 : 0])));
+        assert.ok(html.includes(esc(report.after.label[english ? 1 : 0])));
+      }
+    }
+  }
 });
 
 for (const lang of ["ar", "en"]) {

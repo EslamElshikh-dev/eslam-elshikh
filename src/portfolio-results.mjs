@@ -4,6 +4,7 @@ import { mapsProjects } from "./google-maps-work.mjs";
 import { verifiedCaseResults } from "./verified-case-results.mjs";
 
 export const portfolioEvidenceRevision = snapshot.reviewedOn;
+export const portfolioResultsRevision = "2026-12-07";
 
 const select = (value, english) => value[english ? 1 : 0];
 const format = (value, english) => new Intl.NumberFormat(english ? "en-GB" : "ar-SA", {
@@ -20,7 +21,8 @@ function metricPair(metric, english, esc) {
   const largest = Math.max(metric.before, metric.after, 1);
   const unit = metric.type === "rate" ? "%" : "";
   const value = number => format(number, english) + unit;
-  const measure = (which, number) => `<span class="pf-result-measure" aria-label="${which}: ${esc(value(number))}"><span class="pf-result-track" aria-hidden="true"><i style="--pf-value:${Math.round(100 * number / largest)}%"></i></span><strong><bdi>${esc(value(number))}</bdi></strong></span>`;
+  const percentage = number => Math.max(0, Math.min(100, Math.round(100 * number / largest)));
+  const measure = (which, number) => `<span class="pf-result-measure" aria-label="${which}: ${esc(value(number))}"><span class="pf-result-track" aria-hidden="true"><i data-pf-value="${percentage(number)}"></i></span><strong><bdi>${esc(value(number))}</bdi></strong></span>`;
   return `<div class="pf-result-metric"><dt>${esc(select(metric.label, english))}</dt><dd>${measure(english ? "First period" : "الفترة الأولى", metric.before)}${measure(english ? "Second period" : "الفترة الثانية", metric.after)}</dd></div>`;
 }
 

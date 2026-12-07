@@ -4,6 +4,7 @@ import { articleVisuals } from "../src/article-visuals.mjs";
 import { caseStudies } from "../src/case-studies.mjs";
 import { products } from "../src/products.mjs";
 import { identityAssetRoot } from "../src/professional-identity.mjs";
+import { readImageMetadata } from "./lib/image-metadata.mjs";
 
 const outDir = process.argv[2] || "dist";
 const canonical = "https://www.eslam-elshikh.com";
@@ -12,6 +13,13 @@ const interfaceLogo = `${canonical}/assets/brand/eslam-elshikh-logo-ui-20260827.
 const profilePhoto = `${canonical}/assets/brand/eslam-elshikh-portrait-20260827.webp`;
 const shareImage = `${canonical}/assets/og/eslam-elshikh-social-card.png`;
 const brandName = "المهندس إسلام الشيخ";
+const imageMetadata = new Map();
+
+async function socialImageMetadata(src) {
+  const path = join(outDir, src);
+  if (!imageMetadata.has(path)) imageMetadata.set(path, readImageMetadata(path));
+  return imageMetadata.get(path);
+}
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -70,12 +78,13 @@ for (const path of htmlFiles) {
   const storySlug = path.replaceAll("\\", "/").match(/(?:^|\/)(?:en\/)?(projects|products)\/([^/]+)\/index\.html$/);
   const study = storySlug?.[1] === "projects" ? caseStudies.find(item => item.slug === storySlug[2]) : null;
   const product = storySlug?.[1] === "products" ? products.find(item => item.slug === storySlug[2]) : null;
-  const storyVisual = study ? { src: study.image, width: 1200, height: 750, altAr: study.title, altEn: study.englishName }
-    : product ? { src: product.image, width: 1200, height: 750, altAr: product.name.ar, altEn: product.name.en } : null;
+  const storyVisual = study ? { src: study.image, altAr: study.title, altEn: study.englishName }
+    : product ? { src: product.image, altAr: product.name.ar, altEn: product.name.en } : null;
   const identityRoute = /(?:^|\/)(?:en\/)?(?:about|credentials|media-kit|notes)(?:\/|$)/.test(path.replaceAll("\\", "/"));
-  const identityVisual = identityRoute ? { src: `${identityAssetRoot}/${isEnglish ? "share-en" : "share-ar"}-1200x630.png`, width: 1200, height: 630, type: "image/png", altAr: "إسلام الشيخ | هندسة رقمية بأدلة واضحة", altEn: "Eslam Elshikh | Digital engineering, with evidence" } : null;
+  const identityVisual = identityRoute ? { src: `${identityAssetRoot}/${isEnglish ? "share-en" : "share-ar"}-1200x630.png`, altAr: "إسلام الشيخ | هندسة رقمية بأدلة واضحة", altEn: "Eslam Elshikh | Digital engineering, with evidence" } : null;
   const customVisual = articleVisual || storyVisual || identityVisual;
   const socialImage = customVisual ? `${canonical}${customVisual.src}` : shareImage;
+  const socialMetadata = await socialImageMetadata(new URL(socialImage).pathname);
   const socialAlt = customVisual ? isEnglish ? customVisual.altEn : customVisual.altAr : isEnglish ? "Eslam Elshikh" : brandName;
 
   html = html.replace(/\s*<link\b[^>]*\brel=["'](?:icon|shortcut icon|apple-touch-icon)["'][^>]*>\s*/gi, "\n");
@@ -83,10 +92,10 @@ for (const path of htmlFiles) {
 
   html = upsertMeta(html, "property", "og:image", socialImage);
   html = upsertMeta(html, "property", "og:image:secure_url", socialImage);
-  html = upsertMeta(html, "property", "og:image:type", customVisual?.type || (customVisual ? "image/webp" : "image/png"));
+  html = upsertMeta(html, "property", "og:image:type", socialMetadata.type);
   html = upsertMeta(html, "property", "og:image:alt", socialAlt);
-  html = upsertMeta(html, "property", "og:image:width", String(customVisual?.width || 1200));
-  html = upsertMeta(html, "property", "og:image:height", String(customVisual?.height || 630));
+  html = upsertMeta(html, "property", "og:image:width", String(socialMetadata.width));
+  html = upsertMeta(html, "property", "og:image:height", String(socialMetadata.height));
 
   html = upsertMeta(html, "name", "twitter:card", "summary_large_image");
   html = upsertMeta(html, "name", "twitter:image", socialImage);
