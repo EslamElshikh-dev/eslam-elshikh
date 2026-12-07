@@ -2,9 +2,11 @@ import { execFile } from 'node:child_process';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
+const lycheeConfig = fileURLToPath(new URL('../ops/lychee.toml', import.meta.url));
 const retryable = new Set([408, 429, 500, 502, 503, 504]);
 export const isTransientHttp = code => retryable.has(code);
 
@@ -52,6 +54,7 @@ export async function checkWithLychee(urls, round, { directory = 'lychee', execu
   let run;
   try {
     run = { ...await exec(executable, [
+      '--config', lycheeConfig,
       '--no-progress', '--verbose', '--format=json', `--output=${stem}.json`,
       '--accept=200..=299', '--cache=false', '--max-concurrency=2',
       '--max-retries=0', '--timeout=25', `${stem}-urls.txt`

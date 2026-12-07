@@ -1,0 +1,22 @@
+# Limit bursts to hosts that previously blocked automated link checks.
+# Request pacing only. HTTP acceptance and the reviewed 403/429 warning policy
+# remain in the required workflow and ops/link-check-policy.json.
+[hosts."maps.google.com"]
+concurrency = 1
+request_interval = "1s"
+
+[hosts."www.google.com"]
+concurrency = 1
+request_interval = "1s"
+
+[hosts."maps.app.goo.gl"]
+concurrency = 1
+request_interval = "1s"
+
+[hosts."x.com"]
+concurrency = 1
+request_interval = "1s"
+
+[hosts."www.instagram.com"]
+concurrency = 1
+request_interval = "1s"
