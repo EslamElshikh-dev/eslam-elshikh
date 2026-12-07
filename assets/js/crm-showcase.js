@@ -127,6 +127,7 @@
       panel.querySelector('[data-showcase-prev]').addEventListener('click', () => selectScene(index, view.selected - 1, { hash: true }));
       panel.querySelector('[data-showcase-next]').addEventListener('click', () => selectScene(index, view.selected + 1, { hash: true }));
       view.scenes.forEach(scene => scene.querySelector('[data-showcase-image]').addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (typeof dialog.showModal !== 'function') return;
         event.preventDefault();
         opener = event.currentTarget;
@@ -181,6 +182,7 @@
     viewport.addEventListener('pointercancel', stopDrag);
 
     showcase.querySelectorAll('[data-showcase-trial]').forEach(link => link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const lab = document.querySelector('[data-crm-lab]');
       const sector = lab?.querySelector(`[data-crm-sector="${link.dataset.showcaseTrial}"]`);
       if (!sector || lab.querySelector('[data-crm-lab-controls]')?.hidden) return;
