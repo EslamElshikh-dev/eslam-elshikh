@@ -2,11 +2,11 @@
 # Request pacing only. HTTP acceptance and the reviewed 403/429 warning policy
 # remain in the required workflow and ops/link-check-policy.json.
 [hosts."maps.google.com"]
-concurrency = 1
+concurrency = 2
 request_interval = "1s"
 
 [hosts."www.google.com"]
-concurrency = 1
+concurrency = 2
 request_interval = "1s"
 
 [hosts."maps.app.goo.gl"]

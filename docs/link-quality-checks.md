@@ -40,11 +40,13 @@ recovery and response history are reported separately.
 ## Per-host request pacing
 
 The main scan and each fresh retry explicitly load `ops/lychee.toml` with the
-pinned Lychee 0.24.2. For `maps.google.com`, `www.google.com`, `maps.app.goo.gl`,
-`x.com` and `www.instagram.com`, it limits concurrent requests to one and sets a
-one-second minimum interval between requests to the same host. The global limits
-remain 16 for the main scan and 2 for fresh retries. Other hosts keep their existing
-settings. The offline scan and inventory extraction do not send network requests.
+pinned Lychee 0.24.2. All five configured hosts have a one-second minimum interval
+between requests to the same host. `maps.google.com` and `www.google.com` allow
+at most two requests in flight so a slow response does not serialize every Maps
+check. `maps.app.goo.gl`, `x.com` and `www.instagram.com` allow one request in flight.
+The global limits remain 16 for the main scan and 2 for fresh retries. Other hosts
+keep their existing settings. The offline scan and inventory extraction do not
+send network requests.
 
 This reduces request bursts; it does not establish that a blocked URL is healthy
 or guarantee that a host will allow automated checks. All original URLs and raw
