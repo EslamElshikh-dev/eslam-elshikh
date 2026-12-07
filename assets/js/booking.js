@@ -20,9 +20,23 @@
       return;
     }
     const english = document.documentElement.lang.startsWith("en");
+    const url = get("url");
+    if (url) {
+      try {
+        const parsed = new URL(url);
+        if (!["https:", "http:"].includes(parsed.protocol)) throw new Error("Unsupported URL scheme");
+      } catch (_) {
+        status.textContent = english
+          ? "Enter a valid URL beginning with https://, or leave the URL field empty."
+          : "يرجى كتابة رابط صحيح يبدأ بـ https:// أو ترك حقل الرابط فارغًا.";
+        status.className = "form-message is-error";
+        root.querySelector('[name="url"]')?.focus();
+        return;
+      }
+    }
     const message = english
-      ? `Hello Eng. Eslam, I would like to request a consultation.\nName/company: ${name}\nConsultation: ${consultation}\nChannel: ${channel}\nPreferred time: ${date} ${time}\nPublic link: ${get("url") || "Not provided"}\nContext: ${get("details") || "Not provided"}\nPlease confirm the appointment.`
-      : `مرحبًا م. إسلام، أرغب في طلب موعد استشارة.\nالاسم/المنشأة: ${name}\nنوع الاستشارة: ${consultation}\nطريقة اللقاء: ${channel}\nالموعد المفضل: ${date} ${time}\nالرابط العام: ${get("url") || "غير مضاف"}\nملخص الحالة: ${get("details") || "غير مضاف"}\nفضلاً أكد الموعد.`;
+      ? `Hello Eng. Eslam, I would like to request a consultation.\nName/company: ${name}\nConsultation: ${consultation}\nChannel: ${channel}\nPreferred time: ${date} ${time}\nPublic link: ${url || "Not provided"}\nContext: ${get("details") || "Not provided"}\nPlease confirm the appointment.`
+      : `مرحبًا م. إسلام، أرغب في طلب موعد استشارة.\nالاسم/المنشأة: ${name}\nنوع الاستشارة: ${consultation}\nطريقة اللقاء: ${channel}\nالموعد المفضل: ${date} ${time}\nالرابط العام: ${url || "غير مضاف"}\nملخص الحالة: ${get("details") || "غير مضاف"}\nفضلاً أكد الموعد.`;
     status.textContent = english ? "Opening WhatsApp so you can review the request before sending." : "سيُفتح WhatsApp لمراجعة الطلب قبل إرساله.";
     status.className = "form-message is-success";
     window.esAnalytics?.track("booking_message_ready", { service: "consultation", placement: "booking_form" });
