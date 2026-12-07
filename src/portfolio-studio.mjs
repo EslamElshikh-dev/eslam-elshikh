@@ -8,7 +8,8 @@ import { webProjects } from "./web-projects.mjs";
 import { portfolioEvidenceRevision, renderDirectoryEvidence, renderMarketSamples } from "./portfolio-results.mjs";
 
 export const portfolioRevision = portfolioEvidenceRevision;
-export const portfolioStyles = ["/assets/css/portfolio-studio.css?v=20261204.1"];
+export const portfolioStylesRevision = "20261207.1";
+export const portfolioStyles = [`/assets/css/portfolio-studio.css?v=${portfolioStylesRevision}`];
 export const portfolioScripts = ["/assets/js/portfolio-studio.js?v=20261204.1"];
 const media = "/assets/projects/studio/";
 const archivePath = english => english ? "/en/projects/archive/" : "/projects/archive/";

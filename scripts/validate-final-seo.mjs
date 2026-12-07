@@ -4,12 +4,15 @@ import { serviceStudioRevision } from '../src/service-studio.mjs';
 import { crmStudioRevision } from '../src/crm-studio.mjs';
 import { profileSummaryRevision } from '../src/profile-summary.mjs';
 import { professionalCredentials } from '../src/professional-identity.mjs';
+import { portfolioResultsRevision } from '../src/portfolio-results.mjs';
+import { readImageMetadata } from './lib/image-metadata.mjs';
 
 // Validate the actual published output after all HTML and sitemap transforms.
 const directory = resolve(process.argv.find(arg => arg.startsWith('--dir='))?.slice(6) || 'dist');
 const origin = 'https://www.eslam-elshikh.com';
 const errors = [];
 const pages = new Map();
+const imageMetadata = new Map();
 let schemaCount = 0;
 function checkCredentialRecords(records, location) {
   for (const item of professionalCredentials) {
@@ -37,6 +40,34 @@ for (const file of entries.filter(file => file.endsWith('.html'))) {
     catch (error) { errors.push(`${file}: invalid final JSON-LD (${error.message})`); }
   }
   if (!route) continue;
+  // The deployed style-src policy blocks style attributes and inline stylesheets.
+  // Downloadable HTML under assets is intentionally outside the page-route check.
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  if (/<style\b/i.test(markup) || /<[a-z][^>]*\sstyle\s*=/i.test(markup)) {
+    errors.push(`${route}: inline styles conflict with the deployed Content-Security-Policy`);
+  }
+  const metaTags = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0]);
+  const socialProperties = ['og:image', 'og:image:width', 'og:image:height', 'og:image:type'];
+  const social = {};
+  for (const key of socialProperties) {
+    const matches = metaTags.filter(tag => attr(tag, 'property') === key);
+    if (matches.length !== 1) errors.push(`${route}: expected exactly one ${key}`);
+    social[key] = attr(matches[0] || '', 'content');
+  }
+  try {
+    const imageUrl = new URL(social['og:image']);
+    if (imageUrl.origin !== origin) throw new Error('expected a local social image');
+    const imageFile = join(directory, decodeURIComponent(imageUrl.pathname));
+    if (!imageMetadata.has(imageFile)) imageMetadata.set(imageFile, await readImageMetadata(imageFile));
+    const actual = imageMetadata.get(imageFile);
+    for (const key of ['width', 'height', 'type']) {
+      if (social[`og:image:${key}`] !== String(actual[key])) {
+        errors.push(`${route}: og:image:${key} differs from the image file (${actual[key]})`);
+      }
+    }
+  } catch (error) {
+    errors.push(`${route}: cannot validate the final social image (${error.message})`);
+  }
   if (!schemas.length) errors.push(`${route}: no final JSON-LD`);
   const pageDates = [];
   let person;
@@ -70,11 +101,12 @@ for (const file of entries.filter(file => file.endsWith('.html'))) {
   const minimumRevision = /^\/services\//.test(routeWithoutLanguage) ? serviceStudioRevision : '';
   const crmRevision = routeWithoutLanguage === '/services/crm-systems/' || routeWithoutLanguage === '/projects/' || /^\/products\/[^/]+\/$/.test(routeWithoutLanguage) ? crmStudioRevision : '';
   const profileRevision = routeWithoutLanguage === '/about/' ? profileSummaryRevision : '';
-  const requiredRevision = [minimumRevision, crmRevision, profileRevision].sort().at(-1);
+  const resultRevision = ['/projects/', '/google-maps-projects/'].includes(routeWithoutLanguage) ? portfolioResultsRevision : '';
+  const requiredRevision = [minimumRevision, crmRevision, profileRevision, resultRevision].sort().at(-1);
   if (requiredRevision && (!modified[0] || modified[0] < requiredRevision)) errors.push(`${route}: page revision predates shipped content (${requiredRevision})`);
   const canonicals = [...html.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]).filter(tag => attr(tag, 'rel') === 'canonical');
   if (canonicals.length !== 1 || attr(canonicals[0] || '', 'href') !== origin + route) errors.push(`${route}: final canonical is not unique and self-referencing`);
-  const robots = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0]).find(tag => attr(tag, 'name') === 'robots');
+  const robots = metaTags.find(tag => attr(tag, 'name') === 'robots');
   if (!robots) errors.push(`${route}: missing final robots directive`);
   pages.set(origin + route, { html, modified: modified[0], noindex: /\bnoindex\b/i.test(attr(robots || '', 'content') || '') });
 }
