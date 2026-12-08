@@ -849,6 +849,26 @@ fieldset {
 .report-controls .actions {
   flex-wrap: wrap;
 }
+.data-coverage > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.data-coverage[open] > summary {
+  margin-block-end: 0.55rem;
+}
+.data-coverage td:last-child {
+  min-inline-size: 13rem;
+}
+#comparison-state {
+  margin-block-start: 0.45rem;
+}
+#comparison-table td {
+  white-space: nowrap;
+}
+.comparison-caption {
+  display: block;
+  color: var(--muted);
+}
 .table-wrap {
   max-block-size: 30rem;
   overflow: auto;

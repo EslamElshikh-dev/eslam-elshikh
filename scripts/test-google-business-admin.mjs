@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, createDecipheriv, generateKeyPairSync, sign } from 'node:crypto';
 import { createHandler } from '../src/google-business/server.mjs';
-import { DAILY_METRICS, performanceRange } from '../src/google-business/performance.mjs';
+import {
+  DAILY_METRICS,
+  performanceRange,
+  keywordCalendar,
+  summarizePerformance,
+  comparePerformance,
+} from '../src/google-business/performance.mjs';
 
 // Explicitly synthetic security fixtures. No Google accounts or live credentials.
 const origin = 'https://www.eslam-elshikh.com';
@@ -73,7 +79,9 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
     }
     if (url === 'https://www.googleapis.com/oauth2/v3/certs') return Response.json({ keys: [jwk] });
     if (new URL(url).hostname === 'businessprofileperformance.googleapis.com') {
-      if (behavior.performanceError)
+      const isPrevious = new URL(url).searchParams.get('dailyRange.end_date.day') === '4';
+      const status = (isPrevious && behavior.previousError) || behavior.performanceError;
+      if (status)
         return Response.json(
           {
             error: {
@@ -81,10 +89,10 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
               details: [{ reason: 'SERVICE_DISABLED' }],
             },
           },
-          { status: behavior.performanceError },
+          { status },
         );
       if (url.includes(':fetchMultiDailyMetricsTimeSeries'))
-        return Response.json(behavior.dailyResponse ?? dailyFixture());
+        return Response.json((isPrevious && behavior.previousResponse) || behavior.dailyResponse || dailyFixture());
       return Response.json(
         behavior.keywordResponse ?? {
           searchKeywordsCounts: [
@@ -703,6 +711,22 @@ test('Riyadh range handles midnight, year transitions and leap days', () => {
   });
   assert.equal(performanceRange(Date.parse('2024-03-01T00:00:00Z')).rangeEnd, '2024-02-29');
 });
+test('keyword calendar uses the server clock and picks the latest fully closed month', async () => {
+  const calendar = keywordCalendar(Date.parse('2026-11-30T21:00:00Z'));
+  assert.deepEqual(calendar, {
+    months: ['2026-11-01', '2026-10-01', '2026-09-01'],
+    reportingMonth: '2026-12',
+    selected: '2026-11-01',
+  });
+  const beforeMidnight = keywordCalendar(Date.parse('2026-11-30T20:59:59Z'));
+  assert.equal(beforeMidnight.reportingMonth, '2026-11');
+  assert.equal(beforeMidnight.selected, '2026-10-01');
+  const x = await signedSession();
+  const session = await x.handler(
+    new Request(`${origin}/api/google-business/?action=session`, { headers: { cookie: x.jar } }),
+  );
+  assert.deepEqual((await session.json()).keywordCalendar, keywordCalendar(instant));
+});
 test('each daily period reads only closed dates in Riyadh', async () => {
   const fixture = await signedSession();
   for (const [days, start] of [
@@ -737,6 +761,98 @@ test('missing dates and metrics remain absent while reported omitted values rema
   assert.equal(report.observations[0].metrics.BUSINESS_BOOKINGS, 0);
   assert.equal(report.observations[0].metrics.CALL_CLICKS, undefined);
   assert.equal(report.observations[0].metrics.MESSAGING_CLICKS, undefined);
+  assert.equal(report.coverage.expectedDays, 30);
+  assert.equal(report.coverage.reportedDays, 1);
+  assert.equal(report.coverage.latestDay, '2026-10-11');
+  assert.deepEqual(report.coverage.metrics.CALL_CLICKS, { availableDays: 0, total: null, latestDay: null });
+  assert.deepEqual(report.coverage.metrics.BUSINESS_BOOKINGS, {
+    availableDays: 1, total: '0', latestDay: '2026-10-11',
+  });
+  assert.deepEqual(report.coverage.metrics.impressions, {
+    availableDays: 1, total: '10', latestDay: '2026-10-11',
+  });
+});
+
+test('totals retain integer precision and combined impressions require all four counts on the same day', () => {
+  const dates = { rangeStart: '2026-10-10', rangeEnd: '2026-10-11' };
+  const max = Number.MAX_SAFE_INTEGER;
+  const observations = [
+    { date: dates.rangeStart, metrics: {
+      CALL_CLICKS: max,
+      BUSINESS_IMPRESSIONS_DESKTOP_SEARCH: 3,
+      BUSINESS_IMPRESSIONS_MOBILE_SEARCH: 2,
+      BUSINESS_IMPRESSIONS_DESKTOP_MAPS: 1,
+    } },
+    { date: dates.rangeEnd, metrics: {
+      CALL_CLICKS: max,
+      BUSINESS_IMPRESSIONS_MOBILE_MAPS: 0,
+    } },
+  ];
+  const coverage = summarizePerformance(observations, dates);
+  assert.equal(coverage.metrics.CALL_CLICKS.total, '18014398509481982');
+  assert.equal(coverage.metrics.BUSINESS_IMPRESSIONS_MOBILE_MAPS.total, '0');
+  assert.equal(coverage.metrics.impressions.total, null);
+  assert.deepEqual(comparePerformance(coverage, coverage).CALL_CLICKS, { delta: '0', percentage: '0.0' });
+});
+
+function weekFixture(range, calls, prior = false) {
+  const series = Object.entries({
+    CALL_CLICKS: calls,
+    MESSAGING_CLICKS: 1,
+    BUSINESS_DIRECTION_REQUESTS: prior ? 0 : 4,
+  }).map(([dailyMetric, value]) => {
+    const datedValues = Array.from({ length: 7 }, (_, day) => {
+      const [year, month, date] = new Date(Date.parse(range.rangeStart) + day * 86_400_000)
+        .toISOString().slice(0, 10).split('-').map(Number);
+      return { date: { year, month, day: date }, value: String(value) };
+    });
+    if (prior && dailyMetric === 'MESSAGING_CLICKS') datedValues.pop();
+    return { dailyMetric, timeSeries: { datedValues } };
+  });
+  return { multiDailyMetricTimeSeries: [{ dailyMetricTimeSeries: series }] };
+}
+
+test('comparison uses adjacent non-overlapping weeks and withholds changes in incomplete metrics', async () => {
+  const current = performanceRange(instant, 7);
+  const previous = performanceRange(instant, 7, 7);
+  const x = await signedSession({}, false, false, {
+    dailyResponse: weekFixture(current, 2),
+    previousResponse: weekFixture(previous, 3, true),
+  });
+  const before = x.provider.calls.length;
+  const r = await performanceRequest(x, 'performance', '&days=7&compare=1');
+  assert.equal(r.status, 200);
+  const data = await r.json();
+  const { comparison } = data;
+  assert.equal(data.rangeStart, '2026-10-05');
+  assert.equal(data.rangeEnd, '2026-10-11');
+  assert.equal(comparison.rangeStart, '2026-09-28');
+  assert.equal(comparison.rangeEnd, '2026-10-04');
+  assert.deepEqual(comparison.changes.CALL_CLICKS, { delta: '-7', percentage: '-33.3' });
+  assert.equal(comparison.coverage.metrics.MESSAGING_CLICKS.availableDays, 6);
+  assert.deepEqual(comparison.changes.MESSAGING_CLICKS, { delta: null, percentage: null });
+  assert.deepEqual(comparison.changes.BUSINESS_DIRECTION_REQUESTS, { delta: '28', percentage: null });
+  assert.equal(comparison.observations, undefined);
+  const calls = x.provider.calls.slice(before);
+  assert.equal(calls.length, 2);
+  for (const call of calls) {
+    assert.equal(call.method, 'GET');
+    assert.equal(new URL(call.url).pathname, '/v1/locations/test-location:fetchMultiDailyMetricsTimeSeries');
+  }
+  assert.equal((await performanceRequest(x, 'performance', '&days=7&compare=bad')).status, 400);
+  assert.equal(x.provider.calls.length, before + 2);
+});
+
+test('a failed comparison leaves the current report and marks the previous read as unavailable', async () => {
+  const x = await signedSession({}, false, false, { previousError: 429 });
+  const r = await performanceRequest(x, 'performance', '&days=7&compare=1');
+  assert.equal(r.status, 200);
+  const data = await r.json();
+  assert.equal(data.coverage.metrics.CALL_CLICKS.total, '5');
+  assert.equal(data.comparison.providerStatus, 429);
+  assert.equal(data.comparison.coverage, undefined);
+  assert.equal(data.comparison.changes, undefined);
+  assert(!JSON.stringify(data).includes('SYNTHETIC_ACCESS_TOKEN'));
 });
 test('monthly export preserves exact zero, threshold and page cursor without summing them', async () => {
   const x = await signedSession(),

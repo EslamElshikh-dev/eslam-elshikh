@@ -122,7 +122,7 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
             <p id="voice" class="status-pill" role="status"></p>
             <dl class="facts">
               <div><dt>سلطة إدارة الملف</dt><dd id="authority">—</dd></div>
-              <div><dt>حالة النشر والإدارة</dt><dd id="merchant">—</dd></div>
+              <div><dt>صلاحية إدارة ظهور الملف</dt><dd id="merchant">—</dd></div>
               <div><dt>وقت آخر قراءة</dt><dd id="checked">—</dd></div>
             </dl>
             <h3>محاولات التحقق</h3><div id="history" role="status"></div>
@@ -152,11 +152,25 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
         <section data-page="performance" data-needs-profile hidden aria-label="تقرير الأداء اليومي">
           <div class="panel report-controls">
             <div class="report-period"><label for="days">فترة الأداء</label><select id="days"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يومًا</option><option value="90">آخر ٩٠ يومًا</option></select></div>
-            <div class="actions"><button type="button" id="read-performance" class="button primary">${icon('refresh')} قراءة الأداء</button><button type="button" id="export-performance" class="button secondary" disabled>${icon('download')} تنزيل JSON</button></div>
+            <div class="actions"><button type="button" id="read-performance" class="button primary">${icon('refresh')} قراءة الأداء</button><button type="button" id="read-comparison" class="button secondary" aria-controls="performance-comparison">مقارنة بالفترة السابقة</button><button type="button" id="export-performance" class="button secondary" disabled>${icon('download')} تنزيل JSON</button></div>
             <p id="performance-state" class="muted" role="status"></p>
           </div>
           <div id="performance-data" class="report-body" hidden>
             <div id="metric-summary" class="metric-summary"></div>
+            <details class="panel data-coverage" id="data-coverage">
+              <summary>تغطية البيانات وتعريف المؤشرات</summary>
+              <p class="muted table-note">الإجماليات تجمع الأيام التي أبلغت Google عنها. تظهر «٠» عندما تسجّل Google صفرًا، وتظهر «—» عند غياب القراءة.</p>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="تغطية مؤشرات الأداء">
+                <table><thead><tr><th scope="col">المؤشر</th><th scope="col">الأيام المتاحة</th><th scope="col">أحدث يوم متاح</th><th scope="col">ما الذي يُقاس</th></tr></thead><tbody id="coverage-rows"></tbody></table>
+              </div>
+            </details>
+            <section class="panel" id="performance-comparison" aria-labelledby="comparison-heading" hidden>
+              <h2 id="comparison-heading">المقارنة بالفترة السابقة</h2>
+              <p id="comparison-state" class="muted table-note" role="status"></p>
+              <div class="table-wrap" id="comparison-table" tabindex="0" role="region" aria-label="مقارنة أداء الفترتين" hidden>
+                <table><thead><tr><th scope="col">المؤشر</th><th scope="col">الفترة الحالية</th><th scope="col">الفترة السابقة</th><th scope="col">التغيّر</th></tr></thead><tbody id="comparison-rows"></tbody></table>
+              </div>
+            </section>
             <section class="panel chart-panel" aria-labelledby="chart-heading">
               <div class="section-head"><h2 id="chart-heading">الاتجاه خلال الفترة</h2><label class="sr-only" for="chart-metric">المؤشر المعروض</label><select id="chart-metric"><option value="CALL_CLICKS">ضغطات الاتصال</option><option value="MESSAGING_CLICKS">ضغطات المراسلة</option><option value="BUSINESS_DIRECTION_REQUESTS">طلبات الاتجاهات</option><option value="WEBSITE_CLICKS">ضغطات الموقع</option></select></div>
               <canvas id="trend" aria-hidden="true"></canvas>
@@ -167,7 +181,7 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
               <div class="table-wrap" tabindex="0" role="region" aria-label="مؤشرات الأداء حسب اليوم">
                 <table><thead><tr><th scope="col">اليوم</th><th scope="col">الاتصال</th><th scope="col">المراسلة</th><th scope="col">الاتجاهات</th><th scope="col">الموقع</th><th scope="col">الظهور</th><th scope="col">الحجوزات</th></tr></thead><tbody id="daily-rows"></tbody></table>
               </div>
-              <p class="muted table-note">تشمل البيانات الأيام المغلقة بتوقيت الرياض. تظهر «—» عند غياب قراءة Google. وتشمل المراسلة الضغط على قنوات المحادثة المفعّلة مثل واتساب.</p>
+              <p class="muted table-note">تشمل الفترة الأيام المنتهية بتوقيت الرياض. قد تحدّث Google قراءات الأيام الأخيرة.</p>
             </section>
           </div>
         </section>
