@@ -73,6 +73,9 @@
     }
   ],
   "functions": {
+    "api/google-business.js": {
+      "maxDuration": 30
+    },
     "api/marsad.js": {
       "maxDuration": 30
     },
@@ -82,6 +85,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/admin/google-business/",
+      "destination": "/api/google-business/?route=dashboard"
+    },
     {
       "source": "/marsad/",
       "destination": "/api/marsad/?route=/"

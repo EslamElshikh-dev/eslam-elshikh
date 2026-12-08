@@ -24,6 +24,21 @@ npm run check
 
 يرتبط المستودع بمشروع Vercel، ويستخدم `vercel.json` الأمر `npm run build:vercel` وينشر محتويات `dist`.
 
+## لوحة ملفات Google التجارية
+
+تفتح اللوحة من `/admin/google-business/` ومن قائمة مرصد. يقرأ الخادم الملفات التي يديرها حساب Google المعتمد، ثم حالة التحقق وطرقه ومؤشرات الأداء. تستمر جلسة Google مدة ساعة كحد أقصى.
+
+لتفعيل الربط، استخدم عميل OAuth من نوع Web application في مشروع Google Cloud المعتمد لـ Business Profile API. عنوان إعادة التوجيه المعتمد هو `https://www.eslam-elshikh.com/api/google-business/?action=callback`.
+
+اضبط إعدادات Vercel التالية في بيئة Production للخادم:
+
+- `GBP_GOOGLE_CLIENT_ID` و`GBP_GOOGLE_CLIENT_SECRET` لعميل Google.
+- `GBP_SESSION_SECRET` من ٣٢ بايت عشوائيًا على الأقل بترميز base64url.
+- `GBP_ADMIN_EMAILS` لعناوين حسابات Google المصرّح لها، مفصولة بفواصل.
+- `GBP_OAUTH_ENABLED=true` عند جاهزية الإعدادات في المشروع.
+
+تشغّل `node --test scripts/test-google-business-admin.mjs` اختبارات جلسة Google، وحدود الوصول، وحساب فترات الأداء، ومعالجة قراءات Google الناقصة.
+
 ## قياس التواصل
 
 بعد الموافقة على التحليلات فقط، يسجل الموقع `call_click` و`whatsapp_click` و`email_click`، بالإضافة إلى `project_form_start` و`project_message_ready`. تتضمن الأحداث نوع الخدمة وموضع الإجراء ومسار الصفحة، دون حقول الرسالة أو اسم العميل أو رابطه.
