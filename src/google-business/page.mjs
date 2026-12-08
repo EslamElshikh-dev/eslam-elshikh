@@ -121,13 +121,23 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
           </div>
         </section>
 
-        <section data-page="profiles" class="panel directory"${current === 'profiles' ? '' : ' hidden'}>
-          <div class="directory-tools">
-            <div><label for="account">حساب الملفات</label><div class="account-controls"><select id="account"><option value="">اختر الحساب</option></select><button type="button" id="more-accounts" class="button secondary" hidden>المزيد من الحسابات</button></div></div>
-            <div><label for="search">ابحث في الملفات</label><div class="search-field">${icon('keywords')}<input id="search" type="search" placeholder="اسم الملف أو رقم الهاتف" disabled></div></div>
+        <section data-page="profiles" class="directory"${current === 'profiles' ? '' : ' hidden'}>
+          <div class="panel directory-controls">
+            <div class="directory-tools">
+              <div><label for="account">حساب الملفات</label><div class="account-controls"><select id="account"><option value="">اختر الحساب</option></select><button type="button" id="more-accounts" class="button secondary" hidden>المزيد من الحسابات</button></div></div>
+              <div><label for="search">ابحث في الملفات</label><div class="search-field">${icon('keywords')}<input id="search" type="search" placeholder="اسم الملف أو الفئة أو المدينة أو الهاتف" disabled></div></div>
+            </div>
+            <div class="directory-filters">
+              <div><label for="file-status">الحالة</label><select id="file-status" disabled><option value="">كل الحالات</option></select></div>
+              <div><label for="file-category">الفئة الرئيسية</label><select id="file-category" disabled><option value="">كل الفئات</option></select></div>
+              <div><label for="file-group">تجميع الملفات</label><select id="file-group" disabled><option value="status">حسب الحالة</option><option value="category">حسب الفئة</option><option value="name">حسب الاسم</option></select></div>
+            </div>
+            <div class="directory-summary">
+              <div><p id="files-state" class="directory-count" role="status"></p><p id="files-details-state" class="muted directory-details-state"></p></div>
+              <div class="actions"><button type="button" id="clear-file-filters" class="button quiet" disabled>مسح الفلاتر</button><button type="button" id="refresh-directory" class="button quiet" disabled>${icon('refresh')} تحديث الحالات والشعارات</button></div>
+            </div>
           </div>
-          <p id="files-state" class="directory-count muted" role="status"></p>
-          <ul id="files-list" class="file-list" aria-label="نتائج البحث في الملفات"></ul>
+          <div id="files-list" class="directory-results" role="region" aria-label="نتائج البحث في الملفات"></div>
           <button type="button" id="more-files" class="button secondary" hidden>تحميل ملفات إضافية</button>
         </section>
 
