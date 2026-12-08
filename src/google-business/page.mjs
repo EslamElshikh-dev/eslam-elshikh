@@ -4,6 +4,15 @@ const icon = (name) => `<span class="icon icon-${name}" aria-hidden="true"></spa
 const workspaceLink = (section, text, className = '', picker = false) =>
   `<a class="${className}" href="${dashboardUrl(section)}" data-view="${section}"${picker ? ' data-picker' : ''}>${text}</a>`;
 
+function brand(className, signIn = false) {
+  const logo = signIn ? 'eslam-elshikh-logo-20260827.webp' : 'eslam-elshikh-logo-ui-20260827.webp';
+  const size = signIn ? 500 : 192;
+  const lockup = `<img class="brand-logo" src="/assets/brand/${logo}" width="${size}" height="${size}" alt="" decoding="async"><span class="brand-copy"><strong>مرصد</strong><small>إسلام الشيخ</small></span>`;
+  return signIn
+    ? `<a class="brand ${className}" href="/" aria-label="الموقع الشخصي لإسلام الشيخ">${lockup}</a>`
+    : workspaceLink('overview', lockup, `brand ${className}`);
+}
+
 function workspaceNavigation(current) {
   return Object.entries(dashboardSections)
     .map(
@@ -23,8 +32,9 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f0f2f5" data-theme-color>
   <title>ملفات Google التجارية | مرصد إسلام الشيخ</title>
-  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
   <script src="/assets/js/theme.js"></script>
   <link rel="stylesheet" href="/assets/css/google-business-admin.css?v=${version}">
   <script type="module" src="/assets/js/google-business-admin.js?v=${version}"></script>
@@ -32,10 +42,11 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
 <body data-api="${apiPath}" data-initial-view="${current}">
   <section id="connection" class="sign-in" aria-labelledby="sign-in-heading">
     <div class="sign-in-banner">
-      <a class="brand" href="/marsad/"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مرصد</strong><small>إسلام الشيخ</small></span></a>
-      <div><h1 id="sign-in-heading">ملفات Google التجارية</h1><p>تابع حالة التحقق والأداء وكلمات البحث من مساحة واحدة.</p></div>
+      ${brand('sign-in-brand', true)}
+      <div class="sign-in-intro"><h1 id="sign-in-heading">ملفات Google التجارية</h1><p>تابع التحقق والأداء اليومي وكلمات البحث.</p></div>
     </div>
     <div class="sign-in-card">
+      <span class="sign-in-emblem">${icon('verification')}</span>
       <h2>دخول الإدارة</h2>
       <p id="session-state" role="status">جارٍ التحقق من جاهزية الاتصال…</p>
       <a id="login" class="button primary" href="${apiPath}?action=login&amp;section=${current}" hidden>${icon('google')} تسجيل الدخول بحساب Google</a>
@@ -47,7 +58,7 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
   <div id="workspace" class="app-shell" hidden>
     <a class="skip" href="#main">انتقل إلى المحتوى</a>
     <aside class="sidebar">
-      <a class="brand" href="/marsad/"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مرصد</strong><small>ملفات Google التجارية</small></span></a>
+      ${brand('sidebar-brand')}
       <nav id="workspace-nav" class="workspace-nav" aria-label="أقسام اللوحة">${workspaceNavigation(current)}</nav>
       <div class="sidebar-footer">
         <a class="casebook-link" href="/marsad/">${icon('external')} لوحة الحالات في مرصد</a>
@@ -61,7 +72,8 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
 
     <div class="work-area">
       <header class="toolbar">
-        <nav class="crumb" aria-label="مسار الصفحة"><a href="/marsad/">مرصد</a><span aria-hidden="true">/</span><span id="current-section" aria-current="page">${dashboardSections[current].label}</span></nav>
+        ${brand('mobile-brand')}
+        <nav class="crumb" aria-label="مسار الصفحة">${workspaceLink('overview', 'مرصد')}<span aria-hidden="true">/</span><span id="current-section" aria-current="page">${dashboardSections[current].label}</span></nav>
         <div class="toolbar-actions">
           <a class="profile-switch" href="${dashboardUrl('profiles')}" data-view="profiles" data-picker>
             <span id="profile-initial" class="profile-token" aria-hidden="true">${icon('profiles')}</span>
@@ -72,7 +84,10 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
       </header>
 
       <main id="main" class="content">
-        <header class="page-heading"><h1 id="view-heading" tabindex="-1">${dashboardSections[current].label}</h1><p id="page-context" hidden></p></header>
+        <header class="page-heading">
+          <span class="page-emblem"><span id="view-icon" class="icon icon-${current}" aria-hidden="true"></span></span>
+          <div><h1 id="view-heading" tabindex="-1">${dashboardSections[current].label}</h1><p id="page-context" hidden></p></div>
+        </header>
         <section id="profile-required" class="panel empty-context" hidden aria-labelledby="profile-required-title">
           <span class="empty-icon">${icon('profiles')}</span><h2 id="profile-required-title">اختر ملفًا تجاريًا</h2>
           <p id="profile-required-copy"></p>
@@ -152,7 +167,7 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
         <section data-page="performance" data-needs-profile hidden aria-label="تقرير الأداء اليومي">
           <div class="panel report-controls">
             <div class="report-period"><label for="days">فترة الأداء</label><select id="days"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يومًا</option><option value="90">آخر ٩٠ يومًا</option></select></div>
-            <div class="actions"><button type="button" id="read-performance" class="button primary">${icon('refresh')} قراءة الأداء</button><button type="button" id="read-comparison" class="button secondary" aria-controls="performance-comparison">مقارنة بالفترة السابقة</button><button type="button" id="export-performance" class="button secondary" disabled>${icon('download')} تنزيل JSON</button></div>
+            <div class="actions"><button type="button" id="read-performance" class="button primary">${icon('refresh')} قراءة الأداء</button><button type="button" id="read-comparison" class="button secondary" aria-controls="performance-comparison">${icon('performance')} مقارنة بالفترة السابقة</button><button type="button" id="export-performance" class="button secondary" disabled>${icon('download')} تنزيل JSON</button></div>
             <p id="performance-state" class="muted" role="status"></p>
           </div>
           <div id="performance-data" class="report-body" hidden>
@@ -161,14 +176,14 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
               <summary>تغطية البيانات وتعريف المؤشرات</summary>
               <p class="muted table-note">الإجماليات تجمع الأيام التي أبلغت Google عنها. تظهر «٠» عندما تسجّل Google صفرًا، وتظهر «—» عند غياب القراءة.</p>
               <div class="table-wrap" tabindex="0" role="region" aria-label="تغطية مؤشرات الأداء">
-                <table><thead><tr><th scope="col">المؤشر</th><th scope="col">الأيام المتاحة</th><th scope="col">أحدث يوم متاح</th><th scope="col">ما الذي يُقاس</th></tr></thead><tbody id="coverage-rows"></tbody></table>
+                <table class="pinned-heading"><thead><tr><th scope="col">المؤشر</th><th scope="col">الأيام المتاحة</th><th scope="col">أحدث يوم متاح</th><th scope="col">ما الذي يُقاس</th></tr></thead><tbody id="coverage-rows"></tbody></table>
               </div>
             </details>
             <section class="panel" id="performance-comparison" aria-labelledby="comparison-heading" hidden>
               <h2 id="comparison-heading">المقارنة بالفترة السابقة</h2>
               <p id="comparison-state" class="muted table-note" role="status"></p>
               <div class="table-wrap" id="comparison-table" tabindex="0" role="region" aria-label="مقارنة أداء الفترتين" hidden>
-                <table><thead><tr><th scope="col">المؤشر</th><th scope="col">الفترة الحالية</th><th scope="col">الفترة السابقة</th><th scope="col">التغيّر</th></tr></thead><tbody id="comparison-rows"></tbody></table>
+                <table class="pinned-heading"><thead><tr><th scope="col">المؤشر</th><th scope="col">الفترة الحالية</th><th scope="col">الفترة السابقة</th><th scope="col">التغيّر</th></tr></thead><tbody id="comparison-rows"></tbody></table>
               </div>
             </section>
             <section class="panel chart-panel" aria-labelledby="chart-heading">
@@ -179,7 +194,7 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
             <section class="panel" aria-labelledby="daily-heading">
               <h2 id="daily-heading">البيانات حسب اليوم</h2>
               <div class="table-wrap" tabindex="0" role="region" aria-label="مؤشرات الأداء حسب اليوم">
-                <table><thead><tr><th scope="col">اليوم</th><th scope="col">الاتصال</th><th scope="col">المراسلة</th><th scope="col">الاتجاهات</th><th scope="col">الموقع</th><th scope="col">الظهور</th><th scope="col">الحجوزات</th></tr></thead><tbody id="daily-rows"></tbody></table>
+                <table class="pinned-heading"><thead><tr><th scope="col">اليوم</th><th scope="col">الاتصال</th><th scope="col">المراسلة</th><th scope="col">الاتجاهات</th><th scope="col">الموقع</th><th scope="col">الظهور</th><th scope="col">الحجوزات</th></tr></thead><tbody id="daily-rows"></tbody></table>
               </div>
               <p class="muted table-note">تشمل الفترة الأيام المنتهية بتوقيت الرياض. قد تحدّث Google قراءات الأيام الأخيرة.</p>
             </section>
