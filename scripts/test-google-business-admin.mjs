@@ -832,7 +832,12 @@ test('comparison uses adjacent non-overlapping weeks and withholds changes in in
   assert.equal(comparison.coverage.metrics.MESSAGING_CLICKS.availableDays, 6);
   assert.deepEqual(comparison.changes.MESSAGING_CLICKS, { delta: null, percentage: null });
   assert.deepEqual(comparison.changes.BUSINESS_DIRECTION_REQUESTS, { delta: '28', percentage: null });
-  assert.equal(comparison.observations, undefined);
+  assert.equal(r.headers.get('cache-control'), 'private, no-store');
+  assert.equal(comparison.observations.length, 7);
+  assert.equal(comparison.observations[0].date, '2026-09-28');
+  assert.equal(comparison.observations.at(-1).date, '2026-10-04');
+  assert.equal(comparison.observations.at(-1).metrics.CALL_CLICKS, 3);
+  assert.equal(comparison.observations.at(-1).metrics.MESSAGING_CLICKS, undefined);
   const calls = x.provider.calls.slice(before);
   assert.equal(calls.length, 2);
   for (const call of calls) {
@@ -850,6 +855,7 @@ test('a failed comparison leaves the current report and marks the previous read 
   const data = await r.json();
   assert.equal(data.coverage.metrics.CALL_CLICKS.total, '5');
   assert.equal(data.comparison.providerStatus, 429);
+  assert.equal(data.comparison.observations, undefined);
   assert.equal(data.comparison.coverage, undefined);
   assert.equal(data.comparison.changes, undefined);
   assert(!JSON.stringify(data).includes('SYNTHETIC_ACCESS_TOKEN'));

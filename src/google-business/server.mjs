@@ -572,6 +572,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
             previous.status === 'fulfilled'
               ? {
                   ...previousRange,
+                  observations: previous.value.observations,
                   coverage: previous.value.coverage,
                   changes: comparePerformance(current.value.coverage, previous.value.coverage),
                 }
