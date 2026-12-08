@@ -173,6 +173,18 @@ function response(body, status = 200, extra = {}) {
   }
   return new Response(body === null ? null : JSON.stringify(body), { status, headers });
 }
+
+function returnToMarsad(cookies, cancelled = false) {
+  const path = cancelled ? '/marsad/?auth=cancelled' : '/marsad/';
+  const headers = new Headers({
+    ...privateHeaders,
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+  });
+  for (const value of cookies) headers.append('Set-Cookie', value);
+  // A same-site document starts a new navigation so Marsad can receive its Strict owner cookie.
+  return new Response(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${path}"><title>العودة إلى مرصد</title><a href="${path}">العودة إلى مرصد</a></html>`, { headers });
+}
 function resource(value, prefix) {
   if (!new RegExp(`^${prefix}/[A-Za-z0-9_-]{1,150}$`).test(value ?? ''))
     throw new AppError('INVALID_RESOURCE', 400);
@@ -448,6 +460,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           verifier: random(),
           exp: now + 600000,
           section: dashboardSection(url.searchParams.get('section')),
+          workspace: url.searchParams.get('workspace') === 'marsad' ? 'marsad' : undefined,
         };
         const auth = new URL(AUTH);
         const params = {
@@ -472,12 +485,15 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         const flow = unseal(jar[FLOW], cfg.key, `${cfg.origin}:flow`, now);
         if (!flow || !equal(url.searchParams.get('state'), flow.state))
           throw new AppError('OAUTH_STATE_REJECTED', 403);
+        const workspace = flow.workspace === 'marsad';
         const returnPath = dashboardUrl(flow.section);
-        if (url.searchParams.has('error'))
+        if (url.searchParams.has('error')) {
+          if (workspace) return returnToMarsad([clear(FLOW)], true);
           return response(null, 303, {
             Location: `${returnPath}?auth=cancelled`,
             'Set-Cookie': clear(FLOW),
           });
+        }
         const code = url.searchParams.get('code');
         if (!code || code.length > 4096) throw new AppError('OAUTH_CODE_MISSING', 400);
         const tokens = await google(TOKEN, {
@@ -510,10 +526,9 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           csrf: random(),
           exp: now + ttl * 1000,
         };
-        return response(null, 303, {
-          Location: returnPath,
-          'Set-Cookie': [clear(FLOW), cookie(SESSION, seal(value, cfg.key, `${cfg.origin}:session`), ttl)],
-        });
+        const cookies = [clear(FLOW), cookie(SESSION, seal(value, cfg.key, `${cfg.origin}:session`), ttl)];
+        if (workspace) return returnToMarsad(cookies);
+        return response(null, 303, { Location: returnPath, 'Set-Cookie': cookies });
       }
       if (!session) throw new AppError('SIGN_IN_REQUIRED', 401);
       const authorization = { Authorization: `Bearer ${session.access}` };
@@ -551,6 +566,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         return finish({
           locations: await directoryCards(get, data.locations ?? []),
           nextPageToken: data.nextPageToken || null,
+          checkedAt: new Date(clock()).toISOString(),
         });
       }
       if (action === 'directory-details' && request.method === 'GET') {
@@ -560,7 +576,8 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         if (!names.length || names.length > 6 || new Set(names).size !== names.length)
           throw new AppError('INVALID_DIRECTORY_BATCH');
         const locations = names.map((name) => resource(name, 'locations'));
-        return finish(await directoryCardDetails(get, account, locations, url.searchParams.get('logos') !== '0'));
+        const details = await directoryCardDetails(get, account, locations, url.searchParams.get('logos') !== '0');
+        return finish({ ...details, checkedAt: new Date(clock()).toISOString() });
       }
       if (action === 'status' && request.method === 'GET') {
         const location = resource(url.searchParams.get('location'), 'locations');
