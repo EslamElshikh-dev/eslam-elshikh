@@ -4,13 +4,32 @@ import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode,type FormEv
 import {MapPin,LockKeyhole,Check,Clock3,FolderOpen,LayoutDashboard,Files,ShieldCheck,Search,Plus,ArrowUpLeft,ChevronLeft,ChevronDown,CheckCircle2,FileText,AlertCircle,X,Menu,Download,ArrowRight,Pencil,Copy,Save,ExternalLink,CalendarDays,History,LoaderCircle,RefreshCw,SlidersHorizontal,Radio,Info,EyeOff,Building2,Archive,Printer,Grid2X2,Table2,HelpCircle,Cloud,Sprout,Hammer,Wrench,ArrowDownToLine} from 'lucide-react';
 import {Brand,ThemeToggle,Freshness,SourceNotice,SourcesPanel} from './workspace';
 import {createRefreshController} from './refresh.mjs';
+import {GoogleConnectionAction,GoogleDirectory,WorkspaceStats,googleProfileHref} from './google-directory';
+import {GoogleProfileDetail} from './google-profile';
+import {casesByLocation,directoryState,googleStateLabel,profileLocation,useGoogleWorkspace,type GoogleProfile} from './google-live';
+import {saveCsv} from './google-reports';
 import {statuses,priorities,issues,evidenceStates,rank,models,hiddenStates,blankCase,makeId,formatDate,today,number,evidenceProgress,safeLink,type CaseRecord,type SavedCase,type SyncStatus,type Evidence,type CaseEvent} from './model';
 
-type View='dashboard'|'files'|'evidence'|'timeline'|'sources';
+type View='dashboard'|'files'|'cases'|'evidence'|'timeline'|'sources';
 type Tab='overview'|'evidence'|'draft'|'timeline';
 type Edit={record:CaseRecord;revision:number}|null;
 type Persist=(c:CaseRecord,revision:number,audit:string)=>Promise<boolean>;
-const navItems=[{id:'dashboard' as View,label:'لوحة المتابعة',icon:LayoutDashboard},{id:'files' as View,label:'كل الملفات',icon:Files},{id:'evidence' as View,label:'مكتبة الأدلة',icon:FolderOpen},{id:'timeline' as View,label:'السجل الزمني',icon:History},{id:'sources' as View,label:'المصادر والمزامنة',icon:Radio}];
+const navItems=[
+ {id:'dashboard' as View,label:'لوحة المتابعة',icon:LayoutDashboard},
+ {id:'files' as View,label:'كل الملفات',icon:Files},
+ {id:'cases' as View,label:'الحالات الموثّقة',icon:FileText},
+ {id:'evidence' as View,label:'مكتبة الأدلة',icon:FolderOpen},
+ {id:'timeline' as View,label:'السجل الزمني',icon:History},
+ {id:'sources' as View,label:'المصادر والمزامنة',icon:Radio},
+];
+const pageCopy:Record<View,[string,string]>={
+ dashboard:['مرصد الملفات التجارية','تابع ملفات Google والحالات الموثّقة من مكان واحد.'],
+ files:['كل الملفات','ابحث في ملفات Google وافتح حالة كل ملف وأداءه وسجل متابعته.'],
+ cases:['الحالات الموثّقة','راجع الحالات المحفوظة وقراراتها ومسوداتها والأدلة المرتبطة بها.'],
+ evidence:['مكتبة الأدلة','المستندات المتاحة وما يحتاج استكمالًا، ملفًا بملف.'],
+ timeline:['السجل الزمني','تاريخ القرارات والطلبات والمتابعات والتعديلات اليدوية.'],
+ sources:['المصادر والمزامنة','اتصال المصادر وآخر قراءة لكل منها.'],
+};
 
 function Badge({c}:{c:CaseRecord}){return <span className={'badge '+c.status}><i/>{statuses[c.status]}</span>}
 function Priority({value}:{value:CaseRecord['priority']}){return <span className={'priority '+value}><span className="priority-bars"><i/><i/><i/></span>{priorities[value]}</span>}
@@ -78,6 +97,9 @@ function downloadFile(filename:string,content:string,type:string){const url=URL.
 export default function Casebook({initialId=null}:{initialId?:string|null}){
  const [records,setRecords]=useState<SavedCase[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[toast,setToast]=useState('');
  const [view,setView]=useState<View>('dashboard'),[selected,setSelected]=useState<string|null>(initialId),[tab,setTab]=useState<Tab>('overview'),[mobileNav,setMobileNav]=useState(false),[help,setHelp]=useState(false),[edit,setEdit]=useState<Edit>(null),[dirty,setDirty]=useState(false);
+ const [selectedProfile,setSelectedProfile]=useState<string|null>(null);
+ const [googleFilter,setGoogleFilter]=useState('');
+ const google=useGoogleWorkspace();
  const dirtyRef=useRef(false);const urlRef=useRef('');
  useEffect(()=>{dirtyRef.current=dirty},[dirty]);
  const [query,setQuery]=useState(''),[filterStatus,setFilterStatus]=useState(''),[filterPriority,setFilterPriority]=useState(''),[filterIssue,setFilterIssue]=useState(''),[filtersOpen,setFiltersOpen]=useState(false),[layout,setLayout]=useState<'table'|'cards'>('table'),[sort,setSort]=useState('priority'),[exportOpen,setExportOpen]=useState(false);
@@ -94,35 +116,143 @@ export default function Casebook({initialId=null}:{initialId?:string|null}){
  }),[]);
  const load=useCallback(async(quiet=false)=>{if(!quiet)setLoading(true);await refresher(quiet);if(!quiet)setLoading(false)},[refresher]);
  useEffect(()=>{const refresh=()=>{if(document.visibilityState==='visible'&&!refreshGuard.current.busy&&!refreshGuard.current.dirty&&!refreshGuard.current.editing&&!document.querySelector('[role=dialog]'))void load(true)};const timer=setInterval(refresh,45000);addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);addEventListener('online',refresh);return()=>{clearInterval(timer);removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);removeEventListener('online',refresh)}},[load]);
- useEffect(()=>{if(window.matchMedia('(max-width:760px)').matches)setLayout('cards');load();function sync(){if(dirtyRef.current&&!confirm('لديك مسودة غير محفوظة. مغادرة الملف دون حفظ؟')){history.pushState({},'',urlRef.current);return}dirtyRef.current=false;setDirty(false);urlRef.current=location.pathname+location.search;const m=location.pathname.match(/^\/marsad\/cases\/([^/]+)/);setSelected(m?decodeURIComponent(m[1]):null);const v=new URLSearchParams(location.search).get('view');setView(['files','evidence','timeline','sources'].includes(v||'')?v as View:'dashboard')};sync();addEventListener('popstate',sync);return()=>removeEventListener('popstate',sync)},[load]);
+ useEffect(()=>{
+  if(window.matchMedia('(max-width:760px)').matches)setLayout('cards');
+  void load();
+  function sync(){
+   if(dirtyRef.current&&!confirm('لديك مسودة غير محفوظة. مغادرة الملف دون حفظ؟')){history.pushState({},'',urlRef.current);return}
+   dirtyRef.current=false;
+   setDirty(false);
+   urlRef.current=location.pathname+location.search;
+   const record=location.pathname.match(/^\/marsad\/cases\/([A-Za-z0-9_-]+)/);
+   const query=new URLSearchParams(location.search);
+   const requested=query.get('view')||'';
+   const live=query.get('profile')||'';
+   setSelected(record?.[1]??null);
+   setSelectedProfile(!record&&requested==='files'&&/^locations\/[A-Za-z0-9_-]{1,150}$/.test(live)?live:null);
+   setView(record?'cases':Object.hasOwn(pageCopy,requested)?requested as View:'dashboard');
+   setExportOpen(false);
+  }
+  sync();
+  addEventListener('popstate',sync);
+  return()=>removeEventListener('popstate',sync);
+ },[load]);
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),6000);return()=>clearTimeout(t)},[toast]);
+ useEffect(()=>{
+  if(!exportOpen)return;
+  const hideOutside=(event:MouseEvent)=>{if(event.target instanceof Element&&!event.target.closest('.export-wrap'))setExportOpen(false)};
+  const hideOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')setExportOpen(false)};
+  document.addEventListener('click',hideOutside);
+  document.addEventListener('keydown',hideOnEscape);
+  return()=>{
+   document.removeEventListener('click',hideOutside);
+   document.removeEventListener('keydown',hideOnEscape);
+  };
+ },[exportOpen]);
  useEffect(()=>{if(!dirty)return;function guard(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=''}addEventListener('beforeunload',guard);return()=>removeEventListener('beforeunload',guard)},[dirty]);
- function navigate(v:View,id:string|null=null,t:Tab='overview'){if(dirty&&!confirm('لديك مسودة غير محفوظة. مغادرة الملف دون حفظ؟'))return;setDirty(false);setView(v);setSelected(id);setTab(t);setMobileNav(false);setFiltersOpen(false);const destination=id?'/marsad/cases/'+encodeURIComponent(id):v==='dashboard'?'/marsad/':'/marsad/?view='+v;history.pushState({},'',destination);urlRef.current=destination;window.scrollTo({top:0,behavior:'instant'})}
+ function changeRoute(destination:string){
+  history.pushState({},'',destination);
+  urlRef.current=destination;
+  setMobileNav(false);
+  setFiltersOpen(false);
+  setExportOpen(false);
+  window.scrollTo({top:0,behavior:'instant'});
+ }
+ function navigate(v:View,id:string|null=null,t:Tab='overview'){
+  if(dirty&&!confirm('لديك مسودة غير محفوظة. مغادرة الملف دون حفظ؟'))return;
+  setDirty(false);
+  setView(id?'cases':v);
+  setSelected(id);
+  setSelectedProfile(null);
+  setTab(t);
+  changeRoute(id?'/marsad/cases/'+encodeURIComponent(id)+'/':v==='dashboard'?'/marsad/':'/marsad/?view='+v);
+ }
+ function openProfile(locationName:string){
+  if(dirty&&!confirm('لديك مسودة غير محفوظة. مغادرة الملف دون حفظ؟'))return;
+  setDirty(false);
+  setView('files');
+  setSelected(null);
+  setSelectedProfile(locationName);
+  changeRoute(googleProfileHref(locationName));
+ }
  const persist:Persist=async(c,revision,audit)=>{if(busy)return false;setBusy(true);try{const r=await fetch('/marsad/api/cases',{method:'POST',headers:{'Content-Type':'application/json','X-Casebook-Request':'1'},body:JSON.stringify({record:c,expectedRevision:revision,audit})});const data=await r.json() as {error?:string;record:SavedCase};if(!r.ok)throw new Error(data.error);setRecords(p=>p.some(x=>x.id===c.id)?p.map(x=>x.id===c.id?data.record:x):[...p,data.record]);notify('تم الحفظ بنجاح.');return true}catch(e){notify(e instanceof Error?e.message:'تعذّر الحفظ؛ أعد المحاولة.');return false}finally{setBusy(false)}};
  const active=records.filter(c=>c.status!=='archived'),current=records.find(c=>c.id===selected);
+ const linkedCases=useMemo(()=>casesByLocation(records),[records]);
+ const profile=google.snapshot?.profiles.find(p=>p.name===selectedProfile);
+ const currentLocation=current?profileLocation(current.profileId):null;
+ const linkedProfile=google.snapshot?.profiles.find(p=>p.name===currentLocation);
  const filtered=records.filter(c=>(filterStatus==='archived'?true:c.status!=='archived')&&(!filterStatus||c.status===filterStatus||(filterStatus==='operational'&&['restored','verified'].includes(c.status))||(filterStatus==='action'&&!['review','restored','verified','archived'].includes(c.status)))&&(!filterPriority||c.priority===filterPriority)&&(!filterIssue||c.issue===filterIssue)&&(!query||[c.name,c.shortName,c.profileId,c.caseNumber,c.reason,c.notes,...c.tags].join(' ').toLowerCase().includes(query.trim().toLowerCase()))).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'ar'):sort==='recent'?b.lastAction.localeCompare(a.lastAction):rank[a.priority]-rank[b.priority]||a.name.localeCompare(b.name,'ar'));
  const review=active.filter(c=>c.status==='review').length,action=active.filter(c=>!['review','restored','verified'].includes(c.status)).length,restored=active.filter(c=>['restored','verified'].includes(c.status)).length;
  const allEvents=active.flatMap(c=>c.events.map(e=>({...e,caseName:c.shortName||c.name,caseId:c.id}))).sort((a,b)=>b.date.localeCompare(a.date));
  const upcoming=active.filter(c=>!['restored','verified'].includes(c.status)).sort((a,b)=>rank[a.priority]-rank[b.priority]).slice(0,3);
  const hasFilters=!!(query||filterStatus||filterPriority||filterIssue);
  function clear(){setQuery('');setFilterStatus('');setFilterPriority('');setFilterIssue('')}
- function statFilter(s:string){setFilterStatus(s);setFilterPriority('');setFilterIssue('');setQuery('');navigate('files')}
+ function statFilter(s:string){setFilterStatus(s);setFilterPriority('');setFilterIssue('');setQuery('');navigate('cases')}
+ function openDirectory(filter:string){setGoogleFilter(filter);navigate('files')}
+ function addGoogleCase(item:GoogleProfile){
+  const state=item.details?.status;
+  setEdit({record:{...blankCase(),name:item.title,category:item.category?.label||'',city:item.locality||'',
+   profileId:item.name.replace(/^locations\//,''),googleStatus:state&&state!=='unavailable'?googleStateLabel(state)[0]:''
+  },revision:0});
+ }
+ function exportGoogle(){
+  const data=google.snapshot;
+  if(!data)return;
+  saveCsv('marsad-google-'+today()+'.csv',[
+   ['اسم النشاط','معرّف الملف','الفئة','حالة إدارة الملف','حالة الدليل','آخر قراءة للحالة','حالات المتابعة المطابقة'],
+   ...data.profiles.map(item=>[item.title,item.name,item.category?.label||'',
+    googleStateLabel(item.details?.status||'reading')[0],googleStateLabel(directoryState(item))[0],
+    item.statusReadAt||'',linkedCases.get(item.name)?.length??0])
+  ]);
+  setExportOpen(false);
+  notify('تم تنزيل ملفات Google المقروءة.');
+ }
  function doExport(csv=false){if(csv){const rows=[['اسم النشاط','الحالة','حالة Google','السبب','آخر إجراء','الأولوية','المستندات المتوفرة','الخطوة التالية'],...records.map(c=>[c.name,statuses[c.status],c.googleStatus,c.reason,c.lastAction,priorities[c.priority],c.evidence.filter(e=>e.state==='available').map(e=>e.title).join('؛ '),c.nextStep])];const cell=(v:string)=>'"'+(/^[=+@\-\t\r]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"';downloadFile('marsad-cases-'+today()+'.csv','\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')}else downloadFile('marsad-backup-'+today()+'.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),cases:records},null,2),'application/json');setExportOpen(false);notify('تم تنزيل نسخة من البيانات.')}
  return <div className="app-shell"><a className="skip-link" href="#main">تخطي إلى المحتوى</a>{mobileNav&&<button className="nav-overlay" aria-label="إغلاق القائمة" onClick={()=>setMobileNav(false)}/>}
- <aside className={'sidebar '+(mobileNav?'open':'')}><a className="brand-link" href="/marsad/" onClick={e=>{e.preventDefault();navigate('dashboard')}}><Brand/></a><div className="workspace-label">مساحة العمل <span>خاصة</span></div><nav aria-label="القائمة الرئيسية">{navItems.map(n=><button key={n.id} className={(view===n.id&&!selected||n.id==='files'&&selected)?'active':''} onClick={()=>navigate(n.id)}><n.icon size={19}/><span>{n.label}</span>{n.id==='files'&&<small>{number(active.length)}</small>}</button>)}</nav><div className="sidebar-separator"/><div className="sidebar-label">حالات المتابعة</div><button className="sidebar-status" onClick={()=>statFilter('review')}><i className="dot amber"/>بانتظار Google <small>{number(review)}</small></button><button className="sidebar-status" onClick={()=>statFilter('action')}><i className="dot coral"/>تحتاج إجراء <small>{number(action)}</small></button><button className="sidebar-status" onClick={()=>statFilter('operational')}><i className="dot green"/>موثّقة أو مستعادة <small>{number(restored)}</small></button><div className="sidebar-bottom"><div className="sidebar-tip"><ShieldCheck size={21}/><strong>كل حالة لها مسار</strong><p>أدلة واضحة، وخطوة تالية،<br/>وسجل يحفظ التفاصيل.</p></div><button className="help-link" onClick={async()=>{if(dirty&&!confirm('لديك مسودة غير محفوظة. تسجيل الخروج؟'))return;const r=await fetch('/marsad/api/auth',{method:'POST',headers:{'Content-Type':'application/json','X-Casebook-Request':'1'},body:JSON.stringify({action:'logout'})});if(r.ok)location.assign('/marsad/login/');else notify('تعذّر تسجيل الخروج. أعد المحاولة.')}}><LockKeyhole size={17}/>تسجيل الخروج</button><button className="help-link" onClick={()=>setHelp(true)}><HelpCircle size={17}/>دليل استخدام مرصد<ArrowUpLeft size={15}/></button><a className="workspace-home-link" href="/admin/google-business/" target="_blank" rel="noreferrer">أداء Google والتحقق<ExternalLink size={14}/></a><a className="workspace-home-link" href="/" target="_blank" rel="noreferrer">الموقع الرئيسي<ExternalLink size={14}/></a><div className="profile"><img src="/assets/brand/eslam-elshikh-portrait-20260827.webp" width="36" height="36" alt="المهندس إسلام الشيخ"/><div><strong>إسلام الشيخ</strong><small>مدير مساحة العمل</small></div><span className="online-dot"/></div></div></aside>
- <div className="main-shell"><header className="topbar"><div className="topbar-crumb"><button className="icon-btn mobile-menu" aria-label="فتح القائمة" onClick={()=>setMobileNav(true)}><Menu size={22}/></button><span>مساحة العمل</span><ChevronLeft size={14}/><strong>{selected?'تفاصيل الملف':navItems.find(n=>n.id===view)?.label}</strong></div><div className="topbar-right"><span className="save-state">{busy?<LoaderCircle size={15} className="spin"/>:<Cloud size={16}/>}<i/>{busy?'جارٍ الحفظ…':'حفظ دائم'}</span><ThemeToggle/><span className="topbar-divider"/><span className="today"><CalendarDays size={16}/>{formatDate(today(),true)}</span><button className="icon-btn" title="مزامنة السجل المحفوظ" aria-label="مزامنة السجل المحفوظ" disabled={busy||dirty||!!edit} onClick={()=>load()}><RefreshCw size={17} className={loading?'spin':''}/></button></div></header>
- <main id="main" className="main-content">{error&&records.length>0&&<div className="sync-error" role="alert"><AlertCircle size={17}/><p>{error} · آخر سحب ناجح: {lastRead||'غير مسجّل'}. السجلات المعروضة محفوظة.</p><button onClick={()=>load(true)}>إعادة المحاولة</button></div>}{loading&&!records.length?<div className="loading-state"><LoaderCircle size={30} className="spin"/><h2>نجهّز مساحة المتابعة…</h2><p>جارٍ تحميل الملفات والبيانات المحفوظة.</p></div>:error&&!records.length?<Empty title="تعذّر تحميل البيانات" body={error} action={<button className="btn primary" onClick={()=>load()}><RefreshCw size={16}/>إعادة المحاولة</button>}/>:selected?current?<Detail key={current.id} c={current} tab={tab} setTab={setTab} onBack={()=>navigate('files')} onEdit={()=>setEdit({record:current,revision:current.revision})} persist={persist} busy={busy} notify={notify} onDirty={setDirtyState}/>:<Empty title="هذا الملف غير موجود" body="اختر ملفًا من قائمة المتابعة أو أضف ملفًا جديدًا." action={<button className="btn primary" onClick={()=>navigate('files')}>عرض الملفات</button>}/>:<>
- <section className={'page-heading '+(view==='dashboard'?'workspace-hero':'')}><div><p className="eyebrow"><span className="little-line"/>مساحة المهندس إسلام الشيخ</p><h1>{view==='dashboard'?'مرصد الملفات التجارية':view==='files'?'كل الملفات':view==='evidence'?'مكتبة الأدلة':view==='sources'?'المصادر والمزامنة':'السجل الزمني'}</h1><p>{view==='dashboard'?'كل ملف، وكل قرار، وخطوتك القادمة. رؤية واحدة، بهويتك.':view==='files'?'رتّب الحالات وراجع آخر إجراء وحدّد ما يأتي بعده.':view==='evidence'?'المستندات المتاحة وما يحتاج استكمالًا، ملفًا بملف.':view==='sources'?'مصدر كل حالة، وتاريخ مشاهدتها، وحقيقة الاتصال بالمصادر.':'تاريخ القرارات والطلبات والمتابعات والتعديلات اليدوية.'}</p></div><div className="heading-actions"><div className="export-wrap"><button className="btn secondary" disabled={!records.length} onClick={()=>setExportOpen(!exportOpen)} aria-expanded={exportOpen}><ArrowDownToLine size={16}/>تصدير<ChevronDown size={13}/></button>{exportOpen&&<div className="export-menu"><button onClick={()=>doExport()}>نسخة كاملة JSON<Download size={15}/></button><button onClick={()=>doExport(true)}>جدول الملفات CSV<Table2 size={15}/></button></div>}</div><button className="btn primary" onClick={()=>setEdit({record:blankCase(),revision:0})}><Plus size={18}/>إضافة ملف</button></div></section>
- {(view==='dashboard'||view==='files')&&<><section className="stats" aria-label="ملخص الحالات">{[{label:'إجمالي الملفات',value:active.length,sub:'في مساحة المتابعة',icon:Files,tone:'neutral',filter:''},{label:'بانتظار Google',value:review,sub:'طلبات قيد المراجعة',icon:Clock3,tone:'amber',filter:'review'},{label:'تحتاج إجراء',value:action,sub:'للتحقق أو الاستكمال',icon:AlertCircle,tone:'coral',filter:'action'},{label:'موثّقة أو مستعادة',value:restored,sub:'حالة موثّقة في المصدر',icon:ShieldCheck,tone:'green',filter:'operational'}].map(s=><button key={s.label} className={'stat-card '+s.tone} onClick={()=>statFilter(s.filter)}><div><span>{s.label}</span><span className="stat-icon"><s.icon size={19}/></span></div><strong>{number(s.value).padStart(2,'٠')}</strong><p><i/>{s.sub}<ArrowUpLeft size={14}/></p></button>)}</section>
- <SourceNotice records={active} status={syncStatus} lastRead={lastRead} onOpen={()=>navigate('sources')}/>
+ <aside className={'sidebar '+(mobileNav?'open':'')}><a className="brand-link" href="/marsad/" onClick={e=>{e.preventDefault();navigate('dashboard')}}><Brand/></a><div className="workspace-label">مساحة العمل <span>خاصة</span></div><nav aria-label="القائمة الرئيسية">{navItems.map(n=><button key={n.id} className={view===n.id?'active':''} aria-current={view===n.id?'page':undefined} onClick={()=>navigate(n.id)}><n.icon size={19}/><span>{n.label}</span>{n.id==='files'&&google.snapshot&&<small>{number(google.snapshot.profiles.length)}</small>}{n.id==='cases'&&lastRead&&<small>{number(active.length)}</small>}</button>)}</nav><div className="sidebar-separator"/><div className="sidebar-label">حالات المتابعة</div><button className="sidebar-status" onClick={()=>statFilter('review')}><i className="dot amber"/>بانتظار Google <small>{number(review)}</small></button><button className="sidebar-status" onClick={()=>statFilter('action')}><i className="dot coral"/>تحتاج إجراء <small>{number(action)}</small></button><button className="sidebar-status" onClick={()=>statFilter('operational')}><i className="dot green"/>موثّقة أو مستعادة <small>{number(restored)}</small></button><div className="sidebar-bottom"><div className="sidebar-tip"><ShieldCheck size={21}/><strong>كل حالة لها مسار</strong><p>أدلة واضحة، وخطوة تالية،<br/>وسجل يحفظ التفاصيل.</p></div><button className="help-link" onClick={async()=>{if(dirty&&!confirm('لديك مسودة غير محفوظة. تسجيل الخروج؟'))return;const r=await fetch('/marsad/api/auth',{method:'POST',headers:{'Content-Type':'application/json','X-Casebook-Request':'1'},body:JSON.stringify({action:'logout'})});if(r.ok)location.assign('/marsad/login/');else notify('تعذّر تسجيل الخروج. أعد المحاولة.')}}><LockKeyhole size={17}/>تسجيل الخروج</button><button className="help-link" onClick={()=>setHelp(true)}><HelpCircle size={17}/>دليل استخدام مرصد<ArrowUpLeft size={15}/></button><a className="workspace-home-link" href="/" target="_blank" rel="noreferrer">الموقع الرئيسي<ExternalLink size={14}/></a><div className="profile"><img src="/assets/brand/eslam-elshikh-portrait-20260827.webp" width="36" height="36" alt="المهندس إسلام الشيخ"/><div><strong>إسلام الشيخ</strong><small>مدير مساحة العمل</small></div><span className="online-dot"/></div></div></aside>
+ <div className="main-shell"><header className="topbar"><div className="topbar-crumb"><button className="icon-btn mobile-menu" aria-label="فتح القائمة" onClick={()=>setMobileNav(true)}><Menu size={22}/></button><span>مساحة العمل</span><ChevronLeft size={14}/><strong>{selectedProfile?'ملف Google':selected?'تفاصيل الحالة':navItems.find(n=>n.id===view)?.label}</strong></div><div className="topbar-right"><span className="save-state">{busy?<LoaderCircle size={15} className="spin"/>:<Cloud size={16}/>}<i/>{busy?'جارٍ الحفظ…':'السجل محفوظ'}</span><ThemeToggle/><span className="topbar-divider"/><span className="today"><CalendarDays size={16}/>{formatDate(today(),true)}</span><button className="icon-btn" title="تحديث مرصد" aria-label="تحديث مرصد" disabled={busy||dirty||!!edit} onClick={()=>{void load();void google.refresh()}}><RefreshCw size={17} className={loading||google.reading?'spin':''}/></button></div></header>
+ <main id="main" className="main-content">
+ {error&&<div className="sync-error" role="alert"><AlertCircle size={17}/><p>{error}</p><button onClick={()=>void load()}>إعادة قراءة الحالات</button></div>}
+ {selectedProfile?profile?
+  <GoogleProfileDetail key={profile.name} profile={profile} google={google} cases={linkedCases.get(profile.name)??[]}
+   onBack={()=>navigate('files')} onOpenCase={id=>navigate('cases',id)} onAddCase={addGoogleCase}/>:
+  <Empty title={google.reading?'جارٍ تحميل ملف Google':'ملف Google غير متاح'} body={google.session?.connected?'اختر ملفًا من دليل الحساب المتصل.':'اربط حساب إدارة ملفات Google لعرض هذا الملف.'}
+   action={<div className="google-report-actions"><GoogleConnectionAction google={google}/><button className="btn secondary" onClick={()=>navigate('files')}>عودة إلى الملفات</button></div>}/>:
+ selected?current?
+  <>
+   {linkedProfile&&<div className="google-case-bridge"><span><Radio size={16}/> مرتبط بملف Google</span><button className="text-link" onClick={()=>openProfile(linkedProfile.name)}>عرض الملف الحي في مرصد<ArrowUpLeft size={15}/></button></div>}
+   <Detail key={current.id} c={current} tab={tab} setTab={setTab} onBack={()=>navigate('cases')} onEdit={()=>setEdit({record:current,revision:current.revision})} persist={persist} busy={busy} notify={notify} onDirty={setDirtyState}/>
+  </>:
+  <Empty title={loading?'جارٍ تحميل الحالة':'الحالة غير متاحة'} body="يمكنك العودة إلى الحالات الموثّقة." action={<button className="btn primary" onClick={()=>navigate('cases')}>عرض الحالات</button>}/>:
+ <>
+  <section className={'page-heading '+(view==='dashboard'?'workspace-hero':'')}>
+    <div><p className="eyebrow"><span className="little-line"/>مساحة المهندس إسلام الشيخ</p><h1>{pageCopy[view][0]}</h1><p>{pageCopy[view][1]}</p></div>
+    {(view==='dashboard'||view==='files'||view==='cases')&&<div className="heading-actions">
+     <div className="export-wrap"><button className="btn secondary" disabled={!records.length&&!google.snapshot?.profiles.length}
+      onClick={()=>setExportOpen(!exportOpen)} aria-expanded={exportOpen}><ArrowDownToLine size={16}/>تصدير<ChevronDown size={13}/></button>
+      {exportOpen&&<div className="export-menu">
+       {google.snapshot?.profiles.length?<button onClick={exportGoogle}>ملفات Google CSV<Table2 size={15}/></button>:null}
+       {records.length>0&&<><button onClick={()=>doExport(true)}>الحالات المحفوظة CSV<Table2 size={15}/></button><button onClick={()=>doExport()}>نسخة الحالات JSON<Download size={15}/></button></>}
+      </div>}
+     </div>
+     {view==='dashboard'&&!google.session?.connected?<GoogleConnectionAction google={google}/>:
+      <button className="btn primary" onClick={()=>setEdit({record:blankCase(),revision:0})}><Plus size={18}/>إضافة متابعة</button>}
+    </div>}
+  </section>
+  {view==='dashboard'&&<>
+   <WorkspaceStats google={google} casesCount={lastRead?active.length:null} onFiles={openDirectory} onCases={()=>statFilter('')}/>
+   <SourceNotice google={google} lastRead={lastRead} onOpen={()=>navigate('sources')}/>
+  </>}
+  {view==='files'&&<GoogleDirectory google={google} cases={linkedCases} filter={googleFilter} setFilter={setGoogleFilter} onOpen={openProfile}/>}
+  {view==='cases'&&<>
  <section className="panel cases-panel"><div className="table-heading"><div><h2>ملفات المتابعة <span>{number(filtered.length)}</span></h2><p>ابدأ بالأولوية، وافتح الملف لمراجعة التفاصيل.</p></div><div className="view-switch" aria-label="طريقة عرض الملفات"><button aria-label="عرض الجدول" aria-pressed={layout==='table'} className={layout==='table'?'active':''} onClick={()=>setLayout('table')}><Table2 size={17}/></button><button aria-label="عرض البطاقات" aria-pressed={layout==='cards'} className={layout==='cards'?'active':''} onClick={()=>setLayout('cards')}><Grid2X2 size={17}/></button></div></div>
  <div className="table-toolbar"><div className="quick-tabs"><button className={!filterStatus?'active':''} onClick={()=>setFilterStatus('')}>الكل <small>{number(active.length)}</small></button><button className={filterStatus==='review'?'active':''} onClick={()=>setFilterStatus('review')}>قيد المراجعة <small>{number(review)}</small></button><button className={filterStatus==='action'?'active':''} onClick={()=>setFilterStatus('action')}>تحتاج إجراء <small>{number(action)}</small></button><button className={filterStatus==='operational'?'active':''} onClick={()=>setFilterStatus('operational')}>موثّقة <small>{number(restored)}</small></button></div><div className="search-filters"><label className="search"><Search size={17}/><input aria-label="البحث في الملفات" placeholder="ابحث عن نشاط أو رقم ملف…" value={query} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="مسح البحث" onClick={()=>setQuery('')}><X size={14}/></button>}</label><button className={'btn secondary filter-button '+(filtersOpen?'selected':'')} onClick={()=>setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}><SlidersHorizontal size={16}/>تصفية{(filterPriority||filterIssue)&&<i/>}</button></div></div>
  {filtersOpen&&<div className="filter-panel"><Field label="الحالة"><select value={filterStatus} onChange={e=>setFilterStatus(e.target.value)}><option value="">كل الحالات</option><option value="action">تحتاج إجراء</option><option value="operational">موثّقة أو مستعادة</option><Options items={statuses}/></select></Field><Field label="الأولوية"><select value={filterPriority} onChange={e=>setFilterPriority(e.target.value)}><option value="">كل الأولويات</option><Options items={priorities}/></select></Field><Field label="نوع المشكلة"><select value={filterIssue} onChange={e=>setFilterIssue(e.target.value)}><option value="">كل المشكلات</option><Options items={issues}/></select></Field><button className="text-link" onClick={clear}>مسح الفلاتر<X size={14}/></button></div>}
- {filtered.length===0?<Empty title="لا توجد ملفات تطابق البحث" body="جرّب اسمًا آخر أو عدّل الفلاتر المحددة." action={hasFilters?<button className="btn secondary" onClick={clear}>مسح البحث والفلاتر</button>:<button className="btn primary" onClick={()=>setEdit({record:blankCase(),revision:0})}>إضافة ملف</button>}/>:layout==='table'?<div className="table-scroll"><table className="case-table"><caption className="sr-only">الملفات التجارية وحالاتها وأولوياتها ومستنداتها والخطوات التالية</caption><thead><tr><th>اسم النشاط</th><th>الحالة الحالية</th><th>سبب التعليق / المشكلة</th><th>آخر إجراء</th><th>الأولوية</th><th>المستندات</th><th>الخطوة التالية</th><th><span className="sr-only">فتح الملف</span></th></tr></thead><tbody>{filtered.map(c=><tr key={c.id}><td><a className="business-cell" href={'/marsad/cases/'+c.id} onClick={e=>{e.preventDefault();navigate('files',c.id)}}><Avatar c={c}/><span><strong>{c.name}</strong><small>{c.city||'نطاق غير محدد'}<i/>{c.category||'نشاط غير محدد'}</small></span></a></td><td><Badge c={c}/><small className="status-caption">{c.googleStatus||'حالة Google غير مسجّلة'}</small><Freshness c={c}/></td><td><span className="issue-label">{issues[c.issue]}</span><small className="reason-preview">{c.reason||'غير مؤكد'}</small></td><td className="date-cell">{formatDate(c.lastAction)}<small>{c.lastAction?new Date(c.lastAction).getFullYear():''}</small></td><td><Priority value={c.priority}/></td><td><button className="doc-button" aria-label={'أدلة '+c.shortName} onClick={()=>navigate('files',c.id,'evidence')}><Progress c={c}/></button></td><td><p className="next-preview">{c.nextStep||'لم تُحدد بعد'}</p></td><td><a className="row-arrow" href={'/marsad/cases/'+c.id} aria-label={'فتح '+c.name} onClick={e=>{e.preventDefault();navigate('files',c.id)}}><ArrowUpLeft size={17}/></a></td></tr>)}</tbody></table></div>:<div className="case-cards">{filtered.map(c=><article className="case-card" key={c.id}><div><Avatar c={c}/><Badge c={c}/></div><h3><a href={'/marsad/cases/'+c.id} onClick={e=>{e.preventDefault();navigate('files',c.id)}}>{c.name}</a></h3><p>{issues[c.issue]} · {c.city||'نطاق غير محدد'}</p><div className="card-tags"><Priority value={c.priority}/><span>{formatDate(c.lastAction)}</span></div><div className="card-next">{c.nextStep||'أضف الخطوة التالية.'}</div><Freshness c={c}/><footer><Progress c={c}/><button className="text-link" onClick={()=>navigate('files',c.id)}>فتح الملف<ArrowUpLeft size={15}/></button></footer></article>)}</div>}
- <div className="table-footer"><span>عرض {number(filtered.length)} من {number(records.length)} ملفات</span><label>ترتيب حسب<select aria-label="ترتيب الملفات" value={sort} onChange={e=>setSort(e.target.value)}><option value="priority">الأولوية</option><option value="recent">آخر إجراء</option><option value="name">اسم النشاط</option></select><ChevronDown size={12}/></label></div></section>
- {view==='dashboard'&&<div className="dashboard-bottom"><section className="panel focus-panel"><div className="panel-title"><div><span className="eyebrow">خطوتك القادمة</span><h2>أين نركّز الآن؟</h2></div><span className="subtle-icon"><ArrowUpLeft size={20}/></span></div>{upcoming.length?upcoming.map((c,i)=><button className="focus-item" key={c.id} onClick={()=>navigate('files',c.id)}><span className="focus-number">{number(i+1).padStart(2,'٠')}</span><div><strong>{c.shortName||c.name}</strong><p>{c.nextStep||'حدّد الخطوة التالية.'}</p></div><ChevronLeft size={17}/></button>):<p className="muted">لا توجد حالات تتطلب متابعة حاليًا.</p>}</section><section className="panel recent-panel"><div className="panel-title"><div><span className="eyebrow">آخر المستجدات</span><h2>خطوات موثّقة</h2></div><button className="text-link" onClick={()=>navigate('timeline')}>عرض السجل<ArrowUpLeft size={14}/></button></div><Timeline entries={allEvents.slice(0,3)} onOpen={id=>navigate('files',id,'timeline')}/></section></div>}
+ {filtered.length===0?<Empty title="لا توجد ملفات تطابق البحث" body="جرّب اسمًا آخر أو عدّل الفلاتر المحددة." action={hasFilters?<button className="btn secondary" onClick={clear}>مسح البحث والفلاتر</button>:<button className="btn primary" onClick={()=>setEdit({record:blankCase(),revision:0})}>إضافة ملف</button>}/>:layout==='table'?<div className="table-scroll"><table className="case-table"><caption className="sr-only">الملفات التجارية وحالاتها وأولوياتها ومستنداتها والخطوات التالية</caption><thead><tr><th>اسم النشاط</th><th>الحالة الموثّقة</th><th>سبب التعليق / المشكلة</th><th>آخر إجراء</th><th>الأولوية</th><th>المستندات</th><th>الخطوة التالية</th><th><span className="sr-only">فتح الملف</span></th></tr></thead><tbody>{filtered.map(c=><tr key={c.id}><td><a className="business-cell" href={'/marsad/cases/'+c.id} onClick={e=>{e.preventDefault();navigate('files',c.id)}}><Avatar c={c}/><span><strong>{c.name}</strong><small>{c.city||'نطاق غير محدد'}<i/>{c.category||'نشاط غير محدد'}</small></span></a></td><td><Badge c={c}/><small className="status-caption">{c.googleStatus||'حالة Google غير مسجّلة'}</small><Freshness c={c}/></td><td><span className="issue-label">{issues[c.issue]}</span><small className="reason-preview">{c.reason||'غير مؤكد'}</small></td><td className="date-cell">{formatDate(c.lastAction)}<small>{c.lastAction?new Date(c.lastAction).getFullYear():''}</small></td><td><Priority value={c.priority}/></td><td><button className="doc-button" aria-label={'أدلة '+c.shortName} onClick={()=>navigate('files',c.id,'evidence')}><Progress c={c}/></button></td><td><p className="next-preview">{c.nextStep||'لم تُحدد بعد'}</p></td><td><a className="row-arrow" href={'/marsad/cases/'+c.id} aria-label={'فتح '+c.name} onClick={e=>{e.preventDefault();navigate('files',c.id)}}><ArrowUpLeft size={17}/></a></td></tr>)}</tbody></table></div>:<div className="case-cards">{filtered.map(c=><article className="case-card" key={c.id}><div><Avatar c={c}/><Badge c={c}/></div><h3><a href={'/marsad/cases/'+c.id} onClick={e=>{e.preventDefault();navigate('files',c.id)}}>{c.name}</a></h3><p>{issues[c.issue]} · {c.city||'نطاق غير محدد'}</p><div className="card-tags"><Priority value={c.priority}/><span>{formatDate(c.lastAction)}</span></div><div className="card-next">{c.nextStep||'أضف الخطوة التالية.'}</div><Freshness c={c}/><footer><Progress c={c}/><button className="text-link" onClick={()=>navigate('files',c.id)}>فتح الملف<ArrowUpLeft size={15}/></button></footer></article>)}</div>}
+ <div className="table-footer"><span>عرض {number(filtered.length)} من {number(filterStatus==='archived'?records.length:active.length)} حالة</span><label>ترتيب حسب<select aria-label="ترتيب الملفات" value={sort} onChange={e=>setSort(e.target.value)}><option value="priority">الأولوية</option><option value="recent">آخر إجراء</option><option value="name">اسم النشاط</option></select><ChevronDown size={12}/></label></div></section>
  </>}
- {view==='sources'&&<SourcesPanel status={syncStatus} records={active} lastRead={lastRead} loading={loading} onRefresh={()=>load()}/>}
+ {view==='dashboard'&&<div className="dashboard-bottom"><section className="panel focus-panel"><div className="panel-title"><div><span className="eyebrow">خطوتك القادمة</span><h2>أين نركّز الآن؟</h2></div><span className="subtle-icon"><ArrowUpLeft size={20}/></span></div>{upcoming.length?upcoming.map((c,i)=><button className="focus-item" key={c.id} onClick={()=>navigate('files',c.id)}><span className="focus-number">{number(i+1).padStart(2,'٠')}</span><div><strong>{c.shortName||c.name}</strong><p>{c.nextStep||'حدّد الخطوة التالية.'}</p></div><ChevronLeft size={17}/></button>):<p className="muted">لا توجد حالات تتطلب متابعة حاليًا.</p>}</section><section className="panel recent-panel"><div className="panel-title"><div><span className="eyebrow">آخر المستجدات</span><h2>خطوات موثّقة</h2></div><button className="text-link" onClick={()=>navigate('timeline')}>عرض السجل<ArrowUpLeft size={14}/></button></div><Timeline entries={allEvents.slice(0,3)} onOpen={id=>navigate('files',id,'timeline')}/></section></div>}
+ {view==='sources'&&<SourcesPanel status={syncStatus} records={active} lastRead={lastRead} loading={loading} onRefresh={()=>void load()} google={google}/>}
  {view==='evidence'&&<><div className="library-summary"><span className="library-icon"><FolderOpen size={25}/></span><div><h2>{number(active.reduce((n,c)=>n+c.evidence.length,0))} دليلًا في {number(active.length)} ملفات</h2><p>المتاح والمؤكد منفصل عن المستندات التي تحتاج مراجعة أو تحديثًا.</p></div><span className="tag">{number(active.reduce((n,c)=>n+evidenceProgress(c).ready,0))} متوفر</span></div><div className="evidence-library">{active.map(c=><section className="panel" key={c.id}><div className="library-case-head"><Avatar c={c}/><div><h2>{c.shortName||c.name}</h2><p>{c.category}</p></div><Badge c={c}/></div><Progress c={c}/><div className="library-docs">{c.evidence.map(e=><div key={e.id}><FileText size={16}/><span>{e.title}</span><i className={'doc-dot '+e.state} title={evidenceStates[e.state]}/><small>{evidenceStates[e.state]}</small></div>)}</div><button className="btn secondary" onClick={()=>navigate('files',c.id,'evidence')}>إدارة الأدلة<ArrowUpLeft size={16}/></button></section>)}</div></>}
  {view==='timeline'&&<section className="panel global-timeline"><div className="panel-title"><h2>مسار المتابعة</h2><span className="tag">{number(allEvents.length)} إجراء مسجّل</span></div>{allEvents.length?<Timeline entries={allEvents} onOpen={id=>navigate('files',id,'timeline')}/>:<Empty title="لا توجد إجراءات بعد" body="افتح أحد الملفات وسجّل أول إجراء."/>}</section>}
  </>}<footer className="page-footer"><span><span className="tiny-brand">مرصد</span> بهوية المهندس إسلام الشيخ.</span><span>مساحة إدارة مستقلة لملفات Google Business Profile</span><span className="private-footer"><ShieldCheck size={13}/>مساحة خاصة</span></footer></main></div>

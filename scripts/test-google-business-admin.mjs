@@ -211,6 +211,7 @@ async function signedSession(overrides = {}, failVoice = false, corruptSignature
   );
   const loginUrl = new URL('/api/google-business/?action=login', origin);
   if (behavior.section) loginUrl.searchParams.set('section', behavior.section);
+  if (behavior.workspace) loginUrl.searchParams.set('workspace', behavior.workspace);
   const login = await handler(new Request(loginUrl));
   const jar = jarFrom(login),
     flow = flowFrom(jar);
@@ -359,6 +360,16 @@ test('cross-site login and missing/tampered state are rejected before exchange',
     403,
   );
   assert.equal(calls, 0);
+});
+test('the Marsad sign-in returns to the workspace with the existing private Google session', async () => {
+  const x = await signedSession({}, false, false, { workspace: 'marsad' });
+  assert.equal(x.callback.status, 200);
+  assert.equal(x.callback.headers.get('cache-control'), 'private, no-store');
+  assert.match(await x.callback.text(), /http-equiv="refresh" content="0;url=\/marsad\//);
+  const response = await x.handler(new Request(`${origin}/api/google-business/?action=session`, { headers: { cookie: x.jar } }));
+  assert.equal((await response.json()).connected, true);
+  const other = await signedSession({}, false, false, { workspace: 'https://outside.example/marsad/' });
+  assert.equal(other.callback.headers.get('location'), '/admin/google-business/');
 });
 test('a correctly signed allowed administrator receives a private session', async () => {
   const x = await signedSession();

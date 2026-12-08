@@ -106,7 +106,7 @@ export function createHandler({env = process.env, store = createRemoteStore(env)
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self' data: blob:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.ggpht.com; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'");
     try {
       const secure = env.VERCEL === '1' || env.NODE_ENV === 'production';
       if (!env.MARSAD_SESSION_SECRET || env.MARSAD_SESSION_SECRET.length < 32) throw new Error('Session configuration missing');
