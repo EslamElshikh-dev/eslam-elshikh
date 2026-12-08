@@ -36,6 +36,26 @@ async function harness(fn, configuration = env) {
 }
 const cookieFrom = response => response.headers.get('set-cookie').split(';')[0];
 
+test('case history requires the owner session and matches the exact Google profile identifier', async () => harness(async ({store, call}) => {
+  const date = '2026-11-06';
+  store.cases = async () => Response.json({cases: [
+    {id: 'matched', profileId: 'locations/123456789', name: 'Fixture business', status: 'restored',
+      googleStatus: 'مستعاد', provenance: {observedAt: date}, email: 'private@example.test',
+      events: [{date, title: 'Restored', kind: 'decision', body: 'private details'}]},
+    {id: 'other', profileId: '123456700', name: 'Fixture business', status: 'suspended', events: []},
+  ]});
+  const path = '/marsad/api/cases?profileId=123456789';
+  assert.equal((await call(path)).status, 401);
+  const cookie = cookieFrom(await call('/marsad/api/auth', {body: {action: 'setup', username: 'admin', password, token}}));
+  const response = await call(path, {cookie});
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {profileId: '123456789', cases: [{
+    id: 'matched', status: 'restored', statusText: 'مستعاد', observedAt: date,
+    events: [{date, title: 'Restored', kind: 'decision'}],
+  }]});
+  assert.equal((await call('/marsad/api/cases?profileId=bad-id', {cookie})).status, 400);
+}));
+
 test('private portal: activation, session, edits, conflicts, logout and login', async () => harness(async ({store, call}) => {
   let response = await call('/marsad/');
   assert.equal(response.status, 303); assert.equal(response.headers.get('location'), '/marsad/login/');

@@ -1,7 +1,7 @@
 import { profileBrand } from './profile-brands.mjs';
+import { VERIFICATIONS, businessOpenStatus, merchantStatus } from './verification.mjs';
 
 const BUSINESS_INFO = 'https://mybusinessbusinessinformation.googleapis.com/v1';
-const VERIFICATIONS = 'https://mybusinessverifications.googleapis.com/v1';
 const MEDIA = 'https://mybusiness.googleapis.com/v4';
 
 const categoryId = (name) =>
@@ -13,7 +13,6 @@ function locationCard(location, labels) {
   const category = location.categories?.primaryCategory;
   const id = categoryId(category?.name);
   const label = labels.get(id) || category?.displayName || null;
-  const open = location.openInfo?.status;
   return {
     name: location.name,
     title: location.title,
@@ -22,7 +21,7 @@ function locationCard(location, labels) {
     businessType: location.serviceArea?.businessType ?? null,
     businessRegion: location.serviceArea?.regionCode ?? null,
     category: label ? { id: id || label, label } : null,
-    openStatus: ['OPEN', 'CLOSED_TEMPORARILY', 'CLOSED_PERMANENTLY'].includes(open) ? open : null,
+    openStatus: businessOpenStatus(location),
   };
 }
 
@@ -51,18 +50,6 @@ export async function directoryCards(get, locations) {
     }
   }
   return locations.map((location) => locationCard(location, labels));
-}
-
-function merchantStatus(voice) {
-  const reason = voice.complyWithGuidelines?.recommendationReason;
-  if (reason === 'BUSINESS_LOCATION_SUSPENDED') return 'suspended';
-  if (reason === 'BUSINESS_LOCATION_DISABLED') return 'disabled';
-  if (voice.resolveOwnershipConflict) return 'ownership_conflict';
-  if (voice.complyWithGuidelines) return 'guideline_review';
-  if (voice.verify) return voice.verify.hasPendingVerification ? 'verification_started' : 'verify';
-  if (voice.waitForVoiceOfMerchant) return 'review';
-  if (voice.hasVoiceOfMerchant === true) return 'active';
-  return 'unknown';
 }
 
 function googlePhotoUrl(value) {
