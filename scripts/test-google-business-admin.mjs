@@ -175,7 +175,9 @@ async function signedSession(overrides = {}, failVoice = false, corruptSignature
     (...a) => provider.fetcher(...a),
     () => instant,
   );
-  const login = await handler(new Request(`${origin}/api/google-business/?action=login`));
+  const loginUrl = new URL('/api/google-business/?action=login', origin);
+  if (behavior.section) loginUrl.searchParams.set('section', behavior.section);
+  const login = await handler(new Request(loginUrl));
   const jar = jarFrom(login),
     flow = flowFrom(jar);
   provider = mockProvider(flow.nonce, overrides, failVoice, corruptSignature, behavior);
@@ -221,6 +223,34 @@ test('the dashboard renders its private shell through the production rewrite', a
   assert.doesNotMatch(html, /admin@example\.test|synthetic-client|1310426400263731431/);
   const headersOnly = await handle(new Request(`${origin}/admin/google-business/`, { method: 'HEAD' }));
   assert.equal(await headersOnly.text(), '');
+});
+
+test('dashboard sections render on deep links and keep the private response headers', async () => {
+  const handle = createHandler(
+    env,
+    () => assert.fail('Navigation must not call Google'),
+    () => instant,
+  );
+  for (const section of ['profiles', 'verification', 'performance', 'keywords']) {
+    for (const path of [
+      `/admin/google-business/${section}/`,
+      `/api/google-business/?route=dashboard&section=${section}`,
+    ]) {
+      const page = await handle(new Request(origin + path));
+      assert.equal(page.status, 200);
+      assert.equal(page.headers.get('cache-control'), 'private, no-store');
+      assert.match(await page.text(), new RegExp(`data-initial-view="${section}"`));
+    }
+  }
+  const unknown = await handle(new Request(`${origin}/admin/google-business/unknown/`));
+  assert.equal(unknown.status, 404);
+});
+
+test('Google sign-in returns only to a recognized section on the dashboard', async () => {
+  const keywords = await signedSession({}, false, false, { section: 'keywords' });
+  assert.equal(keywords.callback.headers.get('location'), '/admin/google-business/keywords/');
+  const external = await signedSession({}, false, false, { section: 'https://example.test/redirect' });
+  assert.equal(external.callback.headers.get('location'), '/admin/google-business/');
 });
 test('anonymous requests cannot read business accounts or locations', async () => {
   let calls = 0;

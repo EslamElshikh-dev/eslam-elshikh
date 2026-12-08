@@ -1,11 +1,26 @@
-import { apiPath } from './paths.mjs';
+import { apiPath, dashboardSections, dashboardUrl } from './paths.mjs';
 
-export function renderGoogleBusinessAdmin(version) {
+const icon = (name) => `<span class="icon icon-${name}" aria-hidden="true"></span>`;
+const workspaceLink = (section, text, className = '', picker = false) =>
+  `<a class="${className}" href="${dashboardUrl(section)}" data-view="${section}"${picker ? ' data-picker' : ''}>${text}</a>`;
+
+function workspaceNavigation(current) {
+  return Object.entries(dashboardSections)
+    .map(
+      ([section, item]) =>
+        `<a class="nav-item" href="${dashboardUrl(section)}" data-view="${section}"${section === current ? ' aria-current="page"' : ''}>
+      ${icon(section)}<span class="nav-label">${item.label}</span><span class="nav-short">${item.compact}</span>
+    </a>`,
+    )
+    .join('');
+}
+
+export function renderGoogleBusinessAdmin(version, current = 'overview') {
   return `<!doctype html>
 <html lang="ar-SA" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <title>ملفات Google التجارية | مرصد إسلام الشيخ</title>
@@ -14,65 +29,106 @@ export function renderGoogleBusinessAdmin(version) {
   <link rel="stylesheet" href="/assets/css/google-business-admin.css?v=${version}">
   <script type="module" src="/assets/js/google-business-admin.js?v=${version}"></script>
 </head>
-<body data-api="${apiPath}">
-  <a class="skip" href="#main">انتقل إلى المحتوى</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="/">إسلام الشيخ</a>
-      <div class="topbar-actions">
-        <a href="/marsad/">لوحة الحالات في مرصد</a>
-        <button type="button" id="logout" class="button secondary" hidden>تسجيل الخروج</button>
-      </div>
+<body data-api="${apiPath}" data-initial-view="${current}">
+  <section id="connection" class="sign-in" aria-labelledby="sign-in-heading">
+    <div class="sign-in-banner">
+      <a class="brand" href="/marsad/"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مرصد</strong><small>إسلام الشيخ</small></span></a>
+      <div><h1 id="sign-in-heading">ملفات Google التجارية</h1><p>تابع حالة التحقق والأداء وكلمات البحث من مساحة واحدة.</p></div>
     </div>
-  </header>
-  <main id="main" class="container">
-    <header class="page-header">
-      <h1>ملفات Google التجارية</h1>
-      <p>متابعة التحقق وقراءة مؤشرات الأداء من حساب الإدارة.</p>
-    </header>
-    <section id="connection" class="panel connect" aria-label="ربط حساب Google">
-      <h2>الدخول بحساب Google</h2>
+    <div class="sign-in-card">
+      <h2>دخول الإدارة</h2>
       <p id="session-state" role="status">جارٍ التحقق من جاهزية الاتصال…</p>
-      <a id="login" class="button" href="${apiPath}?action=login" hidden>تسجيل الدخول بحساب Google</a>
-    </section>
-    <noscript><p>فعّل JavaScript لعرض الملفات وحالة الاتصال.</p></noscript>
-    <div id="workspace" class="workspace" hidden>
-      <aside class="panel files" aria-label="اختيار ملف تجاري">
-        <h2>الملفات</h2>
-        <label for="account">حساب الملفات</label>
-        <select id="account"><option value="">اختر الحساب</option></select>
-        <button type="button" id="more-accounts" class="button secondary" hidden>المزيد من الحسابات</button>
-        <label for="search">ابحث في الملفات</label>
-        <input id="search" type="search" placeholder="اسم الملف أو رقم الهاتف" disabled>
-        <p id="files-state" class="muted" role="status"></p>
-        <ul id="files-list" class="file-list"></ul>
-        <button type="button" id="more-files" class="button secondary" hidden>تحميل ملفات إضافية</button>
-      </aside>
-      <section class="profile" aria-labelledby="profile-name">
-        <header class="panel profile-header">
-          <div><h2 id="profile-name">اختر ملفًا تجاريًا</h2><p id="profile-id" class="muted" dir="ltr"></p></div>
-          <p id="connected-account" class="muted"></p>
-          <nav id="tabs" class="tabs" aria-label="أقسام الملف" hidden>
-            <button type="button" data-panel="status" aria-pressed="true">الحالة والسجل</button>
-            <button type="button" data-panel="options" aria-pressed="false">طرق التحقق</button>
-            <button type="button" data-panel="performance" aria-pressed="false">الأداء اليومي</button>
-            <button type="button" data-panel="keywords" aria-pressed="false">كلمات البحث</button>
-          </nav>
-        </header>
-        <div id="profile-panels" hidden>
-          <section class="panel" id="status" aria-labelledby="status-heading">
-            <div class="section-header"><h3 id="status-heading">الحالة لدى Google</h3><button type="button" id="read-status" class="button secondary">تحديث الحالة</button></div>
-            <p id="voice" role="status"></p>
+      <a id="login" class="button primary" href="${apiPath}?action=login&amp;section=${current}" hidden>${icon('google')} تسجيل الدخول بحساب Google</a>
+      <a class="text-link" href="/marsad/">لوحة الحالات في مرصد ${icon('external')}</a>
+      <noscript><p>فعّل JavaScript لعرض الملفات وحالة الاتصال.</p></noscript>
+    </div>
+  </section>
+
+  <div id="workspace" class="app-shell" hidden>
+    <a class="skip" href="#main">انتقل إلى المحتوى</a>
+    <aside class="sidebar">
+      <a class="brand" href="/marsad/"><span class="brand-mark" aria-hidden="true">م</span><span><strong>مرصد</strong><small>ملفات Google التجارية</small></span></a>
+      <nav id="workspace-nav" class="workspace-nav" aria-label="أقسام اللوحة">${workspaceNavigation(current)}</nav>
+      <div class="sidebar-footer">
+        <a class="casebook-link" href="/marsad/">${icon('external')} لوحة الحالات في مرصد</a>
+        <div class="account-badge">
+          <img src="/assets/brand/eslam-elshikh-portrait-20260827.webp" width="36" height="36" alt="">
+          <div><span>حساب Google متصل</span><bdi id="connected-account"></bdi></div>
+          <span class="connection-dot" aria-hidden="true"></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="work-area">
+      <header class="toolbar">
+        <nav class="crumb" aria-label="مسار الصفحة"><a href="/marsad/">مرصد</a><span aria-hidden="true">/</span><span id="current-section" aria-current="page">${dashboardSections[current].label}</span></nav>
+        <div class="toolbar-actions">
+          <a class="profile-switch" href="${dashboardUrl('profiles')}" data-view="profiles" data-picker>
+            <span id="profile-initial" class="profile-token" aria-hidden="true">${icon('profiles')}</span>
+            <span id="active-profile">اختيار ملف تجاري</span><span class="switch-arrow" aria-hidden="true"></span>
+          </a>
+          <button type="button" id="logout" class="button icon-button" aria-label="تسجيل الخروج" title="تسجيل الخروج">${icon('exit')}</button>
+        </div>
+      </header>
+
+      <main id="main" class="content">
+        <header class="page-heading"><h1 id="view-heading" tabindex="-1">${dashboardSections[current].label}</h1><p id="page-context" hidden></p></header>
+        <section id="profile-required" class="panel empty-context" hidden aria-labelledby="profile-required-title">
+          <span class="empty-icon">${icon('profiles')}</span><h2 id="profile-required-title">اختر ملفًا تجاريًا</h2>
+          <p id="profile-required-copy"></p>
+          ${workspaceLink('profiles', 'اختيار ملف', 'button primary', true)}
+        </section>
+
+        <section data-page="overview"${current === 'overview' ? '' : ' hidden'}>
+          <div id="overview-start" class="overview-banner">
+            <div><h2>اختر ملفًا تجاريًا للمتابعة</h2><p id="directory-overview">جارٍ قراءة الحسابات من Google…</p></div>
+            ${workspaceLink('profiles', `عرض الملفات ${icon('arrow')}`, 'button banner-action')}
+          </div>
+          <div id="overview-profile" hidden>
+            <div class="overview-banner profile-banner">
+              <div class="banner-identity"><span id="overview-initial" class="banner-token" aria-hidden="true"></span><div><h2 id="overview-name"></h2><p id="overview-location" hidden></p></div></div>
+              ${workspaceLink('profiles', `تغيير الملف ${icon('arrow')}`, 'button banner-action', true)}
+            </div>
+            <div class="overview-grid">
+              <section class="panel overview-status" aria-labelledby="overview-status-heading">
+                <div class="section-head"><span class="section-icon">${icon('verification')}</span><h2 id="overview-status-heading">الحالة لدى Google</h2></div>
+                <p id="overview-voice" class="status-pill" role="status">بانتظار القراءة</p>
+                <p id="overview-checked" class="muted"></p>
+                ${workspaceLink('verification', `عرض الحالة وسجل التحقق ${icon('arrow')}`, 'text-link')}
+              </section>
+              <section class="panel overview-performance" aria-labelledby="overview-performance-heading">
+                <div class="section-head"><span class="section-icon">${icon('performance')}</span><h2 id="overview-performance-heading">أداء آخر ٧ أيام</h2><button type="button" id="read-overview" class="button quiet">${icon('refresh')} تحديث</button></div>
+                <div id="overview-metrics" class="overview-metrics" hidden></div>
+                <p id="overview-performance-state" class="muted" role="status"></p>
+                ${workspaceLink('performance', `فتح التقرير اليومي ${icon('arrow')}`, 'text-link')}
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section data-page="profiles" class="panel directory"${current === 'profiles' ? '' : ' hidden'}>
+          <div class="directory-tools">
+            <div><label for="account">حساب الملفات</label><div class="account-controls"><select id="account"><option value="">اختر الحساب</option></select><button type="button" id="more-accounts" class="button secondary" hidden>المزيد من الحسابات</button></div></div>
+            <div><label for="search">ابحث في الملفات</label><div class="search-field">${icon('keywords')}<input id="search" type="search" placeholder="اسم الملف أو رقم الهاتف" disabled></div></div>
+          </div>
+          <p id="files-state" class="directory-count muted" role="status"></p>
+          <ul id="files-list" class="file-list" aria-label="نتائج البحث في الملفات"></ul>
+          <button type="button" id="more-files" class="button secondary" hidden>تحميل ملفات إضافية</button>
+        </section>
+
+        <div data-page="verification" data-needs-profile class="verification-grid" hidden>
+          <section class="panel verification-status" id="status" aria-labelledby="status-heading">
+            <div class="section-head"><span class="section-icon">${icon('verification')}</span><h2 id="status-heading">الحالة وسجل المحاولات</h2><button type="button" id="read-status" class="button quiet">${icon('refresh')} تحديث الحالة</button></div>
+            <p id="voice" class="status-pill" role="status"></p>
             <dl class="facts">
               <div><dt>سلطة إدارة الملف</dt><dd id="authority">—</dd></div>
               <div><dt>حالة النشر والإدارة</dt><dd id="merchant">—</dd></div>
               <div><dt>وقت آخر قراءة</dt><dd id="checked">—</dd></div>
             </dl>
-            <h3>محاولات التحقق</h3>
-            <div id="history" role="status"></div>
+            <h3>محاولات التحقق</h3><div id="history" role="status"></div>
           </section>
-          <section class="panel" id="options" aria-labelledby="options-heading" hidden>
-            <div class="section-header"><h3 id="options-heading">طرق التحقق المتاحة</h3></div>
+          <section class="panel verification-options" id="options" aria-labelledby="options-heading">
+            <div class="section-head"><span class="section-icon">${icon('profiles')}</span><h2 id="options-heading">طرق التحقق المتاحة</h2></div>
             <form id="options-form" autocomplete="off">
               <label for="option-language">لغة القراءة</label>
               <select id="option-language"><option value="compare">مقارنة العربية والإنجليزية</option><option value="ar">العربية</option><option value="en">الإنجليزية</option></select>
@@ -87,42 +143,52 @@ export function renderGoogleBusinessAdmin(version) {
                 </div>
                 <label class="check"><input type="checkbox" id="confirm-address" required> هذا عنوان النشاط الفعلي، وأوافق على إرساله إلى Google لفحص الطرق المتاحة.</label>
               </fieldset>
-              <button type="submit" id="read-options" class="button">قراءة الطرق من Google</button>
+              <button type="submit" id="read-options" class="button primary">قراءة الطرق من Google</button>
             </form>
-            <div id="option-results" role="status"></div>
+            <div id="option-results" class="results" role="status"></div>
           </section>
-          <section class="panel" id="performance" aria-labelledby="performance-heading" hidden>
-            <div class="section-header"><h3 id="performance-heading">الأداء اليومي</h3><div class="section-actions">
-              <label class="sr-only" for="days">فترة الأداء</label>
-              <select id="days"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يومًا</option><option value="90">آخر ٩٠ يومًا</option></select>
-              <button type="button" id="read-performance" class="button">قراءة الأداء</button><button type="button" id="export-performance" class="button secondary" disabled>تنزيل JSON</button>
-            </div></div>
+        </div>
+
+        <section data-page="performance" data-needs-profile hidden aria-label="تقرير الأداء اليومي">
+          <div class="panel report-controls">
+            <div class="report-period"><label for="days">فترة الأداء</label><select id="days"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يومًا</option><option value="90">آخر ٩٠ يومًا</option></select></div>
+            <div class="actions"><button type="button" id="read-performance" class="button primary">${icon('refresh')} قراءة الأداء</button><button type="button" id="export-performance" class="button secondary" disabled>${icon('download')} تنزيل JSON</button></div>
             <p id="performance-state" class="muted" role="status"></p>
-            <div id="performance-data" hidden>
-              <div id="metric-summary" class="metric-summary"></div>
-              <div class="section-header chart-header"><h4>آخر ٧ أيام في الفترة</h4><div><label class="sr-only" for="chart-metric">المؤشر المعروض</label><select id="chart-metric"><option value="CALL_CLICKS">ضغطات الاتصال</option><option value="MESSAGING_CLICKS">ضغطات المراسلة</option><option value="BUSINESS_DIRECTION_REQUESTS">طلبات الاتجاهات</option></select></div></div>
-              <ul id="trend" class="trend"></ul>
+          </div>
+          <div id="performance-data" class="report-body" hidden>
+            <div id="metric-summary" class="metric-summary"></div>
+            <section class="panel chart-panel" aria-labelledby="chart-heading">
+              <div class="section-head"><h2 id="chart-heading">الاتجاه خلال الفترة</h2><label class="sr-only" for="chart-metric">المؤشر المعروض</label><select id="chart-metric"><option value="CALL_CLICKS">ضغطات الاتصال</option><option value="MESSAGING_CLICKS">ضغطات المراسلة</option><option value="BUSINESS_DIRECTION_REQUESTS">طلبات الاتجاهات</option><option value="WEBSITE_CLICKS">ضغطات الموقع</option></select></div>
+              <canvas id="trend" aria-hidden="true"></canvas>
+              <p id="chart-note" class="muted" hidden>لم تُرجع Google قراءات يومية لهذا المؤشر في الفترة.</p>
+            </section>
+            <section class="panel" aria-labelledby="daily-heading">
+              <h2 id="daily-heading">البيانات حسب اليوم</h2>
               <div class="table-wrap" tabindex="0" role="region" aria-label="مؤشرات الأداء حسب اليوم">
                 <table><thead><tr><th scope="col">اليوم</th><th scope="col">الاتصال</th><th scope="col">المراسلة</th><th scope="col">الاتجاهات</th><th scope="col">الموقع</th><th scope="col">الظهور</th><th scope="col">الحجوزات</th></tr></thead><tbody id="daily-rows"></tbody></table>
               </div>
-              <p class="muted">الأرقام من Google حتى أمس بتوقيت الرياض. تعني «—» أن Google لم ترجع قراءة. المراسلة تشمل ضغطات قنوات المحادثة المفعّلة مثل واتساب.</p>
-            </div>
-          </section>
-          <section class="panel" id="keywords" aria-labelledby="keywords-heading" hidden>
-            <div class="section-header"><h3 id="keywords-heading">كلمات البحث</h3><div class="section-actions">
-              <label class="sr-only" for="month">شهر كلمات البحث</label><select id="month"></select>
-              <button type="button" id="read-keywords" class="button">قراءة الكلمات</button><button type="button" id="export-keywords" class="button secondary" disabled>تنزيل JSON</button>
-            </div></div>
+              <p class="muted table-note">تشمل البيانات الأيام المغلقة بتوقيت الرياض. تظهر «—» عند غياب قراءة Google. وتشمل المراسلة الضغط على قنوات المحادثة المفعّلة مثل واتساب.</p>
+            </section>
+          </div>
+        </section>
+
+        <section data-page="keywords" data-needs-profile hidden aria-label="تقرير كلمات البحث">
+          <div class="panel report-controls">
+            <div class="report-period"><label for="month">شهر كلمات البحث</label><select id="month"></select></div>
+            <div class="actions"><button type="button" id="read-keywords" class="button primary">${icon('refresh')} قراءة الكلمات</button><button type="button" id="export-keywords" class="button secondary" disabled>${icon('download')} تنزيل JSON</button></div>
             <p id="keywords-state" class="muted" role="status"></p>
-            <div id="keyword-data" class="table-wrap" tabindex="0" role="region" aria-label="جدول كلمات البحث" hidden>
-              <table><thead><tr><th scope="col">الكلمة كما ظهرت في Google</th><th scope="col">مرات الظهور</th></tr></thead><tbody id="keyword-rows"></tbody></table>
+          </div>
+          <section id="keyword-data" class="panel report-body" aria-labelledby="keyword-heading" hidden>
+            <h2 id="keyword-heading">كلمات البحث ومرات الظهور</h2>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="جدول كلمات البحث">
+              <table class="keyword-table"><thead><tr><th scope="col">الكلمة كما ظهرت في Google</th><th scope="col">مرات الظهور</th></tr></thead><tbody id="keyword-rows"></tbody></table>
             </div>
             <button type="button" id="more-keywords" class="button secondary" hidden>قراءة الصفحة التالية</button>
           </section>
-        </div>
-      </section>
+        </section>
+      </main>
     </div>
-  </main>
+  </div>
 </body>
 </html>`;
 }

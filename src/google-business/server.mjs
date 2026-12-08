@@ -8,7 +8,7 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 import { DAILY_METRICS, performanceRange, keywordMonth, readDaily, readKeywords } from './performance.mjs';
-import { apiPath, dashboardPath } from './paths.mjs';
+import { apiPath, dashboardPath, dashboardSection, dashboardUrl } from './paths.mjs';
 import { renderGoogleBusinessAdmin } from './page.mjs';
 
 const SESSION = '__Host-eslam_gbp';
@@ -330,12 +330,16 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
   return async function handle(request) {
     const now = clock(),
       url = new URL(request.url);
-    const action =
-      url.pathname === dashboardPath || url.searchParams.get('route') === 'dashboard'
-        ? 'page'
-        : url.searchParams.get('action') || 'session';
+    const dashboardRoute =
+      url.pathname.startsWith(dashboardPath) || url.searchParams.get('route') === 'dashboard';
+    const action = dashboardRoute ? 'page' : url.searchParams.get('action') || 'session';
     if (action === 'page' && ['GET', 'HEAD'].includes(request.method)) {
-      return new Response(request.method === 'HEAD' ? null : renderGoogleBusinessAdmin(version), {
+      const requestedSection = url.pathname.startsWith(dashboardPath)
+        ? url.pathname.slice(dashboardPath.length).replace(/\/$/, '')
+        : url.searchParams.get('section');
+      const section = dashboardSection(requestedSection);
+      if (!section) return response({ error: 'DASHBOARD_SECTION_NOT_FOUND' }, 404);
+      return new Response(request.method === 'HEAD' ? null : renderGoogleBusinessAdmin(version, section), {
         headers: {
           ...privateHeaders,
           'Content-Type': 'text/html; charset=utf-8',
@@ -371,7 +375,13 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       if (url.origin !== cfg.origin) throw new AppError('ORIGIN_REJECTED', 403);
       if (action === 'login' && request.method === 'GET') {
         if (request.headers.get('sec-fetch-site') === 'cross-site') throw new AppError('CSRF_REJECTED', 403);
-        const flow = { state: random(), nonce: random(), verifier: random(), exp: now + 600000 };
+        const flow = {
+          state: random(),
+          nonce: random(),
+          verifier: random(),
+          exp: now + 600000,
+          section: dashboardSection(url.searchParams.get('section')),
+        };
         const auth = new URL(AUTH);
         const params = {
           client_id: cfg.client,
@@ -395,9 +405,10 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         const flow = unseal(jar[FLOW], cfg.key, `${cfg.origin}:flow`, now);
         if (!flow || !equal(url.searchParams.get('state'), flow.state))
           throw new AppError('OAUTH_STATE_REJECTED', 403);
+        const returnPath = dashboardUrl(flow.section);
         if (url.searchParams.has('error'))
           return response(null, 303, {
-            Location: `${dashboardPath}?auth=cancelled`,
+            Location: `${returnPath}?auth=cancelled`,
             'Set-Cookie': clear(FLOW),
           });
         const code = url.searchParams.get('code');
@@ -433,7 +444,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           exp: now + ttl * 1000,
         };
         return response(null, 303, {
-          Location: dashboardPath,
+          Location: returnPath,
           'Set-Cookie': [clear(FLOW), cookie(SESSION, seal(value, cfg.key, `${cfg.origin}:session`), ttl)],
         });
       }
