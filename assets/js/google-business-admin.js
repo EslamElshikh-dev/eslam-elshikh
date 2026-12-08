@@ -21,8 +21,30 @@ const timeFormat = new Intl.DateTimeFormat('ar-SA', {
   minute: '2-digit',
 });
 const DAY = 86_400_000;
-const panels = ['status', 'options', 'performance', 'keywords'];
-const fileTools = ['read-status', 'read-options', 'read-performance', 'read-keywords', 'days', 'month'];
+const navLinks = [...get('workspace-nav').querySelectorAll('[data-view]')];
+const pages = [...document.querySelectorAll('[data-page]')];
+const sections = new Map(
+  navLinks.map((link) => [
+    link.dataset.view,
+    {
+      path: new URL(link.href).pathname,
+      label: link.querySelector('.nav-label').textContent,
+    },
+  ]),
+);
+const initialSection = document.body.dataset.initialView;
+const routeForLocation = () =>
+  [...sections].find(([, entry]) => entry.path === location.pathname)?.[0] ?? initialSection;
+const fileTools = [
+  'read-status',
+  'read-options',
+  'read-overview',
+  'read-performance',
+  'read-keywords',
+  'days',
+  'month',
+];
+const names = new Intl.Collator('ar-SA', { sensitivity: 'base', numeric: true });
 const counters = [
   ['CALL_CLICKS', 'ضغطات الاتصال'],
   ['MESSAGING_CLICKS', 'ضغطات المراسلة'],
@@ -50,12 +72,17 @@ const methods = {
 const attemptStates = { COMPLETED: 'مكتملة', PENDING: 'قيد الانتظار', FAILED: 'لم تنجح' };
 const state = {
   session: null,
+  view: routeForLocation(),
+  afterSelection: 'overview',
   accountPage: null,
   filePage: null,
   files: new Map(),
   file: null,
   filesRequest: null,
   fileScope: new AbortController(),
+  overviewRequested: false,
+  performanceRequested: false,
+  keywordsRequested: false,
   performance: null,
   keywords: null,
   keywordPages: new Set(),
@@ -71,6 +98,46 @@ function element(tag, text, className) {
 function message(id, text, error = false) {
   get(id).textContent = text;
   get(id).classList.toggle('error', error);
+}
+
+function renderRoute() {
+  const entry = sections.get(state.view);
+  const page = pages.find((item) => item.dataset.page === state.view);
+  const requiresFile = page.hasAttribute('data-needs-profile');
+  const needsSelection = requiresFile && !state.file;
+  for (const item of pages) item.hidden = item !== page || needsSelection;
+  get('profile-required').hidden = !needsSelection;
+  if (needsSelection) message('profile-required-copy', `اختر الملف لعرض ${entry.label}.`);
+  for (const link of navLinks) {
+    if (link.dataset.view === state.view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  message('current-section', entry.label);
+  message('view-heading', entry.label);
+  const context = get('page-context');
+  context.textContent = requiresFile ? state.file?.title || state.file?.name || '' : '';
+  context.hidden = !context.textContent;
+  document.title = `${entry.label} | مرصد إسلام الشيخ`;
+  const login = new URL(document.body.dataset.api, location.origin);
+  login.searchParams.set('action', 'login');
+  login.searchParams.set('section', state.view);
+  get('login').href = login.href;
+  if (state.file && state.view === 'overview' && !state.overviewRequested) readOverview();
+  if (state.file && state.view === 'performance') {
+    if (!state.performanceRequested) readPerformance();
+    else if (state.performance) requestAnimationFrame(renderTrend);
+  }
+  if (state.file && state.view === 'keywords' && !state.keywordsRequested) readKeywords();
+}
+
+function navigateTo(view) {
+  if (!sections.has(view)) return;
+  const { path } = sections.get(view);
+  if (location.pathname !== path) history.pushState(null, '', path);
+  state.view = view;
+  renderRoute();
+  window.scrollTo(0, 0);
+  get('view-heading').focus({ preventScroll: true });
 }
 
 function explain(data) {
@@ -141,34 +208,59 @@ function searchKey(value) {
     .replace(/ى/g, 'ي');
 }
 
+function badgeLetter(name) {
+  return name?.match(/[\p{L}\p{N}]/u)?.[0] ?? 'م';
+}
+
+function profileCount(total) {
+  if (total === 1) return 'ملف واحد';
+  if (total === 2) return 'ملفان';
+  return `${number.format(total)} ${total > 2 && total < 11 ? 'ملفات' : 'ملفًا'}`;
+}
+
 function renderFiles() {
   const term = searchKey(get('search').value.trim());
   const phoneKey = (value) => value.replace(/\D/g, '').replace(/^(00966|966|0)/, '');
   const phoneTerm = /^[+\d\s()-]+$/.test(term) ? phoneKey(term) : '';
-  const files = [...state.files.values()].filter((file) => {
-    const haystack = searchKey([file.title, file.phone, file.locality, file.name].join(' '));
-    return haystack.includes(term) || (phoneTerm && phoneKey(digits(file.phone ?? '')).includes(phoneTerm));
-  });
+  const files = [...state.files.values()]
+    .filter((file) => {
+      const haystack = searchKey([file.title, file.phone, file.locality, file.name].join(' '));
+      return haystack.includes(term) || (phoneTerm && phoneKey(digits(file.phone ?? '')).includes(phoneTerm));
+    })
+    .sort((first, second) => names.compare(first.title || first.name, second.title || second.name));
   const fragment = document.createDocumentFragment();
   for (const file of files) {
     const row = element('li');
-    const button = element('button', file.title || file.name);
+    const name = file.title || file.name;
+    const button = element('button', undefined, 'file-row');
     button.type = 'button';
     button.dataset.file = file.name;
     button.setAttribute('aria-pressed', String(state.file?.name === file.name));
-    const detail = [file.locality, file.phone].filter(Boolean).join(' · ');
-    if (detail) {
-      const label = element('span', detail);
-      label.dir = 'auto';
-      button.append(label);
+    const symbol = element('span', badgeLetter(name), 'file-symbol');
+    symbol.setAttribute('aria-hidden', 'true');
+    const copy = element('span', undefined, 'file-copy');
+    const title = element('strong', name);
+    title.dir = 'auto';
+    copy.append(title);
+    if (file.locality || file.phone) {
+      const label = element('small', file.locality || '');
+      if (file.locality && file.phone) label.append(' · ');
+      if (file.phone) {
+        const phone = element('bdi', file.phone);
+        phone.dir = 'ltr';
+        label.append(phone);
+      }
+      copy.append(label);
     }
+    const arrow = element('span', undefined, 'icon icon-arrow');
+    arrow.setAttribute('aria-hidden', 'true');
+    button.append(symbol, copy, arrow);
     row.append(button);
     fragment.append(row);
   }
   get('files-list').replaceChildren(fragment);
-  const count = number.format(files.length);
   const copy = files.length
-    ? `${count} ملفًا${state.filePage ? ' · تتوفر ملفات إضافية' : ''}`
+    ? `${profileCount(files.length)}${state.filePage ? ' · تتوفر ملفات إضافية' : ''}`
     : term
       ? 'لا توجد مطابقة في الملفات المحمّلة.'
       : 'لم تُرجع Google ملفات لهذا الحساب.';
@@ -192,13 +284,18 @@ async function readAccounts() {
       accountSelect.selectedIndex = 1;
       await readFiles();
     } else {
-      message(
-        'files-state',
-        accountSelect.options.length > 1 ? 'اختر حسابًا من القائمة.' : 'لم تُرجع Google حسابات لهذا الدخول.',
-      );
+      const note =
+        accountSelect.options.length > 1
+          ? 'اختر حساب الملفات من صفحة الملفات التجارية.'
+          : 'لم تُرجع Google حسابات لهذا الدخول.';
+      message('files-state', note);
+      if (!state.files.size) message('directory-overview', note);
     }
   } catch (error) {
-    if (error.name !== 'AbortError') message('files-state', error.message, true);
+    if (error.name !== 'AbortError') {
+      message('files-state', error.message, true);
+      if (!state.files.size) message('directory-overview', error.message);
+    }
   } finally {
     get('more-accounts').disabled = false;
   }
@@ -220,6 +317,7 @@ async function readFiles(append = false) {
   }
   if (!account) {
     message('files-state', 'اختر حسابًا من القائمة.');
+    message('directory-overview', 'اختر حساب الملفات من صفحة الملفات التجارية.');
     return;
   }
   get('more-files').disabled = true;
@@ -232,17 +330,16 @@ async function readFiles(append = false) {
     get('more-files').hidden = !state.filePage;
     get('search').disabled = !state.files.size;
     renderFiles();
+    message(
+      'directory-overview',
+      state.files.size
+        ? `${profileCount(state.files.size)} ${state.filePage ? 'محمّلًا من هذا الحساب' : 'في هذا الحساب'}`
+        : 'لم تُرجع Google ملفات لهذا الحساب.',
+    );
   } catch (error) {
     if (!request.signal.aborted && error.name !== 'AbortError') message('files-state', error.message, true);
   } finally {
     if (!request.signal.aborted) get('more-files').disabled = false;
-  }
-}
-
-function showPanel(id) {
-  for (const panel of panels) get(panel).hidden = panel !== id;
-  for (const button of get('tabs').querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(button.dataset.panel === id));
   }
 }
 
@@ -259,7 +356,9 @@ function resetPerformance(text = '') {
   state.performance = null;
   get('export-performance').disabled = true;
   get('performance-data').hidden = true;
-  for (const id of ['metric-summary', 'trend', 'daily-rows']) get(id).replaceChildren();
+  for (const id of ['metric-summary', 'daily-rows']) get(id).replaceChildren();
+  const canvas = get('trend');
+  canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
   message('performance-state', text);
 }
 
@@ -277,10 +376,24 @@ function selectFile(file) {
   state.fileScope.abort();
   state.fileScope = new AbortController();
   state.file = file;
-  get('profile-name').textContent = file?.title || file?.name || 'اختر ملفًا تجاريًا';
-  get('profile-id').textContent = file?.name ?? '';
-  get('tabs').hidden = !file;
-  get('profile-panels').hidden = !file;
+  const name = file?.title || file?.name || '';
+  message('active-profile', name || 'اختيار ملف تجاري');
+  const token = get('profile-initial');
+  if (file) token.textContent = badgeLetter(name);
+  else token.replaceChildren(element('span', undefined, 'icon icon-profiles'));
+  message('overview-initial', badgeLetter(name));
+  message('overview-name', name);
+  message('overview-location', file?.locality || '');
+  get('overview-location').hidden = !file?.locality;
+  get('overview-start').hidden = !!file;
+  get('overview-profile').hidden = !file;
+  get('overview-metrics').hidden = true;
+  get('overview-metrics').replaceChildren();
+  message('overview-performance-state', '');
+  message('overview-checked', '');
+  state.overviewRequested = false;
+  state.performanceRequested = false;
+  state.keywordsRequested = false;
   get('options-form').reset();
   get('context-control').hidden =
     file?.businessType !== 'CUSTOMER_LOCATION_ONLY' || file?.businessRegion !== 'SA';
@@ -290,12 +403,12 @@ function selectFile(file) {
   }
   for (const id of fileTools) get(id).disabled = !file;
   for (const id of ['authority', 'merchant', 'checked']) get(id).textContent = '—';
-  message('voice', '');
+  showStatus('بانتظار القراءة');
   message('history', '');
   message('option-results', '');
   resetPerformance('اختر الفترة واضغط «قراءة الأداء».');
   resetKeywords('اختر الشهر واضغط «قراءة الكلمات».');
-  showPanel('status');
+  renderRoute();
   if (file) readStatus();
 }
 
@@ -308,39 +421,49 @@ async function withFile(button, section, read) {
   try {
     await read(profile, signal);
   } catch (error) {
-    if (!signal.aborted && error.name !== 'AbortError') message(section, error.message, true);
+    if (!signal.aborted && error.name !== 'AbortError') {
+      if (section === 'voice') showStatus(error.message, 'issue');
+      else message(section, error.message, true);
+    }
   } finally {
     if (!signal.aborted) get(button).disabled = false;
   }
 }
 
+function showStatus(text, tone = '') {
+  for (const id of ['voice', 'overview-voice']) {
+    message(id, text, tone === 'issue');
+    get(id).dataset.tone = tone;
+  }
+}
+
 function readStatus() {
   return withFile('read-status', 'voice', async (profile, signal) => {
-    message('voice', 'جارٍ قراءة الحالة…');
+    showStatus('جارٍ قراءة الحالة…');
     const result = await api('status', { location: profile }, { signal });
     if (signal.aborted) return;
     const voice = result.voice.data;
     if (voice) {
       const statuses = [
-        [voice.hasVoiceOfMerchant === true, 'الملف جاهز للإدارة والنشر'],
-        [voice.waitForVoiceOfMerchant, 'الملف قيد مراجعة الجودة'],
-        [voice.verify, 'يحتاج الملف إلى إكمال التحقق'],
-        [voice.resolveOwnershipConflict, 'يوجد تعارض في ملكية الملف'],
-        [voice.complyWithGuidelines, 'تطلب Google مراجعة الالتزام بالإرشادات'],
+        [voice.hasVoiceOfMerchant === true, 'الملف جاهز للإدارة والنشر', 'ok'],
+        [voice.waitForVoiceOfMerchant, 'الملف قيد مراجعة الجودة', 'attention'],
+        [voice.verify, 'يحتاج الملف إلى إكمال التحقق', 'attention'],
+        [voice.resolveOwnershipConflict, 'يوجد تعارض في ملكية الملف', 'issue'],
+        [voice.complyWithGuidelines, 'تطلب Google مراجعة الالتزام بالإرشادات', 'issue'],
       ];
       const permission = (value) => (typeof value === 'boolean' ? (value ? 'مكتسبة' : 'قيد الاستكمال') : '—');
       get('authority').textContent = permission(voice.hasBusinessAuthority);
       get('merchant').textContent = permission(voice.hasVoiceOfMerchant);
-      message(
-        'voice',
-        statuses.find(([applies]) => applies)?.[1] ?? 'لم تُرجع Google إجراءً محددًا لهذه القراءة.',
-      );
+      const [, copy, tone] = statuses.find(([applies]) => applies) ?? [];
+      showStatus(copy ?? 'لم تُرجع Google إجراءً محددًا لهذه القراءة.', tone);
     } else {
       get('authority').textContent = '—';
       get('merchant').textContent = '—';
-      message('voice', explain(result.voice), true);
+      showStatus(explain(result.voice), 'issue');
     }
-    get('checked').textContent = timeFormat.format(new Date(result.checkedAt));
+    const checked = timeFormat.format(new Date(result.checkedAt));
+    message('checked', checked);
+    message('overview-checked', `آخر قراءة في ${checked}`);
     const history = result.history.data;
     if (!history) {
       message('history', explain(result.history), true);
@@ -435,30 +558,135 @@ function datesFor(report) {
   return dates;
 }
 
+function metricCards(dates, definitions) {
+  return definitions.map(([name, label]) => {
+    const values = dates.map((day) => metric(day.metrics, name)).filter((value) => value !== null);
+    const total = values.reduce((sum, value) => sum + BigInt(value), 0n);
+    const card = element('div', undefined, 'metric-card');
+    card.dataset.metric = name;
+    card.append(
+      element('span', label, 'metric-label'),
+      element('strong', values.length ? number.format(total) : '—', 'metric-value'),
+      element(
+        'small',
+        `أيام بها بيانات ${number.format(values.length)} من ${number.format(dates.length)}`,
+        'metric-coverage',
+      ),
+    );
+    return card;
+  });
+}
+
+function readOverview() {
+  return withFile('read-overview', 'overview-performance-state', async (profile, signal) => {
+    state.overviewRequested = true;
+    message('overview-performance-state', 'جارٍ قراءة المؤشرات اليومية…');
+    const report = await api('performance', { location: profile, days: 7 }, { signal });
+    if (signal.aborted) return;
+    const dates = datesFor(report);
+    get('overview-metrics').replaceChildren(...metricCards(dates, counters.slice(0, 3)));
+    get('overview-metrics').hidden = false;
+    message(
+      'overview-performance-state',
+      `${dayFormat.format(new Date(report.rangeStart))} – ${dayFormat.format(new Date(report.rangeEnd))}`,
+    );
+  });
+}
+
 function renderTrend() {
-  if (!state.performance) return;
-  const name = get('chart-metric').value;
-  const dates = datesFor(state.performance).slice(0, 7).reverse();
-  const max = Math.max(1, ...dates.map((day) => metric(day.metrics, name) ?? 0));
-  get('trend').replaceChildren(
-    ...dates.map((day) => {
-      const row = element('li');
-      const value = metric(day.metrics, name);
-      const date = dayFormat.format(new Date(day.date));
-      row.append(element('span', date));
-      if (value === null) row.append(element('span'));
-      else {
-        const meter = element('meter');
-        meter.min = 0;
-        meter.max = max;
-        meter.value = value;
-        meter.setAttribute('aria-label', date);
-        row.append(meter);
+  if (!state.performance || state.view !== 'performance') return;
+  const canvas = get('trend');
+  const series = datesFor(state.performance).reverse();
+  const metricName = get('chart-metric').value;
+  const values = series.map((day) => metric(day.metrics, metricName));
+  const visible = values.some((value) => value !== null);
+  canvas.hidden = !visible;
+  get('chart-note').hidden = visible;
+  if (!visible) return;
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.scale(scale, scale);
+  const css = getComputedStyle(canvas);
+  const color = (variable) => css.getPropertyValue(variable).trim();
+  context.font = "11px 'Marsad Arabic', system-ui, sans-serif";
+  context.textBaseline = 'middle';
+  context.textAlign = 'right';
+
+  const maximum = Math.max(4, Math.ceil(Math.max(...values.map((value) => value ?? 0)) / 4) * 4);
+  const left = Math.max(28, context.measureText(number.format(maximum)).width + 10);
+  const right = width - 12;
+  const top = 12;
+  const bottom = height - 27;
+  const x = (index) => left + (index / Math.max(1, series.length - 1)) * (right - left);
+  const y = (value) => bottom - (value / maximum) * (bottom - top);
+
+  context.strokeStyle = color('--plot-grid');
+  context.fillStyle = color('--muted');
+  for (let tick = 0; tick <= 4; tick += 1) {
+    const value = (maximum * tick) / 4;
+    const lineY = y(value);
+    context.beginPath();
+    context.moveTo(left, lineY);
+    context.lineTo(right, lineY);
+    context.stroke();
+    context.fillText(number.format(value), left - 7, lineY);
+  }
+
+  context.textAlign = 'center';
+  const tickCount = Math.min(series.length, width < 460 ? 4 : 7);
+  for (let tick = 0; tick < tickCount; tick += 1) {
+    const index = Math.round((tick * (series.length - 1)) / Math.max(1, tickCount - 1));
+    const label = dayFormat.format(new Date(series[index].date));
+    const inset = context.measureText(label).width / 2;
+    const labelX = Math.min(width - inset, Math.max(inset, x(index)));
+    context.fillText(label, labelX, height - 9);
+  }
+
+  const segments = [];
+  let active = [];
+  for (const [index, value] of values.entries()) {
+    if (value === null) {
+      if (active.length) segments.push(active);
+      active = [];
+    } else active.push([x(index), y(value)]);
+  }
+  if (active.length) segments.push(active);
+
+  context.lineWidth = 2.5;
+  context.lineJoin = 'round';
+  context.lineCap = 'round';
+  const ink = color('--plot-line');
+  for (const points of segments) {
+    if (points.length > 1) {
+      const line = new Path2D();
+      line.moveTo(...points[0]);
+      for (const point of points.slice(1)) line.lineTo(...point);
+      const area = new Path2D(line);
+      area.lineTo(points.at(-1)[0], bottom);
+      area.lineTo(points[0][0], bottom);
+      area.closePath();
+      context.save();
+      context.globalAlpha = 0.15;
+      context.fillStyle = color('--plot-fill');
+      context.fill(area);
+      context.restore();
+      context.strokeStyle = ink;
+      context.stroke(line);
+    }
+    if (points.length === 1 || series.length <= 30) {
+      context.fillStyle = ink;
+      for (const [px, py] of points) {
+        context.beginPath();
+        context.arc(px, py, 3, 0, Math.PI * 2);
+        context.fill();
       }
-      row.append(element('span', value === null ? '—' : number.format(value), 'count'));
-      return row;
-    }),
-  );
+    }
+  }
 }
 
 function renderPerformance(report) {
@@ -469,19 +697,7 @@ function renderPerformance(report) {
   );
   get('performance-data').hidden = false;
   get('export-performance').disabled = !report.observations.length;
-  get('metric-summary').replaceChildren(
-    ...counters.map(([name, label]) => {
-      const values = dates.map((day) => metric(day.metrics, name)).filter((value) => value !== null);
-      const total = values.reduce((sum, value) => sum + BigInt(value), 0n);
-      const card = element('div');
-      card.append(
-        element('span', label),
-        element('strong', values.length ? number.format(total) : '—'),
-        element('small', `أيام وردت لها قراءة ${number.format(values.length)}`),
-      );
-      return card;
-    }),
-  );
+  get('metric-summary').replaceChildren(...metricCards(dates, counters));
   get('daily-rows').replaceChildren(
     ...dates.map((day) => {
       const row = element('tr');
@@ -500,6 +716,7 @@ function renderPerformance(report) {
 
 function readPerformance() {
   return withFile('read-performance', 'performance-state', async (profile, signal) => {
+    state.performanceRequested = true;
     const days = get('days');
     days.disabled = true;
     resetPerformance('جارٍ قراءة المؤشرات اليومية…');
@@ -542,6 +759,7 @@ function populateMonths() {
 function readKeywords(append = false) {
   const button = append ? 'more-keywords' : 'read-keywords';
   return withFile(button, 'keywords-state', async (profile, signal) => {
+    state.keywordsRequested = true;
     const month = get('month');
     month.disabled = true;
     get('read-keywords').disabled = true;
@@ -575,7 +793,7 @@ function readKeywords(append = false) {
           return item;
         }),
       );
-      get('keyword-data').hidden = !rows.size;
+      get('keyword-data').hidden = !rows.size && !state.keywords.nextPageToken;
       get('export-keywords').disabled = !rows.size;
       get('more-keywords').hidden = !state.keywords.nextPageToken;
       const summary = rows.size
@@ -605,6 +823,7 @@ function download(name, data) {
 
 async function boot() {
   populateMonths();
+  renderRoute();
   try {
     state.session = await api('session');
     if (!state.session.connected) {
@@ -641,23 +860,49 @@ get('more-files').addEventListener('click', () => readFiles(true));
 get('more-accounts').addEventListener('click', readAccounts);
 get('files-list').addEventListener('click', (event) => {
   const id = event.target.closest('button')?.dataset.file;
-  if (state.files.has(id) && id !== state.file?.name) selectFile(state.files.get(id));
+  if (!state.files.has(id)) return;
+  if (id !== state.file?.name) selectFile(state.files.get(id));
+  const destination = state.afterSelection;
+  state.afterSelection = 'overview';
+  navigateTo(destination);
 });
-get('tabs').addEventListener('click', (event) => {
-  const panel = event.target.closest('button')?.dataset.panel;
-  if (panels.includes(panel)) showPanel(panel);
+get('workspace').addEventListener('click', (event) => {
+  const link = event.target.closest('a[data-view]');
+  if (
+    !link ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  if (!sections.has(link.dataset.view)) return;
+  event.preventDefault();
+  if (link.dataset.view === 'profiles') {
+    if (state.view !== 'profiles' && link.hasAttribute('data-picker')) state.afterSelection = state.view;
+    else if (!link.hasAttribute('data-picker')) state.afterSelection = 'overview';
+  }
+  navigateTo(link.dataset.view);
 });
+window.addEventListener('popstate', () => {
+  state.view = routeForLocation();
+  state.afterSelection = 'overview';
+  renderRoute();
+});
+get('read-overview').addEventListener('click', readOverview);
 get('read-status').addEventListener('click', readStatus);
 get('options-form').addEventListener('submit', (event) => {
   event.preventDefault();
   readOptions();
 });
 get('use-address').addEventListener('change', (event) => showAddress(event.target.checked));
-get('days').addEventListener('change', () => resetPerformance('اضغط «قراءة الأداء» لتحديث الفترة.'));
+get('days').addEventListener('change', readPerformance);
 get('read-performance').addEventListener('click', readPerformance);
 get('chart-metric').addEventListener('change', renderTrend);
 get('export-performance').addEventListener('click', () => download('google-performance', state.performance));
-get('month').addEventListener('change', () => resetKeywords('اضغط «قراءة الكلمات» لتحديث الشهر.'));
+get('month').addEventListener('change', () => readKeywords());
 get('read-keywords').addEventListener('click', () => readKeywords());
 get('more-keywords').addEventListener('click', () => readKeywords(true));
 get('export-keywords').addEventListener('click', () => {
@@ -672,11 +917,15 @@ get('logout').addEventListener('click', async () => {
   } catch (error) {
     if (error.name !== 'AbortError') {
       get('logout').disabled = false;
-      get('logout').textContent = 'أعد محاولة تسجيل الخروج';
+      get('logout').classList.add('error');
+      get('logout').setAttribute('aria-label', 'أعد محاولة تسجيل الخروج');
+      get('logout').title = 'تعذّر تسجيل الخروج. أعد المحاولة.';
     }
   }
 });
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) location.reload();
 });
+if (typeof ResizeObserver === 'function') new ResizeObserver(renderTrend).observe(get('trend'));
+document.fonts?.ready.then(renderTrend);
 boot();

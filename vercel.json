@@ -90,6 +90,10 @@
       "destination": "/api/google-business/?route=dashboard"
     },
     {
+      "source": "/admin/google-business/:section/",
+      "destination": "/api/google-business/?route=dashboard&section=:section"
+    },
+    {
       "source": "/marsad/",
       "destination": "/api/marsad/?route=/"
     },
