@@ -1,6 +1,7 @@
 const get = (id) => document.getElementById(id);
 const number = new Intl.NumberFormat('ar-SA');
 const signedNumber = new Intl.NumberFormat('ar-SA', { signDisplay: 'exceptZero' });
+const axisNumber = new Intl.NumberFormat('ar-SA', { notation: 'compact', maximumFractionDigits: 1 });
 const dayFormat = new Intl.DateTimeFormat('ar-SA', {
   calendar: 'gregory',
   timeZone: 'UTC',
@@ -93,6 +94,8 @@ const state = {
   performanceRequested: false,
   keywordsRequested: false,
   performance: null,
+  trendDate: null,
+  trendBounds: null,
   keywords: null,
   keywordPages: new Set(),
 };
@@ -364,11 +367,16 @@ function showAddress(show) {
 
 function resetPerformance(text = '') {
   state.performance = null;
-  get('export-performance').disabled = true;
+  state.trendDate = null;
+  state.trendBounds = null;
+  get('performance-download').open = false;
+  get('performance-download').hidden = true;
   get('performance-data').hidden = true;
   get('performance-comparison').hidden = true;
   get('comparison-table').hidden = true;
-  for (const id of ['metric-summary', 'daily-rows', 'coverage-rows', 'comparison-rows']) get(id).replaceChildren();
+  for (const id of ['metric-summary', 'daily-rows', 'coverage-rows', 'comparison-rows', 'trend-readings'])
+    get(id).replaceChildren();
+  get('trend-day').removeAttribute('aria-valuetext');
   message('comparison-state', '');
   const canvas = get('trend');
   canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
@@ -581,11 +589,15 @@ const readingDays = (available, expected) =>
   `${number.format(available)} من ${number.format(expected)} ${expected === 7 ? 'أيام' : 'يومًا'}`;
 const totalText = (total) => (total === null ? '—' : number.format(BigInt(total)));
 
-function metricCards(coverage, definitions) {
+function metricCards(coverage, definitions, interactive = false) {
   return definitions.map(([name, label]) => {
     const { availableDays, total } = coverage.metrics[name];
-    const card = element('div', undefined, 'metric-card');
+    const card = element(interactive ? 'button' : 'div', undefined, 'metric-card');
     card.dataset.metric = name;
+    if (interactive) {
+      card.type = 'button';
+      card.setAttribute('aria-controls', 'performance-chart');
+    }
     const progress = element('progress', undefined, 'metric-progress');
     progress.max = coverage.expectedDays;
     progress.value = availableDays;
@@ -615,15 +627,101 @@ function readOverview() {
   });
 }
 
+function renderTrendDay(traces, index) {
+  const labels = [];
+  const rows = traces.map(({ days, values, title }, trace) => {
+    const date = dateFormat.format(new Date(days[index].date));
+    const value = values[index];
+    const reading = value === null ? '—' : number.format(value);
+    const row = element('div', undefined, trace ? 'trend-reading previous' : 'trend-reading');
+    const heading = element('dt');
+    heading.append(element('span', title, 'trend-period-name'), element('span', date, 'trend-reading-date'));
+    row.append(heading, element('dd', reading));
+    labels.push(`${title} ${date}، ${value === null ? 'بلا قراءة' : reading}`);
+    return row;
+  });
+  get('trend-readings').replaceChildren(...rows);
+  const slider = get('trend-day');
+  slider.max = String(traces[0].days.length - 1);
+  slider.value = String(index);
+  slider.setAttribute('aria-valuetext', labels.join(' · '));
+  const current = traces[0].values;
+  const peak = current.reduce((best, value, day) => (value > 0 && (best < 0 || value > current[best]) ? day : best), -1);
+  get('trend-peak').hidden = peak < 0;
+  get('trend-peak').dataset.index = String(peak);
+}
+
+function drawTrace(context, values, x, y, bottom, ink, fill) {
+  const segments = [];
+  let segment = [];
+  for (const [index, value] of values.entries()) {
+    if (value === null) {
+      if (segment.length) segments.push(segment);
+      segment = [];
+    } else segment.push([x(index), y(Number(value))]);
+  }
+  if (segment.length) segments.push(segment);
+
+  context.save();
+  context.lineWidth = fill ? 2.5 : 2;
+  context.lineJoin = 'round';
+  context.lineCap = 'round';
+  context.strokeStyle = ink;
+  if (!fill) context.setLineDash([6, 5]);
+  for (const points of segments) {
+    if (points.length > 1) {
+      const line = new Path2D();
+      line.moveTo(...points[0]);
+      for (const point of points.slice(1)) line.lineTo(...point);
+      if (fill) {
+        const area = new Path2D(line);
+        area.lineTo(points.at(-1)[0], bottom);
+        area.lineTo(points[0][0], bottom);
+        area.closePath();
+        context.save();
+        context.globalAlpha = 0.15;
+        context.fillStyle = fill;
+        context.fill(area);
+        context.restore();
+      }
+      context.stroke(line);
+    }
+    if (points.length === 1 || (fill && values.length <= 30)) {
+      context.fillStyle = ink;
+      for (const [px, py] of points) {
+        context.beginPath();
+        context.arc(px, py, 2.6, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+  }
+  context.restore();
+}
+
 function renderTrend() {
   if (!state.performance || state.view !== 'performance') return;
   const canvas = get('trend');
-  const series = datesFor(state.performance).reverse();
   const metricName = get('chart-metric').value;
-  const values = series.map((day) => metric(day.metrics, metricName));
+  const { comparison } = state.performance;
+  const reports = [{ report: state.performance, title: 'الحالية' }];
+  if (comparison?.observations) reports.push({ report: comparison, title: 'السابقة' });
+  const traces = reports.map(({ report, title }) => {
+    const days = datesFor(report).reverse();
+    return { days, values: days.map((day) => metric(day.metrics, metricName)), title };
+  });
+  const [current, previous] = traces;
+  const index = Math.max(0, current.days.findIndex((day) => day.date === state.trendDate));
+  const values = traces.flatMap((trace) => trace.values);
   const visible = values.some((value) => value !== null);
   canvas.hidden = !visible;
   get('chart-note').hidden = visible;
+  get('trend-day').hidden = !visible;
+  get('trend-previous-key').hidden = !previous;
+  get('trend-alignment').hidden = !previous;
+  state.trendBounds = null;
+  for (const card of get('metric-summary').children)
+    card.setAttribute('aria-pressed', String(card.dataset.metric === metricName));
+  renderTrendDay(traces, index);
   if (!visible) return;
   const { width, height } = canvas.getBoundingClientRect();
   if (!width || !height) return;
@@ -639,12 +737,15 @@ function renderTrend() {
   context.textBaseline = 'middle';
   context.textAlign = 'right';
 
-  const maximum = Math.max(4, Math.ceil(Math.max(...values.map((value) => value ?? 0)) / 4) * 4);
-  const left = Math.max(28, context.measureText(number.format(maximum)).width + 10);
+  const maximum = Math.max(4, Math.ceil(Math.max(...values.map((value) => Number(value ?? 0))) / 4) * 4);
+  const axisText = (value) => (value >= 10_000 ? axisNumber.format(value) : number.format(value));
+  const left = Math.max(28, context.measureText(axisText(maximum)).width + 10);
   const right = width - 12;
   const top = 12;
   const bottom = height - 27;
-  const x = (index) => left + (index / Math.max(1, series.length - 1)) * (right - left);
+  const last = current.days.length - 1;
+  state.trendBounds = { left, right, last };
+  const x = (index) => left + (index / Math.max(1, last)) * (right - left);
   const y = (value) => bottom - (value / maximum) * (bottom - top);
 
   context.strokeStyle = color('--plot-grid');
@@ -656,59 +757,49 @@ function renderTrend() {
     context.moveTo(left, lineY);
     context.lineTo(right, lineY);
     context.stroke();
-    context.fillText(number.format(value), left - 7, lineY);
+    context.fillText(axisText(value), left - 7, lineY);
   }
 
   context.textAlign = 'center';
-  const tickCount = Math.min(series.length, width < 460 ? 4 : 7);
+  const tickCount = Math.min(current.days.length, width < 460 ? 4 : 7);
   for (let tick = 0; tick < tickCount; tick += 1) {
-    const index = Math.round((tick * (series.length - 1)) / Math.max(1, tickCount - 1));
-    const label = dayFormat.format(new Date(series[index].date));
+    const index = Math.round((tick * last) / Math.max(1, tickCount - 1));
+    const label = dayFormat.format(new Date(current.days[index].date));
     const inset = context.measureText(label).width / 2;
     const labelX = Math.min(width - inset, Math.max(inset, x(index)));
     context.fillText(label, labelX, height - 9);
   }
 
-  const segments = [];
-  let active = [];
-  for (const [index, value] of values.entries()) {
-    if (value === null) {
-      if (active.length) segments.push(active);
-      active = [];
-    } else active.push([x(index), y(value)]);
-  }
-  if (active.length) segments.push(active);
+  drawTrace(context, current.values, x, y, bottom, color('--plot-line'), color('--plot-fill'));
+  if (previous) drawTrace(context, previous.values, x, y, bottom, color('--plot-previous'));
 
-  context.lineWidth = 2.5;
-  context.lineJoin = 'round';
-  context.lineCap = 'round';
-  const ink = color('--plot-line');
-  for (const points of segments) {
-    if (points.length > 1) {
-      const line = new Path2D();
-      line.moveTo(...points[0]);
-      for (const point of points.slice(1)) line.lineTo(...point);
-      const area = new Path2D(line);
-      area.lineTo(points.at(-1)[0], bottom);
-      area.lineTo(points[0][0], bottom);
-      area.closePath();
-      context.save();
-      context.globalAlpha = 0.15;
-      context.fillStyle = color('--plot-fill');
-      context.fill(area);
-      context.restore();
-      context.strokeStyle = ink;
-      context.stroke(line);
+  const selectedX = x(index);
+  context.strokeStyle = color('--muted');
+  context.beginPath();
+  context.moveTo(selectedX, top);
+  context.lineTo(selectedX, bottom);
+  context.stroke();
+  for (const [trace, key] of [[current, '--plot-line'], [previous, '--plot-previous']]) {
+    const value = trace?.values[index];
+    if (value == null) continue;
+    context.beginPath();
+    context.arc(selectedX, y(Number(value)), trace === previous ? 5.5 : 4, 0, Math.PI * 2);
+    context.strokeStyle = color(key);
+    context.lineWidth = 1.8;
+    if (trace === current) {
+      context.fillStyle = color('--card');
+      context.fill();
     }
-    if (points.length === 1 || series.length <= 30) {
-      context.fillStyle = ink;
-      for (const [px, py] of points) {
-        context.beginPath();
-        context.arc(px, py, 3, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
+    context.stroke();
   }
+}
+
+function selectTrendDay(index) {
+  if (!state.performance) return;
+  const last = state.performance.coverage.expectedDays - 1;
+  const day = Math.min(last, Math.max(0, index));
+  state.trendDate = new Date(Date.parse(state.performance.rangeStart) + day * DAY).toISOString().slice(0, 10);
+  renderTrend();
 }
 
 function renderCoverage(coverage) {
@@ -787,17 +878,18 @@ function renderComparison(report) {
   get('comparison-table').hidden = false;
 }
 
-function renderPerformance(report) {
+function renderPerformance(report, selectedDate) {
   const dates = datesFor(report);
   const { coverage } = report;
+  state.trendDate = dates.some((day) => day.date === selectedDate) ? selectedDate : report.rangeEnd;
   const latest = coverage.latestDay ? ` · أحدث يوم في الرد ${dayFormat.format(new Date(coverage.latestDay))}` : '';
   message(
     'performance-state',
     `${dateRange(report)} · قراءات في ${readingDays(coverage.reportedDays, coverage.expectedDays)}${latest} · آخر سحب ${timeFormat.format(new Date(report.syncedAt))}`,
   );
   get('performance-data').hidden = false;
-  get('export-performance').disabled = !report.observations.length;
-  get('metric-summary').replaceChildren(...metricCards(coverage, counters));
+  get('performance-download').hidden = !report.observations.length;
+  get('metric-summary').replaceChildren(...metricCards(coverage, counters, true));
   renderCoverage(coverage);
   renderComparison(report);
   get('daily-rows').replaceChildren(
@@ -822,12 +914,13 @@ function readPerformance(compare = false) {
     const days = get('days');
     days.disabled = true;
     get('read-comparison').disabled = true;
+    const selectedDate = state.trendDate;
     resetPerformance(compare ? 'جارٍ قراءة الفترتين من Google…' : 'جارٍ قراءة المؤشرات اليومية…');
     try {
       const report = await api('performance', { location: profile, days: days.value, compare: compare ? '1' : null }, { signal });
       if (signal.aborted) return;
       state.performance = report;
-      renderPerformance(report);
+      renderPerformance(report, selectedDate);
     } finally {
       if (!signal.aborted) {
         days.disabled = false;
@@ -902,15 +995,47 @@ function readKeywords(append = false) {
   });
 }
 
-function download(name, data) {
+function saveDownload(filename, type, contents) {
   const link = element('a');
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([contents], { type }));
   link.href = url;
-  link.download = `${name}-${data.location.split('/').at(-1)}.json`;
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function download(name, data) {
+  saveDownload(
+    `${name}-${data.location.split('/').at(-1)}.json`,
+    'application/json',
+    JSON.stringify(data, null, 2),
+  );
+}
+
+function exportPerformance(format) {
+  const report = state.performance;
+  if (!report?.observations.length) return;
+  const { location, rangeStart, rangeEnd, syncedAt, observations } = report;
+  if (format === 'csv') {
+    const header = ['التاريخ بتوقيت الرياض', ...counters.map(([, label]) => label)];
+    const rows = datesFor(report).reverse().map((day) => [
+      day.date,
+      ...counters.map(([code]) => metric(day.metrics, code) ?? ''),
+    ]);
+    const csv = [header, ...rows].map((row) => row.join(',')).join('\r\n');
+    saveDownload(
+      `google-performance-${location.split('/').at(-1)}-${rangeStart}-${rangeEnd}.csv`,
+      'text/csv;charset=utf-8',
+      `\uFEFF${csv}\r\n`,
+    );
+  } else {
+    download('google-performance', { location, rangeStart, rangeEnd, syncedAt, observations });
+  }
+  const menu = get('performance-download');
+  menu.open = false;
+  menu.querySelector('summary').focus();
 }
 
 async function boot() {
@@ -993,11 +1118,34 @@ get('use-address').addEventListener('change', (event) => showAddress(event.targe
 get('days').addEventListener('change', () => readPerformance());
 get('read-performance').addEventListener('click', () => readPerformance());
 get('read-comparison').addEventListener('click', () => readPerformance(true));
-get('chart-metric').addEventListener('change', renderTrend);
-get('export-performance').addEventListener('click', () => {
-  const { location, rangeStart, rangeEnd, syncedAt, observations } = state.performance;
-  download('google-performance', { location, rangeStart, rangeEnd, syncedAt, observations });
+const chartMetric = get('chart-metric');
+chartMetric.replaceChildren(...counters.map(([name, label]) => new Option(label, name)));
+chartMetric.addEventListener('change', renderTrend);
+get('metric-summary').addEventListener('click', (event) => {
+  const card = event.target.closest('button[data-metric]');
+  if (!card) return;
+  chartMetric.value = card.dataset.metric;
+  renderTrend();
+  const chart = get('performance-chart');
+  if (chart.getBoundingClientRect().top > window.innerHeight - 180) {
+    chart.scrollIntoView({ block: 'start' });
+    get('chart-heading').focus({ preventScroll: true });
+  }
 });
+get('trend-day').addEventListener('input', (event) => selectTrendDay(event.target.valueAsNumber));
+get('trend-peak').addEventListener('click', (event) => {
+  selectTrendDay(Number(event.currentTarget.dataset.index));
+  get('trend-day').focus({ preventScroll: true });
+});
+get('trend').addEventListener('click', (event) => {
+  const bounds = state.trendBounds;
+  if (!bounds) return;
+  const { left, right, last } = bounds;
+  const offset = event.clientX - event.currentTarget.getBoundingClientRect().left;
+  selectTrendDay(Math.round(((offset - left) / (right - left)) * last));
+});
+get('export-performance').addEventListener('click', () => exportPerformance('json'));
+get('export-performance-csv').addEventListener('click', () => exportPerformance('csv'));
 get('month').addEventListener('change', () => readKeywords());
 get('read-keywords').addEventListener('click', () => readKeywords());
 get('more-keywords').addEventListener('click', () => readKeywords(true));

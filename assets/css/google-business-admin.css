@@ -40,6 +40,7 @@
   --signature: linear-gradient(90deg, #ef2334, #38a9ff 56%, #34d399);
   --plot-line: #235e98;
   --plot-fill: #68a4e7;
+  --plot-previous: #905521;
   --plot-grid: #dbe5f1;
   --shadow: 0 12px 32px rgb(21 41 72 / 5%);
 }
@@ -64,6 +65,7 @@
   --rail: #080f1d;
   --plot-line: #99c8ff;
   --plot-fill: #619be1;
+  --plot-previous: #f2bb81;
   --plot-grid: #2c3d58;
   --shadow: none;
 }
@@ -618,9 +620,17 @@ p {
   background: linear-gradient(145deg, var(--card), var(--soft));
   box-shadow: none;
 }
-.metric-summary [data-metric='CALL_CLICKS'] {
-  border-block-start: 2px solid var(--plot-line);
+.metric-summary button {
+  color: var(--text);
+  text-align: start;
+}
+.metric-summary button:hover {
+  border-color: var(--accent);
+}
+.metric-summary button[aria-pressed='true'] {
+  border-color: var(--plot-line);
   background: linear-gradient(145deg, var(--card), var(--soft));
+  box-shadow: inset 0 2px var(--plot-line);
 }
 .metric-label {
   display: block;
@@ -1002,6 +1012,42 @@ fieldset {
 .report-controls .actions {
   flex-wrap: wrap;
 }
+.report-download {
+  position: relative;
+}
+.report-download summary {
+  list-style: none;
+  cursor: pointer;
+}
+.report-download summary::-webkit-details-marker {
+  display: none;
+}
+.report-download summary::after {
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  margin-inline-start: 0.18rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  content: '';
+}
+.report-download[open] summary::after {
+  transform: rotate(225deg);
+}
+.download-options {
+  position: absolute;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline-end: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.38rem;
+  min-inline-size: max-content;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 0.72rem;
+  background: var(--card);
+  box-shadow: 0 12px 32px rgb(9 22 43 / 18%);
+}
 .data-coverage > summary {
   cursor: pointer;
   font-weight: 650;
@@ -1081,13 +1127,117 @@ tbody tr:last-child > * {
 .table-note {
   font-size: 0.78rem;
 }
+.chart-panel {
+  scroll-margin-block-start: 5.15rem;
+}
+.trend-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 13.75rem);
+  gap: 0.72rem;
+  align-items: start;
+}
+.trend-visual {
+  min-inline-size: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.86rem;
+  background: linear-gradient(160deg, var(--soft), var(--card) 38%);
+}
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem 1rem;
+  margin-block-end: 0.32rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 680;
+}
+.trend-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+.trend-key::before {
+  inline-size: 1.4rem;
+  border-block-start: 2px solid var(--plot-line);
+  content: '';
+}
+.trend-key.previous::before {
+  border-block-start: 2px dashed var(--plot-previous);
+}
 #trend {
   display: block;
   inline-size: 100%;
   block-size: clamp(13rem, 29vw, 17rem);
+  cursor: crosshair;
+}
+#trend-day {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 1.9rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--plot-line);
+  cursor: pointer;
+}
+.trend-inspector {
+  display: grid;
+  gap: 0.52rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.86rem;
+  background: var(--soft);
+}
+.trend-inspector h3 {
+  font-size: 0.92rem;
+}
+.trend-inspector dl {
+  display: grid;
+  gap: 0.48rem;
+  margin: 0;
+}
+.trend-reading {
+  min-inline-size: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--plot-line);
+  border-radius: 0.62rem;
+  background: var(--card);
+}
+.trend-reading.previous {
+  border-inline-start-color: var(--plot-previous);
+}
+.trend-period-name,
+.trend-reading-date {
+  display: block;
+  font-size: 0.76rem;
+}
+.trend-period-name {
+  font-weight: 700;
+}
+.trend-reading-date {
+  color: var(--muted);
+}
+.trend-reading dd {
+  margin: 0.13rem 0 0;
+  font-size: 1.46rem;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#trend-peak {
+  justify-self: start;
+  border-color: var(--line);
+  background: var(--card);
+}
+#trend-alignment {
+  margin-block-start: 0.65rem;
 }
 #chart-note {
-  min-block-size: 2.5rem;
+  padding-block: 1rem;
 }
 #more-keywords {
   justify-self: start;
@@ -1332,6 +1482,15 @@ tbody tr:last-child > * {
   .content {
     padding: 1.12rem 0.86rem calc(5.35rem + env(safe-area-inset-bottom));
   }
+  .trend-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trend-inspector dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trend-reading:only-child {
+    grid-column: 1 / -1;
+  }
   .toolbar-actions {
     min-inline-size: 0;
   }
@@ -1403,6 +1562,9 @@ tbody tr:last-child > * {
   }
   .report-period label {
     margin-block-end: 0;
+  }
+  .download-options {
+    inset-inline: 0 auto;
   }
   #comparison-table table {
     table-layout: fixed;

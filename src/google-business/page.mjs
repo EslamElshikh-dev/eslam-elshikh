@@ -167,11 +167,41 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
         <section data-page="performance" data-needs-profile hidden aria-label="تقرير الأداء اليومي">
           <div class="panel report-controls">
             <div class="report-period"><label for="days">فترة الأداء</label><select id="days"><option value="7">آخر ٧ أيام</option><option value="30" selected>آخر ٣٠ يومًا</option><option value="90">آخر ٩٠ يومًا</option></select></div>
-            <div class="actions"><button type="button" id="read-performance" class="button primary">${icon('refresh')} قراءة الأداء</button><button type="button" id="read-comparison" class="button secondary" aria-controls="performance-comparison">${icon('performance')} مقارنة بالفترة السابقة</button><button type="button" id="export-performance" class="button secondary" disabled>${icon('download')} تنزيل JSON</button></div>
+            <div class="actions">
+              <button type="button" id="read-performance" class="button primary">${icon('refresh')} قراءة الأداء</button>
+              <button type="button" id="read-comparison" class="button secondary" aria-controls="performance-chart performance-comparison">${icon('performance')} مقارنة بالفترة السابقة</button>
+              <details id="performance-download" class="report-download" hidden>
+                <summary class="button secondary">${icon('download')} تنزيل التقرير</summary>
+                <div class="download-options">
+                  <button type="button" id="export-performance-csv" class="button quiet">جدول Excel (CSV)</button>
+                  <button type="button" id="export-performance" class="button quiet">تنزيل JSON</button>
+                </div>
+              </details>
+            </div>
             <p id="performance-state" class="muted" role="status"></p>
           </div>
           <div id="performance-data" class="report-body" hidden>
-            <div id="metric-summary" class="metric-summary"></div>
+            <div id="metric-summary" class="metric-summary" role="group" aria-label="اختر مؤشرًا للرسم"></div>
+            <section class="panel chart-panel" id="performance-chart" aria-labelledby="chart-heading">
+              <div class="section-head"><span class="section-icon">${icon('performance')}</span><h2 id="chart-heading" tabindex="-1">اتجاه المؤشر</h2><label class="sr-only" for="chart-metric">المؤشر المعروض</label><select id="chart-metric"></select></div>
+              <div class="trend-layout">
+                <div class="trend-visual">
+                  <div class="trend-legend" aria-label="الفترات المعروضة">
+                    <span class="trend-key">الحالية</span><span class="trend-key previous" id="trend-previous-key" hidden>السابقة</span>
+                  </div>
+                  <canvas id="trend" aria-hidden="true"></canvas>
+                  <p id="chart-note" class="muted" hidden>لا توجد قراءات لهذا المؤشر في الفترات المعروضة.</p>
+                  <label class="sr-only" for="trend-day">اليوم في الفترة</label>
+                  <input id="trend-day" type="range" min="0" max="0" value="0" dir="ltr" hidden>
+                </div>
+                <section class="trend-inspector" aria-labelledby="trend-day-heading">
+                  <h3 id="trend-day-heading">قراءة اليوم</h3>
+                  <dl id="trend-readings"></dl>
+                  <button type="button" id="trend-peak" class="button quiet" aria-controls="trend-readings" hidden>اعرض أعلى يوم</button>
+                </section>
+              </div>
+              <p id="trend-alignment" class="muted table-note" hidden>يعرض المحور تواريخ الفترة الحالية. تُقارَن الأيام بترتيبها من بداية كل فترة، وتظهر التواريخ تحت «قراءة اليوم».</p>
+            </section>
             <details class="panel data-coverage" id="data-coverage">
               <summary>تغطية البيانات وتعريف المؤشرات</summary>
               <p class="muted table-note">الإجماليات تجمع الأيام التي أبلغت Google عنها. تظهر «٠» عندما تسجّل Google صفرًا، وتظهر «—» عند غياب القراءة.</p>
@@ -185,11 +215,6 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
               <div class="table-wrap" id="comparison-table" tabindex="0" role="region" aria-label="مقارنة أداء الفترتين" hidden>
                 <table class="pinned-heading"><thead><tr><th scope="col">المؤشر</th><th scope="col">الفترة الحالية</th><th scope="col">الفترة السابقة</th><th scope="col">التغيّر</th></tr></thead><tbody id="comparison-rows"></tbody></table>
               </div>
-            </section>
-            <section class="panel chart-panel" aria-labelledby="chart-heading">
-              <div class="section-head"><h2 id="chart-heading">الاتجاه خلال الفترة</h2><label class="sr-only" for="chart-metric">المؤشر المعروض</label><select id="chart-metric"><option value="CALL_CLICKS">ضغطات الاتصال</option><option value="MESSAGING_CLICKS">ضغطات المراسلة</option><option value="BUSINESS_DIRECTION_REQUESTS">طلبات الاتجاهات</option><option value="WEBSITE_CLICKS">ضغطات الموقع</option></select></div>
-              <canvas id="trend" aria-hidden="true"></canvas>
-              <p id="chart-note" class="muted" hidden>لم تُرجع Google قراءات يومية لهذا المؤشر في الفترة.</p>
             </section>
             <section class="panel" aria-labelledby="daily-heading">
               <h2 id="daily-heading">البيانات حسب اليوم</h2>
