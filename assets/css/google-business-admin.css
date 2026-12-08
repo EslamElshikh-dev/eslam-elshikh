@@ -909,6 +909,123 @@ input::placeholder {
 .has-logo .file-logo {
   opacity: 1;
 }
+.directory-mark {
+  --mark-accent: #b5e8ff;
+  --mark-light: #246091;
+  --mark-base: #102b4a;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  background: radial-gradient(ellipse at 12% 0%, var(--mark-light), transparent 80%), var(--mark-base);
+  color: #fff;
+}
+.directory-mark::before {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: inherit;
+  pointer-events: none;
+  content: '';
+}
+:is(.file-symbol, .banner-token) .directory-mark {
+  border-radius: 0.74rem;
+}
+.directory-mark[data-tone='amber'] {
+  --mark-accent: #ffdb91;
+  --mark-light: #805323;
+  --mark-base: #42241a;
+}
+.directory-mark[data-tone='teal'] {
+  --mark-accent: #9af4df;
+  --mark-light: #216a67;
+  --mark-base: #103937;
+}
+.directory-mark[data-tone='indigo'] {
+  --mark-accent: #c0ccff;
+  --mark-light: #464c90;
+  --mark-base: #24264b;
+}
+.directory-mark[data-tone='rose'] {
+  --mark-accent: #ffd0dc;
+  --mark-light: #893c52;
+  --mark-base: #4d2438;
+}
+.directory-mark[data-tone='violet'] {
+  --mark-accent: #ead5ff;
+  --mark-light: #705096;
+  --mark-base: #3f2458;
+}
+.directory-mark-name {
+  z-index: 1;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.directory-mark-icon {
+  position: relative;
+  inline-size: 1.04rem;
+  block-size: 1.04rem;
+  color: var(--mark-accent);
+}
+.directory-mark[data-kind='general'] .directory-mark-icon {
+  border: 1px solid;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 18%, transparent 24%);
+}
+.directory-mark[data-kind='electric'] .directory-mark-icon {
+  background: currentColor;
+  clip-path: polygon(62% 0, 15% 55%, 48% 55%, 38% 100%, 86% 41%, 54% 41%);
+}
+.directory-mark[data-kind='wood'] .directory-mark-icon {
+  border: 1.5px solid;
+  border-radius: 0.24rem;
+  background: linear-gradient(90deg, transparent 46%, currentColor 46% 54%, transparent 54%);
+}
+.directory-mark[data-kind='wood'] .directory-mark-icon::after {
+  position: absolute;
+  inset: 37% 24%;
+  border-inline: 1px solid;
+  content: '';
+}
+.directory-mark[data-kind='paint'] .directory-mark-icon::before {
+  position: absolute;
+  inset: 0.04rem 0.2rem 0.62rem 0;
+  border: 1px solid;
+  border-radius: 0.14rem;
+  background: rgb(255 255 255 / 25%);
+  content: '';
+}
+.directory-mark[data-kind='paint'] .directory-mark-icon::after {
+  position: absolute;
+  inset: 0.2rem 0.05rem 0.05rem 0.45rem;
+  background: currentColor;
+  clip-path: polygon(80% 0, 100% 0, 100% 53%, 30% 53%, 30% 100%, 0 100%, 0 42%, 80% 42%);
+  content: '';
+}
+.directory-mark[data-kind='water'] .directory-mark-icon {
+  inline-size: 0.83rem;
+  block-size: 0.83rem;
+  margin-block: 0.105rem;
+  transform: rotate(45deg);
+  border: 1.5px solid;
+  border-radius: 14% 58% 62% 58%;
+  background: linear-gradient(125deg, transparent 44%, rgb(255 255 255 / 24%) 45%);
+}
+.directory-mark[data-kind='glass'] .directory-mark-icon {
+  border: 1.5px solid;
+  border-radius: 0.17rem;
+  background: repeating-linear-gradient(136deg, transparent 0 31%, rgb(255 255 255 / 38%) 33% 41%, transparent 43% 66%);
+}
+.profile-token .directory-mark-name {
+  display: none;
+}
+.profile-token .directory-mark::before {
+  border: 0;
+}
 .file-copy {
   min-inline-size: 0;
   overflow-wrap: anywhere;
