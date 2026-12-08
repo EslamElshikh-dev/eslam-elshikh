@@ -7,7 +7,16 @@ import {
   verify,
   timingSafeEqual,
 } from 'node:crypto';
-import { DAILY_METRICS, performanceRange, keywordMonth, readDaily, readKeywords } from './performance.mjs';
+import {
+  DAILY_METRICS,
+  performanceRange,
+  keywordCalendar,
+  keywordMonth,
+  readDaily,
+  readKeywords,
+  summarizePerformance,
+  comparePerformance,
+} from './performance.mjs';
 import { apiPath, dashboardPath, dashboardSection, dashboardUrl } from './paths.mjs';
 import { renderGoogleBusinessAdmin } from './page.mjs';
 
@@ -46,6 +55,37 @@ class AppError extends Error {
   constructor(code, status = 400, providerStatus, reason) {
     super(code);
     Object.assign(this, { code, status, providerStatus, reason });
+  }
+}
+
+function googleReadError(error) {
+  return {
+    error: error.code || 'GOOGLE_API_ERROR',
+    providerStatus: error.providerStatus,
+    reason: error.reason,
+  };
+}
+
+async function dailyReport(get, location, range) {
+  const endpoint = new URL(
+    `https://businessprofileperformance.googleapis.com/v1/${location}:fetchMultiDailyMetricsTimeSeries`,
+  );
+  for (const metric of DAILY_METRICS) endpoint.searchParams.append('dailyMetrics', metric);
+  for (const [name, iso] of [
+    ['start_date', range.rangeStart],
+    ['end_date', range.rangeEnd],
+  ]) {
+    const [year, month, day] = iso.split('-').map(Number);
+    endpoint.searchParams.set(`dailyRange.${name}.year`, String(year));
+    endpoint.searchParams.set(`dailyRange.${name}.month`, String(month));
+    endpoint.searchParams.set(`dailyRange.${name}.day`, String(day));
+  }
+  const data = await get(endpoint.href);
+  try {
+    const observations = readDaily(data, range);
+    return { ...range, observations, coverage: summarizePerformance(observations, range) };
+  } catch {
+    throw new AppError('GOOGLE_INCOMPLETE_PERFORMANCE', 502);
   }
 }
 const equal = (a, b) => {
@@ -369,6 +409,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           email: session?.email ?? null,
           csrf: session?.csrf ?? null,
           expiresAt: session ? new Date(session.exp).toISOString() : null,
+          ...(session ? { keywordCalendar: keywordCalendar(now) } : {}),
         });
       }
       if (!cfg.configured) throw new AppError('SETUP_REQUIRED', 503);
@@ -499,14 +540,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           get(`https://mybusinessverifications.googleapis.com/v1/${location}/VoiceOfMerchantState`),
           get(`https://mybusinessverifications.googleapis.com/v1/${location}/verifications`),
         ]);
-        const unpack = (r) =>
-          r.status === 'fulfilled'
-            ? { data: r.value }
-            : {
-                error: r.reason.code || 'GOOGLE_API_ERROR',
-                providerStatus: r.reason.providerStatus,
-                reason: r.reason.reason,
-              };
+        const unpack = (r) => (r.status === 'fulfilled' ? { data: r.value } : googleReadError(r.reason));
         if (settled.every((r) => r.status === 'rejected')) throw settled[0].reason;
         return finish({
           location,
@@ -517,30 +551,32 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       }
       if ((action === 'performance' || action === 'keywords') && request.method === 'GET') {
         const location = resource(url.searchParams.get('location'), 'locations');
-        const syncedAt = new Date(now).toISOString();
         if (action === 'performance') {
           const days = url.searchParams.get('days') ?? '30';
           if (!['7', '30', '90'].includes(days)) throw new AppError('INVALID_PERFORMANCE_PERIOD');
-          const range = performanceRange(now, Number(days));
-          const endpoint = new URL(
-            `https://businessprofileperformance.googleapis.com/v1/${location}:fetchMultiDailyMetricsTimeSeries`,
-          );
-          for (const metric of DAILY_METRICS) endpoint.searchParams.append('dailyMetrics', metric);
-          for (const [name, iso] of [
-            ['start_date', range.rangeStart],
-            ['end_date', range.rangeEnd],
-          ]) {
-            for (const [i, key] of ['year', 'month', 'day'].entries())
-              endpoint.searchParams.set(`dailyRange.${name}.${key}`, String(Number(iso.split('-')[i])));
+          const period = Number(days);
+          const range = performanceRange(now, period);
+          const compare = url.searchParams.get('compare');
+          if (compare === null) {
+            const report = await dailyReport(get, location, range);
+            return finish({ location, syncedAt: new Date(clock()).toISOString(), ...report });
           }
-          const data = await get(endpoint.href);
-          let observations;
-          try {
-            observations = readDaily(data, range);
-          } catch {
-            throw new AppError('GOOGLE_INCOMPLETE_PERFORMANCE', 502);
-          }
-          return finish({ location, syncedAt, ...range, observations });
+          if (compare !== '1') throw new AppError('INVALID_PERFORMANCE_COMPARISON');
+          const previousRange = performanceRange(now, period, period);
+          const [current, previous] = await Promise.allSettled([
+            dailyReport(get, location, range),
+            dailyReport(get, location, previousRange),
+          ]);
+          if (current.status === 'rejected') throw current.reason;
+          const comparison =
+            previous.status === 'fulfilled'
+              ? {
+                  ...previousRange,
+                  coverage: previous.value.coverage,
+                  changes: comparePerformance(current.value.coverage, previous.value.coverage),
+                }
+              : { ...previousRange, ...googleReadError(previous.reason) };
+          return finish({ location, syncedAt: new Date(clock()).toISOString(), ...current.value, comparison });
         }
         let month;
         try {
@@ -567,7 +603,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         }
         return finish({
           location,
-          syncedAt,
+          syncedAt: new Date(clock()).toISOString(),
           reportMonth: month,
           rows,
           nextPageToken: data.nextPageToken ?? null,

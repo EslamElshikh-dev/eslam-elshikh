@@ -1,10 +1,18 @@
 const get = (id) => document.getElementById(id);
 const number = new Intl.NumberFormat('ar-SA');
+const signedNumber = new Intl.NumberFormat('ar-SA', { signDisplay: 'exceptZero' });
 const dayFormat = new Intl.DateTimeFormat('ar-SA', {
   calendar: 'gregory',
   timeZone: 'UTC',
   day: 'numeric',
   month: 'short',
+});
+const dateFormat = new Intl.DateTimeFormat('ar-SA', {
+  calendar: 'gregory',
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
 });
 const monthFormat = new Intl.DateTimeFormat('ar-SA', {
   calendar: 'gregory',
@@ -40,18 +48,19 @@ const fileTools = [
   'read-options',
   'read-overview',
   'read-performance',
+  'read-comparison',
   'read-keywords',
   'days',
   'month',
 ];
 const names = new Intl.Collator('ar-SA', { sensitivity: 'base', numeric: true });
 const counters = [
-  ['CALL_CLICKS', 'ضغطات الاتصال'],
-  ['MESSAGING_CLICKS', 'ضغطات المراسلة'],
-  ['BUSINESS_DIRECTION_REQUESTS', 'طلبات الاتجاهات'],
-  ['WEBSITE_CLICKS', 'ضغطات الموقع'],
-  ['impressions', 'مرات الظهور'],
-  ['BUSINESS_BOOKINGS', 'الحجوزات'],
+  ['CALL_CLICKS', 'ضغطات الاتصال', 'ضغطات زر الاتصال في الملف التجاري.'],
+  ['MESSAGING_CLICKS', 'ضغطات المراسلة', 'ضغطات أزرار المحادثة المفعّلة مثل واتساب أو الرسائل النصية.'],
+  ['BUSINESS_DIRECTION_REQUESTS', 'طلبات الاتجاهات', 'طلبات الحصول على الاتجاهات إلى النشاط.'],
+  ['WEBSITE_CLICKS', 'ضغطات الموقع', 'ضغطات رابط الموقع الإلكتروني في الملف التجاري.'],
+  ['impressions', 'مرات الظهور', 'مجموع الظهور في بحث Google والخرائط على الجوال والكمبيوتر.'],
+  ['BUSINESS_BOOKINGS', 'الحجوزات عبر Google', 'الحجوزات التي تمت باستخدام خدمة الحجز مع Google.'],
 ];
 const impressionKeys = [
   'BUSINESS_IMPRESSIONS_DESKTOP_SEARCH',
@@ -356,7 +365,10 @@ function resetPerformance(text = '') {
   state.performance = null;
   get('export-performance').disabled = true;
   get('performance-data').hidden = true;
-  for (const id of ['metric-summary', 'daily-rows']) get(id).replaceChildren();
+  get('performance-comparison').hidden = true;
+  get('comparison-table').hidden = true;
+  for (const id of ['metric-summary', 'daily-rows', 'coverage-rows', 'comparison-rows']) get(id).replaceChildren();
+  message('comparison-state', '');
   const canvas = get('trend');
   canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
   message('performance-state', text);
@@ -444,14 +456,18 @@ function readStatus() {
     if (signal.aborted) return;
     const voice = result.voice.data;
     if (voice) {
+      const restriction = voice.complyWithGuidelines?.recommendationReason;
       const statuses = [
-        [voice.hasVoiceOfMerchant === true, 'الملف جاهز للإدارة والنشر', 'ok'],
+        [restriction === 'BUSINESS_LOCATION_SUSPENDED', 'الملف معلّق لدى Google', 'issue'],
+        [restriction === 'BUSINESS_LOCATION_DISABLED', 'الملف معطّل لدى Google', 'issue'],
+        [voice.hasVoiceOfMerchant === true, 'صلاحية إدارة الملف مكتسبة لدى Google', 'ok'],
         [voice.waitForVoiceOfMerchant, 'الملف قيد مراجعة الجودة', 'attention'],
+        [voice.verify?.hasPendingVerification, 'بدأ التحقق ويحتاج إلى الاستكمال', 'attention'],
         [voice.verify, 'يحتاج الملف إلى إكمال التحقق', 'attention'],
         [voice.resolveOwnershipConflict, 'يوجد تعارض في ملكية الملف', 'issue'],
         [voice.complyWithGuidelines, 'تطلب Google مراجعة الالتزام بالإرشادات', 'issue'],
       ];
-      const permission = (value) => (typeof value === 'boolean' ? (value ? 'مكتسبة' : 'قيد الاستكمال') : '—');
+      const permission = (value) => (typeof value === 'boolean' ? (value ? 'مكتسبة' : 'غير مكتسبة') : '—');
       get('authority').textContent = permission(voice.hasBusinessAuthority);
       get('merchant').textContent = permission(voice.hasVoiceOfMerchant);
       const [, copy, tone] = statuses.find(([applies]) => applies) ?? [];
@@ -485,7 +501,7 @@ function readStatus() {
     }
     get('history').append(list);
     if (history.nextPageToken)
-      get('history').append(element('p', 'تعرض اللوحة أحدث صفحة أرجعتها Google.', 'muted'));
+      get('history').append(element('p', 'تعرض اللوحة الصفحة الأولى من سجل Google.', 'muted'));
   });
 }
 
@@ -558,20 +574,21 @@ function datesFor(report) {
   return dates;
 }
 
-function metricCards(dates, definitions) {
+const dateRange = (report) =>
+  `${dateFormat.format(new Date(report.rangeStart))} – ${dateFormat.format(new Date(report.rangeEnd))}`;
+const readingDays = (available, expected) =>
+  `${number.format(available)} من ${number.format(expected)} ${expected === 7 ? 'أيام' : 'يومًا'}`;
+const totalText = (total) => (total === null ? '—' : number.format(BigInt(total)));
+
+function metricCards(coverage, definitions) {
   return definitions.map(([name, label]) => {
-    const values = dates.map((day) => metric(day.metrics, name)).filter((value) => value !== null);
-    const total = values.reduce((sum, value) => sum + BigInt(value), 0n);
+    const { availableDays, total } = coverage.metrics[name];
     const card = element('div', undefined, 'metric-card');
     card.dataset.metric = name;
     card.append(
       element('span', label, 'metric-label'),
-      element('strong', values.length ? number.format(total) : '—', 'metric-value'),
-      element(
-        'small',
-        `أيام بها بيانات ${number.format(values.length)} من ${number.format(dates.length)}`,
-        'metric-coverage',
-      ),
+      element('strong', totalText(total), 'metric-value'),
+      element('small', `قراءات في ${readingDays(availableDays, coverage.expectedDays)}`, 'metric-coverage'),
     );
     return card;
   });
@@ -583,12 +600,11 @@ function readOverview() {
     message('overview-performance-state', 'جارٍ قراءة المؤشرات اليومية…');
     const report = await api('performance', { location: profile, days: 7 }, { signal });
     if (signal.aborted) return;
-    const dates = datesFor(report);
-    get('overview-metrics').replaceChildren(...metricCards(dates, counters.slice(0, 3)));
+    get('overview-metrics').replaceChildren(...metricCards(report.coverage, counters.slice(0, 3)));
     get('overview-metrics').hidden = false;
     message(
       'overview-performance-state',
-      `${dayFormat.format(new Date(report.rangeStart))} – ${dayFormat.format(new Date(report.rangeEnd))}`,
+      dateRange(report),
     );
   });
 }
@@ -689,15 +705,95 @@ function renderTrend() {
   }
 }
 
+function renderCoverage(coverage) {
+  get('coverage-rows').replaceChildren(
+    ...counters.map(([name, label, definition]) => {
+      const row = element('tr');
+      const heading = element('th', label);
+      heading.scope = 'row';
+      const { availableDays, latestDay } = coverage.metrics[name];
+      row.append(
+        heading,
+        element('td', readingDays(availableDays, coverage.expectedDays)),
+        element('td', latestDay ? dayFormat.format(new Date(latestDay)) : '—'),
+        element('td', definition),
+      );
+      return row;
+    }),
+  );
+}
+
+function changeCell(change) {
+  const cell = element('td');
+  if (change.delta === null) {
+    cell.textContent = 'بيانات غير مكتملة';
+    return cell;
+  }
+  const delta = BigInt(change.delta);
+  const signed = signedNumber.formatToParts(delta)
+    .filter(({ type }) => type !== 'literal')
+    .map(({ value }) => value)
+    .join('');
+  const amount = element('bdi', signed);
+  amount.dir = 'ltr';
+  cell.append(amount);
+  if (change.percentage === null) {
+    cell.append(element('small', 'إجمالي الفترة السابقة صفر', 'comparison-caption'));
+  } else {
+    const [whole, fraction] = change.percentage.replace(/^-/, '').split('.');
+    const sign = change.percentage.startsWith('-') ? '−' : change.percentage === '0.0' ? '' : '+';
+    const percent = `${sign}${number.format(BigInt(whole))}٫${number.format(Number(fraction))}٪`;
+    const caption = element('small', undefined, 'comparison-caption');
+    const rate = element('bdi', percent);
+    rate.dir = 'ltr';
+    caption.append(rate);
+    cell.append(caption);
+  }
+  return cell;
+}
+
+function renderComparison(report) {
+  const previous = report.comparison;
+  if (!previous) return;
+  get('performance-comparison').hidden = false;
+  if (previous.error) {
+    message('comparison-state', `الفترة السابقة (${dateRange(previous)}). ${explain(previous)}`, true);
+    return;
+  }
+  message('comparison-state', `الحالية ${dateRange(report)}. السابقة ${dateRange(previous)}. يُحسب التغيّر عند اكتمال المؤشر في الفترتين.`);
+  get('comparison-rows').replaceChildren(
+    ...counters.map(([name, label]) => {
+      const row = element('tr');
+      row.dataset.metric = name;
+      const heading = element('th', label);
+      heading.scope = 'row';
+      row.append(heading);
+      for (const coverage of [report.coverage, previous.coverage]) {
+        const { total, availableDays } = coverage.metrics[name];
+        const cell = element('td', totalText(total));
+        cell.append(element('small', readingDays(availableDays, coverage.expectedDays), 'comparison-caption'));
+        row.append(cell);
+      }
+      row.append(changeCell(previous.changes[name]));
+      return row;
+    }),
+  );
+  get('comparison-table').hidden = false;
+}
+
 function renderPerformance(report) {
   const dates = datesFor(report);
+  const { coverage } = report;
+  const latest = coverage.latestDay ? ` · أحدث يوم في الرد ${dayFormat.format(new Date(coverage.latestDay))}` : '';
   message(
     'performance-state',
-    `من ${dayFormat.format(new Date(report.rangeStart))} إلى ${dayFormat.format(new Date(report.rangeEnd))} · قراءات متاحة في ${number.format(report.observations.length)} من ${number.format(dates.length)} يومًا · ${timeFormat.format(new Date(report.syncedAt))}`,
+    `${dateRange(report)} · قراءات في ${readingDays(coverage.reportedDays, coverage.expectedDays)}${latest} · آخر سحب ${timeFormat.format(new Date(report.syncedAt))}`,
   );
   get('performance-data').hidden = false;
   get('export-performance').disabled = !report.observations.length;
-  get('metric-summary').replaceChildren(...metricCards(dates, counters));
+  get('metric-summary').replaceChildren(...metricCards(coverage, counters));
+  renderCoverage(coverage);
+  renderComparison(report);
   get('daily-rows').replaceChildren(
     ...dates.map((day) => {
       const row = element('tr');
@@ -714,46 +810,34 @@ function renderPerformance(report) {
   renderTrend();
 }
 
-function readPerformance() {
+function readPerformance(compare = false) {
   return withFile('read-performance', 'performance-state', async (profile, signal) => {
     state.performanceRequested = true;
     const days = get('days');
     days.disabled = true;
-    resetPerformance('جارٍ قراءة المؤشرات اليومية…');
+    get('read-comparison').disabled = true;
+    resetPerformance(compare ? 'جارٍ قراءة الفترتين من Google…' : 'جارٍ قراءة المؤشرات اليومية…');
     try {
-      const report = await api('performance', { location: profile, days: days.value }, { signal });
+      const report = await api('performance', { location: profile, days: days.value, compare: compare ? '1' : null }, { signal });
       if (signal.aborted) return;
       state.performance = report;
       renderPerformance(report);
     } finally {
-      if (!signal.aborted) days.disabled = false;
+      if (!signal.aborted) {
+        days.disabled = false;
+        get('read-comparison').disabled = false;
+      }
     }
   });
 }
 
-function populateMonths() {
-  const now = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Riyadh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const part = (type) => Number(now.find((item) => item.type === type).value);
-  const year = part('year');
-  const month = part('month');
-  const day = part('day');
-  const today = Date.UTC(year, month - 1, day);
-  const first = new Date(today - 90 * DAY).toISOString().slice(0, 7);
-  const latest = new Date(today - DAY);
+function populateMonths({ months, reportingMonth, selected }) {
   const select = get('month');
-  for (let cursor = Date.UTC(latest.getUTCFullYear(), latest.getUTCMonth()); ; ) {
-    const date = new Date(cursor);
-    const iso = date.toISOString().slice(0, 10);
-    if (iso.slice(0, 7) < first) break;
-    select.add(new Option(monthFormat.format(date), iso));
-    cursor = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - 1);
+  for (const month of months) {
+    const partial = month.startsWith(reportingMonth) ? ' · حتى الآن' : '';
+    select.add(new Option(`${monthFormat.format(new Date(month))}${partial}`, month));
   }
-  select.selectedIndex = day !== 1 && select.options.length > 1 ? 1 : 0;
+  select.value = selected;
 }
 
 function readKeywords(append = false) {
@@ -799,7 +883,9 @@ function readKeywords(append = false) {
       const summary = rows.size
         ? `${number.format(rows.size)} كلمة في الدفعات المقروءة`
         : 'لم تُرجع Google كلمات لهذا الشهر';
-      message('keywords-state', repeated ? `${summary}. أعادت Google صفحة سبق عرضها.` : `${summary}.`);
+      const period = month.options[month.selectedIndex].textContent;
+      const note = repeated ? ' أعادت Google صفحة سبق عرضها.' : '';
+      message('keywords-state', `${period} · ${summary}.${note}`);
     } finally {
       if (!signal.aborted) {
         month.disabled = false;
@@ -822,7 +908,6 @@ function download(name, data) {
 }
 
 async function boot() {
-  populateMonths();
   renderRoute();
   try {
     state.session = await api('session');
@@ -839,6 +924,7 @@ async function boot() {
       );
       return;
     }
+    populateMonths(state.session.keywordCalendar);
     get('connection').hidden = true;
     get('workspace').hidden = false;
     get('logout').hidden = false;
@@ -898,10 +984,14 @@ get('options-form').addEventListener('submit', (event) => {
   readOptions();
 });
 get('use-address').addEventListener('change', (event) => showAddress(event.target.checked));
-get('days').addEventListener('change', readPerformance);
-get('read-performance').addEventListener('click', readPerformance);
+get('days').addEventListener('change', () => readPerformance());
+get('read-performance').addEventListener('click', () => readPerformance());
+get('read-comparison').addEventListener('click', () => readPerformance(true));
 get('chart-metric').addEventListener('change', renderTrend);
-get('export-performance').addEventListener('click', () => download('google-performance', state.performance));
+get('export-performance').addEventListener('click', () => {
+  const { location, rangeStart, rangeEnd, syncedAt, observations } = state.performance;
+  download('google-performance', { location, rangeStart, rangeEnd, syncedAt, observations });
+});
 get('month').addEventListener('change', () => readKeywords());
 get('read-keywords').addEventListener('click', () => readKeywords());
 get('more-keywords').addEventListener('click', () => readKeywords(true));
