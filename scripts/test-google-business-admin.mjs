@@ -122,9 +122,23 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
             name: 'locations/test-location',
             title: 'Synthetic service business',
             serviceArea: { businessType: 'CUSTOMER_LOCATION_ONLY', regionCode: 'SA' },
+            categories: { primaryCategory: { name: 'categories/gcid:carpenter', displayName: 'Carpenter' } },
+            openInfo: { status: 'CLOSED_TEMPORARILY' },
           },
         ],
       });
+    if (url.startsWith('https://mybusinessbusinessinformation.googleapis.com/v1/categories:batchGet'))
+      return Response.json({ categories: [{ name: 'gcid:carpenter', displayName: 'نجّار' }] });
+    if (url.startsWith('https://mybusiness.googleapis.com/v4/')) {
+      const name = new URL(url).pathname.split('/').at(-3);
+      if (behavior.mediaDisabled)
+        return Response.json(
+          { error: { message: 'Never echo private provider data', details: [{ reason: 'SERVICE_DISABLED' }] } },
+          { status: 403 },
+        );
+      const photo = behavior.photos?.[name];
+      return photo ? Response.json(photo) : Response.json({}, { status: 404 });
+    }
     if (url.endsWith('/VoiceOfMerchantState'))
       return failVoice
         ? Response.json(
@@ -136,7 +150,7 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
             },
             { status: 403 },
           )
-        : Response.json({
+        : Response.json(behavior.voices?.[new URL(url).pathname.split('/').at(-2)] ?? {
             hasBusinessAuthority: true,
             hasVoiceOfMerchant: false,
             waitForVoiceOfMerchant: {},
@@ -270,7 +284,7 @@ test('anonymous requests cannot read business accounts or locations', async () =
     },
     () => instant,
   );
-  for (const action of ['accounts', 'locations', 'status', 'options', 'performance', 'keywords']) {
+  for (const action of ['accounts', 'locations', 'directory-details', 'status', 'options', 'performance', 'keywords']) {
     const r = await handler(new Request(`${origin}/api/google-business/?action=${action}`));
     assert.equal(r.status, 401);
     assert.equal((await r.json()).error, 'SIGN_IN_REQUIRED');
@@ -630,7 +644,7 @@ test('invalid languages, malformed addresses, wrong MIME and oversized POST bodi
   assert.equal((await optionRequest(x, ' '.repeat(8193))).status, 413);
   assert.equal(x.provider.calls.length, before);
 });
-test('location lists expose eligibility without private addresses or extra service-area details', async () => {
+test('location lists expose the localized primary category and closure without returning private addresses', async () => {
   const x = await signedSession();
   const r = await x.handler(
     new Request(`${origin}/api/google-business/?action=locations&account=accounts/test-account`, {
@@ -641,8 +655,81 @@ test('location lists expose eligibility without private addresses or extra servi
   const d = await r.json();
   assert.equal(d.locations[0].businessType, 'CUSTOMER_LOCATION_ONLY');
   assert.equal(d.locations[0].businessRegion, 'SA');
+  assert.deepEqual(d.locations[0].category, { id: 'gcid:carpenter', label: 'نجّار' });
+  assert.equal(d.locations[0].openStatus, 'CLOSED_TEMPORARILY');
   assert.equal(d.locations[0].serviceArea, undefined);
   assert.equal(d.locations[0].storefrontAddress, undefined);
+});
+
+function directoryRequest(x, ids, logos = '1', extraHeaders = {}) {
+  const url = new URL(`${origin}/api/google-business/`);
+  url.searchParams.set('action', 'directory-details');
+  url.searchParams.set('account', 'accounts/test-account');
+  url.searchParams.set('logos', logos);
+  for (const id of ids) url.searchParams.append('location', id);
+  return x.handler(new Request(url, { headers: { cookie: x.jar, ...extraHeaders } }));
+}
+
+test('directory details return authoritative states and only Google-hosted profile photos', async () => {
+  const x = await signedSession({}, false, false, {
+    voices: {
+      first: { complyWithGuidelines: { recommendationReason: 'BUSINESS_LOCATION_SUSPENDED' } },
+      second: { verify: { hasPendingVerification: true } },
+      third: { hasVoiceOfMerchant: true },
+    },
+    photos: {
+      first: {
+        locationAssociation: { category: 'PROFILE' },
+        mediaFormat: 'PHOTO',
+        thumbnailUrl: 'https://lh3.googleusercontent.com/p/synthetic-photo',
+        sourceUrl: 'https://example.test/ignored-photo',
+      },
+      second: {
+        locationAssociation: { category: 'LOGO' },
+        googleUrl: 'https://lh3.googleusercontent.com.invalid/p/wrong-origin',
+      },
+    },
+  });
+  const r = await directoryRequest(x, ['locations/first', 'locations/second', 'locations/third']);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('cache-control'), 'private, no-store');
+  const data = await r.json();
+  assert.deepEqual(data.cards.map(({ status, logoUrl, logoState }) => [status, logoUrl, logoState]), [
+    ['suspended', 'https://lh3.googleusercontent.com/p/synthetic-photo', 'found'],
+    ['verification_started', null, 'missing'],
+    ['active', null, 'missing'],
+  ]);
+  assert.equal(data.mediaBlocked, false);
+  assert(x.provider.calls.some((call) => call.url.endsWith('/accounts/test-account/locations/first/media/profile')));
+});
+
+test('a blocked media service leaves directory statuses available and supports status-only reading', async () => {
+  const x = await signedSession({}, false, false, { mediaDisabled: true });
+  const r = await directoryRequest(x, ['locations/test-location']);
+  assert.equal(r.status, 200);
+  const data = await r.json();
+  assert.equal(data.cards[0].status, 'review');
+  assert.equal(data.cards[0].logoState, 'unavailable');
+  assert.equal(data.mediaBlocked, true);
+  assert(!JSON.stringify(data).includes('private provider data'));
+  const before = x.provider.calls.length;
+  const statusOnly = await directoryRequest(x, ['locations/test-location'], '0');
+  assert.equal((await statusOnly.json()).cards[0].status, 'review');
+  assert.equal(x.provider.calls.length, before + 1);
+  assert(x.provider.calls.at(-1).url.endsWith('/VoiceOfMerchantState'));
+});
+
+test('invalid directory batches fail before any Google fan-out', async () => {
+  const x = await signedSession();
+  const before = x.provider.calls.length;
+  for (const invalid of [
+    [],
+    ['locations/a', 'locations/a'],
+    ['locations/../profiles'],
+    Array.from({ length: 7 }, (_, index) => `locations/item-${index}`),
+  ]) assert.equal((await directoryRequest(x, invalid)).status, 400);
+  assert.equal((await directoryRequest(x, ['locations/a'], '1', { 'sec-fetch-site': 'cross-site' })).status, 403);
+  assert.equal(x.provider.calls.length, before);
 });
 
 function dailyFixture() {

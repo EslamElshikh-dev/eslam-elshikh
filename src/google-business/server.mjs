@@ -19,6 +19,7 @@ import {
 } from './performance.mjs';
 import { apiPath, dashboardPath, dashboardSection, dashboardUrl } from './paths.mjs';
 import { renderGoogleBusinessAdmin } from './page.mjs';
+import { directoryCards, directoryCardDetails } from './directory.mjs';
 
 const SESSION = '__Host-eslam_gbp';
 const FLOW = '__Host-eslam_gbp_flow';
@@ -32,6 +33,7 @@ const GOOGLE_HOSTS = new Set([
   'www.googleapis.com',
   'mybusinessaccountmanagement.googleapis.com',
   'mybusinessbusinessinformation.googleapis.com',
+  'mybusiness.googleapis.com',
   'mybusinessverifications.googleapis.com',
   'businessprofileperformance.googleapis.com',
 ]);
@@ -385,7 +387,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           'Content-Type': 'text/html; charset=utf-8',
           'X-Frame-Options': 'DENY',
           'Content-Security-Policy':
-            "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'self'; script-src 'self'; connect-src 'self'",
+            "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' https://*.googleusercontent.com https://*.ggpht.com",
         },
       });
     }
@@ -517,22 +519,24 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         const endpoint = new URL(
           `https://mybusinessbusinessinformation.googleapis.com/v1/${account}/locations`,
         );
-        endpoint.searchParams.set('readMask', 'name,title,phoneNumbers,storefrontAddress,serviceArea');
+        endpoint.searchParams.set('readMask', 'name,title,phoneNumbers,storefrontAddress,serviceArea,categories,openInfo');
         endpoint.searchParams.set('pageSize', '100');
         const token = pageToken(url);
         if (token) endpoint.searchParams.set('pageToken', token);
         const data = await get(endpoint.href);
         return finish({
-          locations: (data.locations ?? []).map((location) => ({
-            name: location.name,
-            title: location.title,
-            phone: location.phoneNumbers?.primaryPhone ?? null,
-            locality: location.storefrontAddress?.locality ?? null,
-            businessType: location.serviceArea?.businessType ?? null,
-            businessRegion: location.serviceArea?.regionCode ?? null,
-          })),
+          locations: await directoryCards(get, data.locations ?? []),
           nextPageToken: data.nextPageToken || null,
         });
+      }
+      if (action === 'directory-details' && request.method === 'GET') {
+        if (request.headers.get('sec-fetch-site') === 'cross-site') throw new AppError('ORIGIN_REJECTED', 403);
+        const account = resource(url.searchParams.get('account'), 'accounts');
+        const names = url.searchParams.getAll('location');
+        if (!names.length || names.length > 6 || new Set(names).size !== names.length)
+          throw new AppError('INVALID_DIRECTORY_BATCH');
+        const locations = names.map((name) => resource(name, 'locations'));
+        return finish(await directoryCardDetails(get, account, locations, url.searchParams.get('logos') !== '0'));
       }
       if (action === 'status' && request.method === 'GET') {
         const location = resource(url.searchParams.get('location'), 'locations');

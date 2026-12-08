@@ -55,6 +55,21 @@ const fileTools = [
   'month',
 ];
 const names = new Intl.Collator('ar-SA', { sensitivity: 'base', numeric: true });
+const directoryStates = new Map([
+  ['suspended', ['معلّق', 'issue']],
+  ['disabled', ['معطّل', 'issue']],
+  ['ownership_conflict', ['تعارض ملكية', 'issue']],
+  ['guideline_review', ['مراجعة الإرشادات', 'attention']],
+  ['verify', ['يحتاج التحقّق', 'attention']],
+  ['verification_started', ['استكمال التحقّق', 'attention']],
+  ['review', ['قيد مراجعة Google', 'attention']],
+  ['active', ['إدارة الملف متاحة', 'ok']],
+  ['closed_temporary', ['مغلق مؤقتًا', 'attention']],
+  ['closed_permanent', ['مغلق نهائيًا', 'neutral']],
+  ['unknown', ['حالة غير محددة', 'neutral']],
+  ['loading', ['بانتظار القراءة', 'neutral']],
+]);
+const uncategorized = { id: 'uncategorized', label: 'فئة غير محددة' };
 const counters = [
   ['CALL_CLICKS', 'ضغطات الاتصال', 'ضغطات زر الاتصال في الملف التجاري.'],
   ['MESSAGING_CLICKS', 'ضغطات المراسلة', 'ضغطات أزرار المحادثة المفعّلة مثل واتساب أو الرسائل النصية.'],
@@ -89,6 +104,8 @@ const state = {
   files: new Map(),
   file: null,
   filesRequest: null,
+  directoryRequest: null,
+  mediaBlocked: false,
   fileScope: new AbortController(),
   overviewRequested: false,
   performanceRequested: false,
@@ -141,6 +158,7 @@ function renderRoute() {
     else if (state.performance) requestAnimationFrame(renderTrend);
   }
   if (state.file && state.view === 'keywords' && !state.keywordsRequested) readKeywords();
+  if (state.view === 'profiles') readDirectoryDetails();
 }
 
 function navigateTo(view) {
@@ -171,7 +189,10 @@ function explain(data) {
 async function api(action, query = {}, { signal, body } = {}) {
   const url = new URL(document.body.dataset.api, location.origin);
   url.searchParams.set('action', action);
-  for (const [key, value] of Object.entries(query)) if (value) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(query)) {
+    if (Array.isArray(value)) for (const item of value) url.searchParams.append(key, item);
+    else if (value) url.searchParams.set(key, value);
+  }
   const response = await fetch(url, {
     cache: 'no-store',
     credentials: 'same-origin',
@@ -196,7 +217,7 @@ async function api(action, query = {}, { signal, body } = {}) {
 
 function resetSession(text) {
   state.filesRequest?.abort();
-  state.files.clear();
+  resetDirectory();
   state.session = null;
   selectFile(null);
   get('files-list').replaceChildren();
@@ -231,53 +252,248 @@ function profileCount(total) {
   return `${number.format(total)} ${total > 2 && total < 11 ? 'ملفات' : 'ملفًا'}`;
 }
 
+function directoryStatus(file) {
+  const status = file.directoryDetails?.status;
+  if (status === 'suspended' || status === 'disabled') return status;
+  if (file.openStatus === 'CLOSED_TEMPORARILY') return 'closed_temporary';
+  if (file.openStatus === 'CLOSED_PERMANENTLY') return 'closed_permanent';
+  if (directoryStates.has(status)) return status;
+  return status ? 'unknown' : 'loading';
+}
+
+function paintFileAvatar(symbol, file) {
+  const title = file.title || file.name;
+  const letter = element('span', badgeLetter(title));
+  symbol.classList.remove('has-logo');
+  symbol.replaceChildren(letter);
+  const logo = file.directoryDetails?.logoUrl;
+  if (!logo) {
+    symbol.title = file.directoryDetails?.logoState === 'missing'
+      ? 'لم تُرجع Google صورة لهذا الملف'
+      : title;
+    return;
+  }
+  const image = element('img', undefined, 'file-logo');
+  image.alt = '';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.referrerPolicy = 'no-referrer';
+  image.addEventListener('load', () => {
+    if (!symbol.contains(image)) return;
+    letter.hidden = true;
+    symbol.classList.add('has-logo');
+    symbol.title = 'صورة الملف التجاري من Google';
+  }, { once: true });
+  image.addEventListener('error', () => {
+    if (!symbol.contains(image)) return;
+    if (file.directoryDetails?.logoUrl === logo) {
+      file.directoryDetails.logoUrl = null;
+      file.directoryDetails.logoState = 'unavailable';
+    }
+    image.remove();
+    symbol.title = 'تعذّر عرض صورة الملف';
+  }, { once: true });
+  symbol.append(image);
+  image.src = logo;
+}
+
+function directoryTag(status) {
+  const [label, tone] = directoryStates.get(status);
+  const tag = element('span', label, 'status-pill directory-tag');
+  tag.dataset.tone = tone;
+  return tag;
+}
+
+function fileRow(file, groupBy) {
+  const row = element('li');
+  const name = file.title || file.name;
+  const button = element('button', undefined, 'file-row');
+  button.type = 'button';
+  button.dataset.file = file.name;
+  button.setAttribute('aria-pressed', String(state.file?.name === file.name));
+  const symbol = element('span', undefined, 'file-symbol');
+  symbol.setAttribute('aria-hidden', 'true');
+  paintFileAvatar(symbol, file);
+  const copy = element('span', undefined, 'file-copy');
+  const title = element('strong', name);
+  title.dir = 'auto';
+  copy.append(title);
+  const tags = element('span', undefined, 'file-tags');
+  if (groupBy !== 'category') tags.append(element('span', (file.category || uncategorized).label, 'file-category-label'));
+  if (groupBy !== 'status') tags.append(directoryTag(directoryStatus(file)));
+  if (tags.childElementCount) copy.append(tags);
+  if (file.locality || file.phone) {
+    const label = element('small', file.locality || '');
+    if (file.locality && file.phone) label.append(' · ');
+    if (file.phone) {
+      const phone = element('bdi', file.phone);
+      phone.dir = 'ltr';
+      label.append(phone);
+    }
+    copy.append(label);
+  }
+  const arrow = element('span', undefined, 'icon icon-arrow');
+  arrow.setAttribute('aria-hidden', 'true');
+  button.append(symbol, copy, arrow);
+  row.append(button);
+  return row;
+}
+
+function fileList(files, groupBy) {
+  const list = element('ul', undefined, 'file-list');
+  for (const file of files) list.append(fileRow(file, groupBy));
+  return list;
+}
+
+function groupedFiles(files, groupBy) {
+  const buckets = new Map();
+  for (const file of files) {
+    const status = directoryStatus(file);
+    const category = file.category || uncategorized;
+    const id = groupBy === 'status' ? status : category.id;
+    if (!buckets.has(id)) {
+      const label = groupBy === 'status' ? directoryStates.get(status)[0] : category.label;
+      buckets.set(id, { label, files: [] });
+    }
+    buckets.get(id).files.push(file);
+  }
+  const order = groupBy === 'status'
+    ? [...directoryStates.keys()].filter((id) => buckets.has(id))
+    : [...buckets.keys()].sort((a, b) => names.compare(buckets.get(a).label, buckets.get(b).label));
+  return order.map((id) => {
+    const { label, files } = buckets.get(id);
+    const group = element('section', undefined, 'file-group');
+    if (files.length >= 3) group.dataset.wide = '';
+    const header = element('header', undefined, 'file-group-heading');
+    if (groupBy === 'status') {
+      const tag = directoryTag(id);
+      tag.setAttribute('aria-hidden', 'true');
+      header.append(tag);
+    }
+    const heading = element('h2', label);
+    heading.dir = 'auto';
+    if (groupBy === 'status') heading.classList.add('sr-only');
+    header.append(heading, element('span', profileCount(files.length), 'file-group-count'));
+    group.append(header, fileList(files, groupBy));
+    return group;
+  });
+}
+
 function renderFiles() {
   const term = searchKey(get('search').value.trim());
   const phoneKey = (value) => value.replace(/\D/g, '').replace(/^(00966|966|0)/, '');
   const phoneTerm = /^[+\d\s()-]+$/.test(term) ? phoneKey(term) : '';
+  const status = get('file-status').value;
+  const category = get('file-category').value;
+  const groupBy = get('file-group').value;
   const files = [...state.files.values()]
     .filter((file) => {
-      const haystack = searchKey([file.title, file.phone, file.locality, file.name].join(' '));
+      const kind = file.category || uncategorized;
+      if ((status && directoryStatus(file) !== status) || (category && kind.id !== category)) return false;
+      const haystack = searchKey([file.title, file.phone, file.locality, file.name, kind.label].join(' '));
       return haystack.includes(term) || (phoneTerm && phoneKey(digits(file.phone ?? '')).includes(phoneTerm));
     })
     .sort((first, second) => names.compare(first.title || first.name, second.title || second.name));
-  const fragment = document.createDocumentFragment();
-  for (const file of files) {
-    const row = element('li');
-    const name = file.title || file.name;
-    const button = element('button', undefined, 'file-row');
-    button.type = 'button';
-    button.dataset.file = file.name;
-    button.setAttribute('aria-pressed', String(state.file?.name === file.name));
-    const symbol = element('span', badgeLetter(name), 'file-symbol');
-    symbol.setAttribute('aria-hidden', 'true');
-    const copy = element('span', undefined, 'file-copy');
-    const title = element('strong', name);
-    title.dir = 'auto';
-    copy.append(title);
-    if (file.locality || file.phone) {
-      const label = element('small', file.locality || '');
-      if (file.locality && file.phone) label.append(' · ');
-      if (file.phone) {
-        const phone = element('bdi', file.phone);
-        phone.dir = 'ltr';
-        label.append(phone);
-      }
-      copy.append(label);
-    }
-    const arrow = element('span', undefined, 'icon icon-arrow');
-    arrow.setAttribute('aria-hidden', 'true');
-    button.append(symbol, copy, arrow);
-    row.append(button);
-    fragment.append(row);
+  const results = get('files-list');
+  const focused = results.contains(document.activeElement) && document.activeElement?.dataset.file;
+  results.dataset.grouped = String(groupBy !== 'name');
+  results.replaceChildren(...(groupBy === 'name' ? [fileList(files, groupBy)] : groupedFiles(files, groupBy)));
+  if (focused) {
+    const button = [...results.querySelectorAll('[data-file]')].find((item) => item.dataset.file === focused);
+    (button || get('file-status')).focus({ preventScroll: true });
   }
-  get('files-list').replaceChildren(fragment);
-  const copy = files.length
-    ? `${profileCount(files.length)}${state.filePage ? ' · تتوفر ملفات إضافية' : ''}`
-    : term
-      ? 'لا توجد مطابقة في الملفات المحمّلة.'
-      : 'لم تُرجع Google ملفات لهذا الحساب.';
-  message('files-state', copy);
+  const filtered = !!(term || status || category);
+  get('clear-file-filters').disabled = !filtered;
+  const more = state.filePage ? ' · تتوفر ملفات إضافية' : '';
+  const result = filtered
+    ? files.length
+      ? `${profileCount(files.length)} من ${number.format(state.files.size)} ملفًا محمّلًا`
+      : 'لا توجد ملفات تطابق الفلاتر الحالية'
+    : files.length ? profileCount(files.length) : 'لم تُرجع Google ملفات لهذا الحساب';
+  if (get('files-state').textContent !== result + more) message('files-state', result + more);
+}
+
+function updateDirectoryFilters() {
+  const select = get('file-category');
+  const previous = select.value;
+  const categories = new Map();
+  for (const file of state.files.values()) {
+    const category = file.category || uncategorized;
+    categories.set(category.id, category.label);
+  }
+  const options = [...categories.entries()].sort((a, b) => names.compare(a[1], b[1]));
+  select.replaceChildren(new Option('كل الفئات', ''), ...options.map(([id, label]) => new Option(label, id)));
+  if (categories.has(previous)) select.value = previous;
+  for (const id of ['search', 'file-status', 'file-category', 'file-group']) get(id).disabled = !state.files.size;
+  get('refresh-directory').disabled = !state.files.size || !!state.directoryRequest;
+}
+
+function resetDirectory() {
+  state.directoryRequest?.abort();
+  state.directoryRequest = null;
+  state.mediaBlocked = false;
+  state.files.clear();
+  state.filePage = null;
+  for (const id of ['search', 'file-status', 'file-category']) get(id).value = '';
+  get('clear-file-filters').disabled = true;
+  message('files-details-state', '');
+  get('files-list').replaceChildren();
+  updateDirectoryFilters();
+}
+
+async function readDirectoryDetails(refresh = false) {
+  const account = get('account').value;
+  if (!account || !state.files.size || state.directoryRequest) return;
+  if (refresh) {
+    state.mediaBlocked = false;
+    for (const file of state.files.values()) delete file.directoryDetails;
+    renderFiles();
+  }
+  const needsReading = (file) => !file.directoryDetails;
+  let pending = [...state.files.values()].filter(needsReading);
+  if (!pending.length) return;
+  const request = new AbortController();
+  state.directoryRequest = request;
+  get('refresh-directory').disabled = true;
+  message('files-details-state', 'جارٍ قراءة الحالات وصور الملفات من Google…');
+  let errorText = '';
+  try {
+    while (pending.length) {
+      const batch = pending.slice(0, 6);
+      const data = await api(
+        'directory-details',
+        { account, location: batch.map((file) => file.name), logos: state.mediaBlocked ? '0' : '1' },
+        { signal: request.signal },
+      );
+      if (request.signal.aborted) return;
+      const details = new Map(data.cards.map((card) => [card.name, card]));
+      for (const file of batch) {
+        file.directoryDetails = details.get(file.name) || { status: 'unavailable', logoState: 'unavailable' };
+        if (file === state.file) {
+          paintFileAvatar(get('profile-initial'), file);
+          paintFileAvatar(get('overview-initial'), file);
+        }
+      }
+      state.mediaBlocked ||= data.mediaBlocked;
+      renderFiles();
+      pending = [...state.files.values()].filter(needsReading);
+    }
+  } catch (error) {
+    if (request.signal.aborted || error.name === 'AbortError') return;
+    for (const file of pending) file.directoryDetails = { status: 'unavailable', logoState: 'unavailable' };
+    errorText = error.message;
+    renderFiles();
+  } finally {
+    if (state.directoryRequest === request) {
+      state.directoryRequest = null;
+      get('refresh-directory').disabled = !state.files.size;
+      const unavailable = [...state.files.values()].filter((file) => file.directoryDetails?.logoState === 'unavailable').length;
+      const note = state.mediaBlocked
+        ? 'تعذّرت قراءة صور الملفات من Google لهذا الحساب.'
+        : unavailable ? `تعذّرت قراءة الصور في ${profileCount(unavailable)}.` : '';
+      message('files-details-state', errorText || note, !!(errorText || note));
+    }
+  }
 }
 
 async function readAccounts() {
@@ -320,11 +536,7 @@ async function readFiles(append = false) {
   const request = new AbortController();
   state.filesRequest = request;
   if (!append) {
-    state.files.clear();
-    state.filePage = null;
-    get('search').value = '';
-    get('search').disabled = true;
-    get('files-list').replaceChildren();
+    resetDirectory();
     get('more-files').hidden = true;
     selectFile(null);
   }
@@ -338,11 +550,16 @@ async function readFiles(append = false) {
   try {
     const data = await api('locations', { account, pageToken: state.filePage }, { signal: request.signal });
     if (request.signal.aborted) return;
-    for (const file of data.locations) state.files.set(file.name, file);
+    for (const file of data.locations) {
+      const existing = state.files.get(file.name);
+      if (existing) Object.assign(existing, file);
+      else state.files.set(file.name, file);
+    }
     state.filePage = data.nextPageToken !== state.filePage ? data.nextPageToken : null;
     get('more-files').hidden = !state.filePage;
-    get('search').disabled = !state.files.size;
+    updateDirectoryFilters();
     renderFiles();
+    if (state.view === 'profiles') readDirectoryDetails();
     message(
       'directory-overview',
       state.files.size
@@ -400,9 +617,16 @@ function selectFile(file) {
   const name = file?.title || file?.name || '';
   message('active-profile', name || 'اختيار ملف تجاري');
   const token = get('profile-initial');
-  if (file) token.textContent = badgeLetter(name);
-  else token.replaceChildren(element('span', undefined, 'icon icon-profiles'));
-  message('overview-initial', badgeLetter(name));
+  if (file) {
+    paintFileAvatar(token, file);
+    paintFileAvatar(get('overview-initial'), file);
+  } else {
+    token.replaceChildren(element('span', undefined, 'icon icon-profiles'));
+    token.classList.remove('has-logo');
+    token.removeAttribute('title');
+    get('overview-initial').classList.remove('has-logo');
+    message('overview-initial', '');
+  }
   message('overview-name', name);
   message('overview-location', file?.locality || '');
   get('overview-location').hidden = !file?.locality;
@@ -1073,6 +1297,14 @@ async function boot() {
 
 get('account').addEventListener('change', () => readFiles());
 get('search').addEventListener('input', renderFiles);
+for (const [status, [label]] of directoryStates) get('file-status').add(new Option(label, status));
+for (const id of ['file-status', 'file-category', 'file-group']) get(id).addEventListener('change', renderFiles);
+get('clear-file-filters').addEventListener('click', () => {
+  for (const id of ['search', 'file-status', 'file-category']) get(id).value = '';
+  renderFiles();
+  get('search').focus();
+});
+get('refresh-directory').addEventListener('click', () => readDirectoryDetails(true));
 get('more-files').addEventListener('click', () => readFiles(true));
 get('more-accounts').addEventListener('click', readAccounts);
 get('files-list').addEventListener('click', (event) => {
