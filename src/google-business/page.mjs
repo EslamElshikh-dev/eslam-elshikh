@@ -143,14 +143,20 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
 
         <div data-page="verification" data-needs-profile class="verification-grid" hidden>
           <section class="panel verification-status" id="status" aria-labelledby="status-heading">
-            <div class="section-head"><span class="section-icon">${icon('verification')}</span><h2 id="status-heading">الحالة وسجل المحاولات</h2><button type="button" id="read-status" class="button quiet">${icon('refresh')} تحديث الحالة</button></div>
+            <div class="section-head"><span class="section-icon">${icon('verification')}</span><h2 id="status-heading">الحالة الحالية</h2><button type="button" id="read-status" class="button quiet">${icon('refresh')} تحديث الحالة</button></div>
             <p id="voice" class="status-pill" role="status"></p>
             <dl class="facts">
-              <div><dt>سلطة إدارة الملف</dt><dd id="authority">—</dd></div>
-              <div><dt>صلاحية إدارة ظهور الملف</dt><dd id="merchant">—</dd></div>
-              <div><dt>وقت آخر قراءة</dt><dd id="checked">—</dd></div>
+              <div><dt>سلطة الملكية لدى Google</dt><dd id="authority">—</dd></div>
+              <div><dt>التحكم في ظهور الملف</dt><dd id="merchant">—</dd></div>
+              <div><dt>حالة تشغيل النشاط</dt><dd id="business-opening">—</dd></div>
+              <div><dt>آخر قراءة بتوقيت الرياض</dt><dd id="checked">—</dd></div>
             </dl>
-            <h3>محاولات التحقق</h3><div id="history" role="status"></div>
+            <div class="verification-subsection">
+              <h3>محاولات التحقق لدى Google</h3>
+              <p id="history-state" class="muted" role="status"></p>
+              <ol id="history" class="rows verification-attempts"></ol>
+              <button type="button" id="more-verifications" class="button quiet" hidden>عرض محاولات أقدم</button>
+            </div>
           </section>
           <section class="panel verification-options" id="options" aria-labelledby="options-heading">
             <div class="section-head"><span class="section-icon">${icon('profiles')}</span><h2 id="options-heading">طرق التحقق المتاحة</h2></div>
@@ -171,6 +177,11 @@ export function renderGoogleBusinessAdmin(version, current = 'overview') {
               <button type="submit" id="read-options" class="button primary">قراءة الطرق من Google</button>
             </form>
             <div id="option-results" class="results" role="status"></div>
+          </section>
+          <section class="panel verification-records" aria-labelledby="case-history-heading">
+            <div class="section-head"><span class="section-icon">${icon('profiles')}</span><h2 id="case-history-heading">الحالات السابقة الموثّقة</h2><a class="text-link" href="/marsad/">فتح لوحة الحالات ${icon('external')}</a></div>
+            <p id="case-history-state" class="muted" role="status"></p>
+            <div id="case-history-results"></div>
           </section>
         </div>
 

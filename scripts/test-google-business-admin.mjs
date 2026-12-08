@@ -110,6 +110,7 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
     if (url.startsWith('https://mybusinessbusinessinformation.googleapis.com/v1/locations/'))
       return Response.json({
         name: 'locations/test-location',
+        openInfo: { status: 'CLOSED_TEMPORARILY' },
         serviceArea: {
           businessType: behavior.businessType ?? 'CUSTOMER_LOCATION_ONLY',
           regionCode: behavior.regionCode ?? 'SA',
@@ -160,7 +161,9 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
             hasVoiceOfMerchant: false,
             waitForVoiceOfMerchant: {},
           });
-    if (url.endsWith('/verifications'))
+    if (new URL(url).pathname.endsWith('/verifications')) {
+      const token = new URL(url).searchParams.get('pageToken') ?? 'first';
+      if (behavior.verificationPages) return Response.json(behavior.verificationPages[token] ?? {});
       return Response.json({
         verifications: [
           {
@@ -171,8 +174,12 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
           },
         ],
       });
+    }
     if (url.endsWith(':fetchVerificationOptions')) {
       const payload = JSON.parse(init.body);
+      const forcedStatus = behavior.optionStatus?.[payload.languageCode];
+      if (forcedStatus)
+        return Response.json({ error: { status: 'INVALID_ARGUMENT', message: 'private Google details' } }, { status: forcedStatus });
       if (behavior.failEnglish && payload.languageCode === 'en')
         return Response.json(
           {
@@ -289,7 +296,7 @@ test('anonymous requests cannot read business accounts or locations', async () =
     },
     () => instant,
   );
-  for (const action of ['accounts', 'locations', 'directory-details', 'status', 'options', 'performance', 'keywords']) {
+  for (const action of ['accounts', 'locations', 'directory-details', 'status', 'verification-history', 'options', 'performance', 'keywords']) {
     const r = await handler(new Request(`${origin}/api/google-business/?action=${action}`));
     assert.equal(r.status, 401);
     assert.equal((await r.json()).error, 'SIGN_IN_REQUIRED');
@@ -444,15 +451,36 @@ test('state and completed verification history remain distinct; partial errors s
     assert.equal(r.status, 200);
     const data = await r.json();
     assert.equal(data.history.data.verifications[0].state, 'COMPLETED');
+    assert.equal(data.opening.data.status, 'CLOSED_TEMPORARILY');
     if (failVoice) {
       assert.equal(data.voice.providerStatus, 403);
       assert.equal(data.voice.reason, 'SERVICE_DISABLED');
       assert(!JSON.stringify(data).includes('SYNTHETIC_ACCESS_TOKEN'));
     } else {
       assert.equal(data.voice.data.hasVoiceOfMerchant, false);
+      assert.equal(data.voice.data.managementState, 'review');
       assert(data.voice.data.waitForVoiceOfMerchant);
     }
   }
+});
+test('verification history follows Google cursors for the selected location', async () => {
+  const first = { name: 'locations/test-location/verifications/new', method: 'OFFLINE_VIDEO', state: 'PENDING' };
+  const older = { name: 'locations/test-location/verifications/old', method: 'OFFLINE_VIDEO', state: 'FAILED' };
+  const x = await signedSession({}, false, false, { verificationPages: {
+    first: { verifications: [first], nextPageToken: 'older+cursor' },
+    'older+cursor': { verifications: [older] },
+  } });
+  const read = (action, query = '') => x.handler(new Request(
+    `${origin}/api/google-business/?action=${action}&location=locations/test-location${query}`,
+    { headers: { cookie: x.jar } },
+  ));
+  const start = await (await read('status')).json();
+  assert.deepEqual(start.history.data, { verifications: [first], nextPageToken: 'older+cursor' });
+  const next = await (await read('verification-history', '&pageToken=older%2Bcursor')).json();
+  assert.deepEqual(next, { location: 'locations/test-location', verifications: [older], nextPageToken: null });
+  const request = new URL(x.provider.calls.at(-1).url);
+  assert.equal(request.searchParams.get('pageSize'), '100');
+  assert.equal(request.searchParams.get('pageToken'), 'older+cursor');
 });
 test('option retrieval requires same-origin CSRF and calls only the fetch-options endpoint', async () => {
   const x = await signedSession();
@@ -573,6 +601,19 @@ test('one failed language does not hide the successful language or provider erro
   assert.equal(d.results[1].providerStatus, 403);
   assert.equal(d.results[1].reason, 'SERVICE_DISABLED');
   assert(!JSON.stringify(d).includes('SYNTHETIC_ACCESS_TOKEN'));
+});
+test('failed verification option reads keep each language error and never report empty eligibility', async () => {
+  const x = await signedSession({}, false, false, { optionStatus: { ar: 400, en: 404 } });
+  const response = await optionRequest(x, { languages: ['ar', 'en'] });
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(data.results.map(({ languageCode, providerStatus }) => [languageCode, providerStatus]), [
+    ['ar', 400],
+    ['en', 404],
+  ]);
+  assert.equal(data.results[0].reason, 'INVALID_ARGUMENT');
+  assert(data.results.every((result) => result.error && result.options === undefined));
+  assert(!JSON.stringify(data).includes('private Google details'));
 });
 test('private address requires explicit confirmation and reaches only eligible Saudi service businesses', async () => {
   const x = await signedSession();

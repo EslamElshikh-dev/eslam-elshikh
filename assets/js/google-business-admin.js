@@ -29,6 +29,12 @@ const timeFormat = new Intl.DateTimeFormat('ar-SA', {
   hour: 'numeric',
   minute: '2-digit',
 });
+const verificationTime = new Intl.DateTimeFormat('ar-SA', {
+  calendar: 'gregory',
+  timeZone: 'Asia/Riyadh',
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
 const DAY = 86_400_000;
 const navLinks = [...get('workspace-nav').querySelectorAll('[data-view]')];
 const pages = [...document.querySelectorAll('[data-page]')];
@@ -66,6 +72,7 @@ const directoryStates = new Map([
   ['active', ['إدارة الملف متاحة', 'ok']],
   ['closed_temporary', ['مغلق مؤقتًا', 'attention']],
   ['closed_permanent', ['مغلق نهائيًا', 'neutral']],
+  ['unavailable', ['تعذّرت قراءة الحالة', 'neutral']],
   ['unknown', ['حالة غير محددة', 'neutral']],
   ['loading', ['بانتظار القراءة', 'neutral']],
 ]);
@@ -86,15 +93,34 @@ const impressionKeys = [
 ];
 const methods = {
   ADDRESS: 'بطاقة بريدية',
+  MAIL: 'بطاقة بريدية',
   AUTO: 'تحقّق تلقائي',
   EMAIL: 'بريد إلكتروني',
   PHONE_CALL: 'اتصال هاتفي',
   SMS: 'رسالة نصية',
+  TRUSTED_PARTNER: 'تحقّق عبر شريك معتمد',
   VETTED_PARTNER: 'شريك معتمد',
+  OFFLINE_VIDEO: 'تسجيل فيديو',
   VIDEO: 'تسجيل فيديو',
+  LIVE_VIDEO: 'مكالمة فيديو مباشرة',
   LIVE_STREAM_VIDEO: 'مكالمة فيديو',
 };
-const attemptStates = { COMPLETED: 'مكتملة', PENDING: 'قيد الانتظار', FAILED: 'لم تنجح' };
+const attemptStates = {
+  COMPLETED: ['مكتملة', 'ok'],
+  PENDING: ['قيد الانتظار', 'attention'],
+  FAILED: ['لم تنجح', 'issue'],
+};
+const openingStates = { OPEN: 'نشاط قائم', CLOSED_TEMPORARILY: 'مغلق مؤقتًا', CLOSED_PERMANENTLY: 'مغلق نهائيًا' };
+const savedCaseStates = {
+  review: 'قيد المراجعة',
+  verification: 'يحتاج التحقّق',
+  suspended: 'معلّق',
+  disabled: 'معطّل',
+  rejected: 'اعتراض مرفوض',
+  restored: 'مستعاد',
+  verified: 'مثبت الملكية',
+  archived: 'مؤرشف',
+};
 const state = {
   session: null,
   view: routeForLocation(),
@@ -107,6 +133,8 @@ const state = {
   directoryRequest: null,
   mediaBlocked: false,
   fileScope: new AbortController(),
+  verificationHistory: null,
+  caseHistoryRequested: false,
   overviewRequested: false,
   performanceRequested: false,
   keywordsRequested: false,
@@ -158,6 +186,7 @@ function renderRoute() {
     else if (state.performance) requestAnimationFrame(renderTrend);
   }
   if (state.file && state.view === 'keywords' && !state.keywordsRequested) readKeywords();
+  if (state.file && state.view === 'verification' && !state.caseHistoryRequested) readCaseHistory();
   if (state.view === 'profiles') readDirectoryDetails();
 }
 
@@ -172,7 +201,11 @@ function navigateTo(view) {
 }
 
 function explain(data) {
-  if (data.reason === 'SERVICE_DISABLED') return 'واجهة Google المطلوبة غير مفعّلة للمشروع.';
+  if (['SERVICE_DISABLED', 'ACCESS_NOT_CONFIGURED'].includes(data.reason))
+    return 'واجهة Google المطلوبة غير مفعّلة للمشروع.';
+  if (data.reason === 'FAILED_PRECONDITION') return 'Google تشترط استيفاء الإجراء المرتبط بحالة الملف قبل إتاحة هذه القراءة.';
+  if (data.providerStatus === 400) return 'رفضت Google طلب القراءة لهذا الملف (٤٠٠).';
+  if (data.providerStatus === 404) return 'لم تجد Google بيانات لهذه القراءة (٤٠٤).';
   if (data.providerStatus === 403) return 'Google لم تمنح هذا الحساب الوصول إلى القراءة المطلوبة.';
   if (data.providerStatus === 429) return 'بلغت Google حد الطلبات مؤقتًا. أعد القراءة بعد قليل.';
   return (
@@ -181,7 +214,10 @@ function explain(data) {
       ADMIN_ACCOUNT_REQUIRED: 'القراءة متاحة لحساب Google المعتمد للإدارة.',
       GOOGLE_INCOMPLETE_PERFORMANCE: 'تعذّرت قراءة بيانات الأداء بصيغتها الحالية. جرّب التحديث لاحقًا.',
       INVALID_VERIFICATION_ADDRESS: 'راجع بيانات العنوان والرمز البريدي.',
+      ADDRESS_CONFIRMATION_REQUIRED: 'أكّد عنوان النشاط الفعلي قبل فحص الطرق.',
       CONTEXT_NOT_APPLICABLE: 'قراءة العنوان متاحة لنشاط منطقة الخدمة المؤهل.',
+      GOOGLE_INVALID_VERIFICATION_RESPONSE: 'أعادت Google بيانات تحقق تعذّر تفسيرها.',
+      GOOGLE_UNREACHABLE: 'تعذّر الاتصال بخدمة Google. جرّب التحديث لاحقًا.',
     }[data.error] || 'تعذّر إكمال القراءة. أعد المحاولة.'
   );
 }
@@ -670,9 +706,16 @@ function selectFile(file) {
     button.setAttribute('aria-pressed', String(button.dataset.file === file?.name));
   }
   for (const id of fileTools) get(id).disabled = !file;
-  for (const id of ['authority', 'merchant', 'checked']) get(id).textContent = '—';
+  for (const id of ['authority', 'merchant', 'checked', 'business-opening']) get(id).textContent = '—';
   showStatus('بانتظار القراءة');
-  message('history', '');
+  state.verificationHistory = null;
+  state.caseHistoryRequested = false;
+  get('more-verifications').hidden = true;
+  get('more-verifications').disabled = false;
+  get('history').replaceChildren();
+  message('history-state', '');
+  message('case-history-state', '');
+  get('case-history-results').replaceChildren();
   message('option-results', '');
   resetPerformance('اختر الفترة واضغط «قراءة الأداء».');
   resetKeywords('اختر الشهر واضغط «قراءة الكلمات».');
@@ -690,7 +733,10 @@ async function withFile(button, section, read) {
     await read(profile, signal);
   } catch (error) {
     if (!signal.aborted && error.name !== 'AbortError') {
-      if (section === 'voice') showStatus(error.message, 'issue');
+      if (section === 'voice') {
+        showStatus(error.message, 'issue');
+        message('history-state', error.message, true);
+      }
       else message(section, error.message, true);
     }
   } finally {
@@ -705,60 +751,193 @@ function showStatus(text, tone = '') {
   }
 }
 
+function eventDate(value) {
+  const parsed = typeof value === 'string' ? Date.parse(value) : NaN;
+  if (!Number.isFinite(parsed)) return 'التاريخ غير متاح';
+  return (value.length === 10 ? dateFormat : verificationTime).format(parsed);
+}
+
+function methodLabel(value) {
+  return Object.hasOwn(methods, value) ? methods[value] : 'طريقة لم تحدّدها Google';
+}
+
+function appendVerificationPage(history, page) {
+  for (const attempt of page.verifications) {
+    if (attempt.name) {
+      if (history.ids.has(attempt.name)) continue;
+      history.ids.add(attempt.name);
+    }
+    history.attempts.push(attempt);
+  }
+  history.nextPageToken = history.pages.has(page.nextPageToken) ? null : page.nextPageToken;
+}
+
+function renderVerificationHistory(history) {
+  const list = get('history');
+  list.replaceChildren();
+  const attempts = [...history.attempts].sort((a, b) => (Date.parse(b.createTime) || 0) - (Date.parse(a.createTime) || 0));
+  message('history-state', attempts.length
+    ? `عُرضت ${number.format(attempts.length)} محاولة من Google`
+    : history.nextPageToken ? 'يمكن قراءة المحاولات من الصفحة التالية.' : 'لم تُرجع Google محاولات لهذا الملف.');
+  for (const attempt of attempts) {
+    const row = element('li');
+    const [label, tone] = Object.hasOwn(attemptStates, attempt.state)
+      ? attemptStates[attempt.state]
+      : ['نتيجة غير محددة', 'neutral'];
+    const result = element('span', label, 'status-pill');
+    result.dataset.tone = tone;
+    const meta = element('span', undefined, 'attempt-meta');
+    const date = element('time', eventDate(attempt.createTime));
+    if (Number.isFinite(Date.parse(attempt.createTime))) date.dateTime = attempt.createTime;
+    meta.append(result, date);
+    row.append(element('strong', methodLabel(attempt.method)), meta);
+    list.append(row);
+  }
+  get('more-verifications').hidden = !history.nextPageToken;
+}
+
 function readStatus() {
   return withFile('read-status', 'voice', async (profile, signal) => {
     showStatus('جارٍ قراءة الحالة…');
+    state.verificationHistory = null;
+    get('history').replaceChildren();
+    get('more-verifications').hidden = true;
+    message('history-state', 'جارٍ قراءة سجل المحاولات…');
+    for (const id of ['authority', 'merchant', 'checked', 'business-opening']) message(id, '—');
     const result = await api('status', { location: profile }, { signal });
     if (signal.aborted) return;
     const voice = result.voice.data;
     if (voice) {
-      const restriction = voice.complyWithGuidelines?.recommendationReason;
-      const statuses = [
-        [restriction === 'BUSINESS_LOCATION_SUSPENDED', 'الملف معلّق لدى Google', 'issue'],
-        [restriction === 'BUSINESS_LOCATION_DISABLED', 'الملف معطّل لدى Google', 'issue'],
-        [voice.hasVoiceOfMerchant === true, 'صلاحية إدارة الملف مكتسبة لدى Google', 'ok'],
-        [voice.waitForVoiceOfMerchant, 'الملف قيد مراجعة الجودة', 'attention'],
-        [voice.verify?.hasPendingVerification, 'بدأ التحقق ويحتاج إلى الاستكمال', 'attention'],
-        [voice.verify, 'يحتاج الملف إلى إكمال التحقق', 'attention'],
-        [voice.resolveOwnershipConflict, 'يوجد تعارض في ملكية الملف', 'issue'],
-        [voice.complyWithGuidelines, 'تطلب Google مراجعة الالتزام بالإرشادات', 'issue'],
-      ];
-      const permission = (value) => (typeof value === 'boolean' ? (value ? 'مكتسبة' : 'غير مكتسبة') : '—');
+      const [label, tone] = directoryStates.get(voice.managementState) ?? directoryStates.get('unknown');
+      const permission = (value) => (typeof value === 'boolean' ? (value ? 'متاحة' : 'غير متاحة') : 'غير محددة');
       get('authority').textContent = permission(voice.hasBusinessAuthority);
       get('merchant').textContent = permission(voice.hasVoiceOfMerchant);
-      const [, copy, tone] = statuses.find(([applies]) => applies) ?? [];
-      showStatus(copy ?? 'لم تُرجع Google إجراءً محددًا لهذه القراءة.', tone);
+      showStatus(label, tone);
     } else {
       get('authority').textContent = '—';
       get('merchant').textContent = '—';
       showStatus(explain(result.voice), 'issue');
     }
-    const checked = timeFormat.format(new Date(result.checkedAt));
+    const opening = result.opening?.data;
+    message('business-opening', opening
+      ? openingStates[opening.status] ?? 'غير محددة لدى Google'
+      : 'تعذّرت القراءة');
+    if (result.opening?.error) get('business-opening').title = explain(result.opening);
+    else get('business-opening').removeAttribute('title');
+    const checked = eventDate(result.checkedAt);
     message('checked', checked);
     message('overview-checked', `آخر قراءة في ${checked}`);
-    const history = result.history.data;
-    if (!history) {
-      message('history', explain(result.history), true);
+    const page = result.history.data;
+    if (page) {
+      const history = { attempts: [], ids: new Set(), pages: new Set(), nextPageToken: null };
+      appendVerificationPage(history, page);
+      state.verificationHistory = history;
+      renderVerificationHistory(history);
+    } else message('history-state', explain(result.history), true);
+  });
+}
+
+function readMoreVerifications() {
+  const history = state.verificationHistory;
+  const token = history?.nextPageToken;
+  if (!token) return;
+  return withFile('more-verifications', 'history-state', async (profile, signal) => {
+    const page = await api('verification-history', { location: profile, pageToken: token }, { signal });
+    if (signal.aborted || state.verificationHistory !== history) return;
+    history.pages.add(token);
+    appendVerificationPage(history, page);
+    renderVerificationHistory(history);
+  });
+}
+
+async function readCaseHistory() {
+  const profileId = state.file?.name.match(/^locations\/(\d{1,30})$/)?.[1];
+  const { signal } = state.fileScope;
+  state.caseHistoryRequested = true;
+  if (!profileId) {
+    message('case-history-state', 'معرّف الملف غير متاح لقراءة الحالات السابقة.');
+    return;
+  }
+  message('case-history-state', 'جارٍ قراءة الحالات المسجّلة في مرصد…');
+  const url = new URL('/marsad/api/cases/', location.origin);
+  url.searchParams.set('profileId', profileId);
+  try {
+    const response = await fetch(url, { signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+    if (signal.aborted) return;
+    if (response.status === 401) {
+      message('case-history-state', 'سجّل الدخول إلى لوحة الحالات لعرض السجل المحفوظ لهذا الملف.');
       return;
     }
-    const attempts = history.verifications ?? [];
-    message('history', attempts.length ? '' : 'لم تُرجع Google سجل محاولات لهذا الملف.');
-    if (!attempts.length) return;
-    const list = element('ul', undefined, 'rows');
-    for (const attempt of attempts) {
-      const row = element('li');
-      const method = methods[attempt.method] || attempt.method || 'طريقة غير محددة';
-      const time = attempt.createTime ? ` · ${timeFormat.format(new Date(attempt.createTime))}` : '';
-      row.append(
-        element('strong', method),
-        element('span', `${attemptStates[attempt.state] || attempt.state || '—'}${time}`, 'muted'),
-      );
-      list.append(row);
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (signal.aborted) return;
+    if (data.profileId !== profileId || !Array.isArray(data.cases)) throw new Error();
+    message('case-history-state', data.cases.length ? '' : 'لا توجد حالة محفوظة تطابق معرّف هذا الملف.');
+    const results = get('case-history-results');
+    results.replaceChildren();
+    for (const record of data.cases) {
+      const card = element('article', undefined, 'case-record');
+      const status = record.statusText || (Object.hasOwn(savedCaseStates, record.status)
+        ? savedCaseStates[record.status]
+        : 'الحالة غير محددة');
+      const link = element('a', 'عرض سجل الحالة', 'text-link');
+      link.href = `/marsad/cases/${encodeURIComponent(record.id)}/`;
+      card.append(element('h3', status));
+      if (record.observedAt) card.append(element('p', `الحالة المسجّلة في ${eventDate(record.observedAt)}`, 'case-record-meta'));
+      if (record.events.length) {
+        const items = [...record.events].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+        const details = element('details');
+        details.append(element('summary', `الوقائع المسجّلة (${number.format(items.length)})`));
+        const list = element('ol', undefined, 'rows');
+        for (const event of items) {
+          const row = element('li');
+          row.append(element('span', event.title), element('time', eventDate(event.date), 'case-record-meta'));
+          list.append(row);
+        }
+        details.append(list);
+        card.append(details);
+      }
+      card.append(link);
+      results.append(card);
     }
-    get('history').append(list);
-    if (history.nextPageToken)
-      get('history').append(element('p', 'تعرض اللوحة الصفحة الأولى من سجل Google.', 'muted'));
-  });
+  } catch {
+    if (!signal.aborted) message('case-history-state', 'تعذّر قراءة سجل الحالات في مرصد.', true);
+  }
+}
+
+function videoCaptureLink(value) {
+  if (typeof value !== 'string' || value.length > 4096) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.port || url.username || url.password ||
+        !['google.com', 'www.google.com', 'business.google.com', 'search.google.com'].includes(url.hostname))
+      return null;
+    const link = element('a', 'فتح تسجيل الفيديو في Google', 'text-link');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  } catch {
+    return null;
+  }
+}
+
+function verificationOption(option) {
+  const row = element('li');
+  row.append(element('strong', methodLabel(option.verificationMethod)));
+  const details = element('span', undefined, 'option-details muted');
+  const { user, domain } = option.emailData ?? {};
+  const hint = user && domain ? `${user}@${domain}` : option.phoneNumber || option.phoneData?.phoneNumber;
+  if (hint) details.append(element('bdi', hint));
+  const locality = option.addressData?.address?.locality;
+  const days = option.addressData?.expectedDeliveryDaysRegion;
+  if (locality) details.append(element('span', locality));
+  if (Number.isInteger(days) && days > 0) details.append(element('span', `التسليم المتوقع خلال ${number.format(days)} أيام`));
+  if (option.announcement) details.append(element('span', option.announcement));
+  const video = videoCaptureLink(option.offlineVideoData?.videoCaptureUrl);
+  if (video) details.append(video);
+  if (details.childElementCount) row.append(details);
+  return row;
 }
 
 function readOptions() {
@@ -782,6 +961,9 @@ function readOptions() {
     const data = await api('options', { location: profile }, { signal, body });
     if (signal.aborted) return;
     message('option-results', '');
+    get('option-results').append(element('p',
+      `قراءة Google في ${eventDate(data.checkedAt)} · ${data.contextUsed ? 'بالعنوان المؤكّد' : 'ببيانات الملف الحالية'}`,
+      'option-read-meta'));
     for (const result of data.results) {
       const group = element('section', undefined, 'options-result');
       group.append(
@@ -792,21 +974,7 @@ function readOptions() {
         group.append(element('p', 'لم تُرجع Google طرقًا لهذه اللغة.', 'muted'));
       else {
         const list = element('ul', undefined, 'rows');
-        for (const option of result.options) {
-          const row = element('li');
-          row.append(
-            element(
-              'strong',
-              methods[option.verificationMethod] || option.verificationMethod || 'طريقة غير محددة',
-            ),
-          );
-          const hint = option.emailData?.user
-            ? `${option.emailData.user}@${option.emailData.domain ?? ''}`
-            : option.phoneNumber || option.phoneData?.phoneNumber;
-          if (hint) row.append(element('bdi', hint, 'muted'));
-          if (option.announcement) row.append(element('span', option.announcement, 'muted'));
-          list.append(row);
-        }
+        for (const option of result.options) list.append(verificationOption(option));
         group.append(list);
       }
       get('option-results').append(group);
@@ -1364,7 +1532,11 @@ window.addEventListener('popstate', () => {
   renderRoute();
 });
 get('read-overview').addEventListener('click', readOverview);
-get('read-status').addEventListener('click', readStatus);
+get('read-status').addEventListener('click', () => {
+  readStatus();
+  if (state.view === 'verification') readCaseHistory();
+});
+get('more-verifications').addEventListener('click', readMoreVerifications);
 get('options-form').addEventListener('submit', (event) => {
   event.preventDefault();
   readOptions();

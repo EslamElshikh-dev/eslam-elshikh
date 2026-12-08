@@ -20,6 +20,7 @@ import {
 import { apiPath, dashboardPath, dashboardSection, dashboardUrl } from './paths.mjs';
 import { renderGoogleBusinessAdmin } from './page.mjs';
 import { directoryCards, directoryCardDetails } from './directory.mjs';
+import { VERIFICATIONS, businessOpenStatus, merchantStatus } from './verification.mjs';
 
 const SESSION = '__Host-eslam_gbp';
 const FLOW = '__Host-eslam_gbp_flow';
@@ -187,6 +188,28 @@ function pageToken(url) {
   return token;
 }
 
+function verificationResponse(data, field) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.error ||
+      (data[field] !== undefined && (!Array.isArray(data[field]) ||
+        data[field].some((row) => !row || typeof row !== 'object' || Array.isArray(row))))) {
+    throw new AppError('GOOGLE_INVALID_VERIFICATION_RESPONSE', 502);
+  }
+  return data[field] ?? [];
+}
+
+async function readVerificationPage(get, location, token) {
+  const endpoint = new URL(`${VERIFICATIONS}/${location}/verifications`);
+  endpoint.searchParams.set('pageSize', '100');
+  if (token) endpoint.searchParams.set('pageToken', token);
+  const data = await get(endpoint.href);
+  return {
+    verifications: verificationResponse(data, 'verifications'),
+    nextPageToken: typeof data.nextPageToken === 'string' && data.nextPageToken.length <= 2048
+      ? data.nextPageToken || null
+      : null,
+  };
+}
+
 async function optionInput(request) {
   // Addresses stay in a bounded POST body, never in URLs, sessions or logs.
   const limit = 8192;
@@ -308,12 +331,13 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       const reason = Array.isArray(details)
         ? details.find((item) => typeof item?.reason === 'string')?.reason
         : undefined;
+      const category = [reason, data?.error?.status].find((value) => /^[A-Z0-9_]{1,80}$/.test(value ?? ''));
       // Do not echo provider messages, tokens, authorization codes, or request URLs.
       throw new AppError(
         'GOOGLE_API_ERROR',
         502,
         result.status,
-        /^[A-Z0-9_]{1,80}$/.test(reason ?? '') ? reason : undefined,
+        category,
       );
     }
     return data;
@@ -540,18 +564,28 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       }
       if (action === 'status' && request.method === 'GET') {
         const location = resource(url.searchParams.get('location'), 'locations');
-        const settled = await Promise.allSettled([
-          get(`https://mybusinessverifications.googleapis.com/v1/${location}/VoiceOfMerchantState`),
-          get(`https://mybusinessverifications.googleapis.com/v1/${location}/verifications`),
+        const [voice, history, opening] = await Promise.allSettled([
+          get(`${VERIFICATIONS}/${location}/VoiceOfMerchantState`)
+            .then((data) => ({ ...data, managementState: merchantStatus(data) })),
+          readVerificationPage(get, location, null),
+          get(`https://mybusinessbusinessinformation.googleapis.com/v1/${location}?readMask=openInfo`)
+            .then((data) => ({ status: businessOpenStatus(data) })),
         ]);
+        const expired = [voice, history, opening].find((result) =>
+          result.status === 'rejected' && result.reason.providerStatus === 401);
+        if (expired) throw expired.reason;
         const unpack = (r) => (r.status === 'fulfilled' ? { data: r.value } : googleReadError(r.reason));
-        if (settled.every((r) => r.status === 'rejected')) throw settled[0].reason;
         return finish({
           location,
           checkedAt: new Date(clock()).toISOString(),
-          voice: unpack(settled[0]),
-          history: unpack(settled[1]),
+          voice: unpack(voice),
+          history: unpack(history),
+          opening: unpack(opening),
         });
+      }
+      if (action === 'verification-history' && request.method === 'GET') {
+        const location = resource(url.searchParams.get('location'), 'locations');
+        return finish({ location, ...await readVerificationPage(get, location, pageToken(url)) });
       }
       if ((action === 'performance' || action === 'keywords') && request.method === 'GET') {
         const location = resource(url.searchParams.get('location'), 'locations');
@@ -628,26 +662,23 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         }
         const settled = await Promise.allSettled(
           input.languages.map((languageCode) =>
-            google(`https://mybusinessverifications.googleapis.com/v1/${location}:fetchVerificationOptions`, {
+            google(`${VERIFICATIONS}/${location}:fetchVerificationOptions`, {
               method: 'POST',
               headers: { ...authorization, 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 languageCode,
                 ...(input.address ? { context: { address: input.address } } : {}),
               }),
-            }),
+            }).then((data) => verificationResponse(data, 'options')),
           ),
         );
-        if (settled.every((result) => result.status === 'rejected')) throw settled[0].reason;
+        const expired = settled.find((result) =>
+          result.status === 'rejected' && result.reason.providerStatus === 401);
+        if (expired) throw expired.reason;
         const results = settled.map((result, i) =>
           result.status === 'fulfilled'
-            ? { languageCode: input.languages[i], options: result.value.options ?? [] }
-            : {
-                languageCode: input.languages[i],
-                error: result.reason.code || 'GOOGLE_API_ERROR',
-                providerStatus: result.reason.providerStatus,
-                reason: result.reason.reason,
-              },
+            ? { languageCode: input.languages[i], options: result.value }
+            : { languageCode: input.languages[i], ...googleReadError(result.reason) },
         );
         return finish({
           location,

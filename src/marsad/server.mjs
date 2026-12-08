@@ -10,6 +10,21 @@ const sha256 = value => createHash('sha256').update(value).digest('hex');
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const fail = (status, message) => { throw new HttpError(status, message); };
 
+function caseHistory(cases, profileId) {
+  return cases.filter((record) =>
+    String(record?.profileId ?? '').trim().replace(/^locations\//, '') === profileId &&
+    /^[A-Za-z0-9_-]{1,100}$/.test(record.id ?? ''),
+  ).map((record) => ({
+    id: record.id,
+    status: record.status,
+    statusText: record.googleStatus || null,
+    observedAt: record.provenance?.observedAt || record.lastVerified || null,
+    events: (Array.isArray(record.events) ? record.events : [])
+      .filter((event) => event?.title && typeof event.date === 'string')
+      .map(({ date, title, kind }) => ({ date, title, kind })),
+  }));
+}
+
 export function createRemoteStore(env, fetcher = fetch) {
   async function call(path, options = {}) {
     if (!env.MARSAD_DATA_ORIGIN || !env.MARSAD_DATA_TOKEN) throw new Error('Storage configuration missing');
@@ -138,10 +153,16 @@ export function createHandler({env = process.env, store = createRemoteStore(env)
       if (route === '/api/cases') {
         if (!authenticated) fail(401, 'سجّل الدخول للوصول إلى الملفات.');
         if (!['GET', 'POST'].includes(req.method)) return json(405, {error: 'الطريقة غير مسموحة.'});
+        const profileId = req.method === 'GET' ? url.searchParams.get('profileId') : null;
+        if (profileId !== null && !/^\d{1,30}$/.test(profileId)) fail(400, 'معرّف الملف غير صالح.');
         let body;
         if (req.method === 'POST') { assertMutation(req, secure); body = await readBody(req, 500000); }
         const upstream = await store.cases(req.method, body);
         const payload = await upstream.json();
+        if (profileId !== null && upstream.ok) {
+          if (!Array.isArray(payload?.cases)) fail(502, 'تعذّرت قراءة سجل الحالات.');
+          return json(200, { profileId, cases: caseHistory(payload.cases, profileId) });
+        }
         return json(upstream.status, payload);
       }
       if (route === '/api/sync') {
