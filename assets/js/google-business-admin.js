@@ -261,18 +261,30 @@ function directoryStatus(file) {
   return status ? 'unknown' : 'loading';
 }
 
+function fileMark(file) {
+  const mark = file.directoryDetails.mark;
+  const words = file.title?.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu)?.slice(0, 2) ?? [];
+  const label = mark?.label || words.map(badgeLetter).join(' ') || 'م';
+  const badge = element('span', undefined, 'directory-mark');
+  badge.dataset.kind = mark?.kind || 'general';
+  badge.dataset.tone = mark?.tone || 'blue';
+  const name = element('span', label, 'directory-mark-name');
+  name.dir = 'auto';
+  badge.append(element('span', undefined, 'directory-mark-icon'), name);
+  return badge;
+}
+
 function paintFileAvatar(symbol, file) {
   const title = file.title || file.name;
-  const letter = element('span', badgeLetter(title));
+  const details = file.directoryDetails;
+  const placeholder = details ? fileMark(file) : element('span', badgeLetter(title));
   symbol.classList.remove('has-logo');
-  symbol.replaceChildren(letter);
-  const logo = file.directoryDetails?.logoUrl;
-  if (!logo) {
-    symbol.title = file.directoryDetails?.logoState === 'missing'
-      ? 'لم تُرجع Google صورة لهذا الملف'
-      : title;
-    return;
-  }
+  symbol.replaceChildren(placeholder);
+  symbol.title = details ? 'شارة تعريفية مخصّصة في مرصد' : title;
+  if (details) symbol.dataset.logoSource = 'marsad';
+  else delete symbol.dataset.logoSource;
+  const logo = details?.logoUrl;
+  if (!logo) return;
   const image = element('img', undefined, 'file-logo');
   image.alt = '';
   image.loading = 'lazy';
@@ -280,18 +292,25 @@ function paintFileAvatar(symbol, file) {
   image.referrerPolicy = 'no-referrer';
   image.addEventListener('load', () => {
     if (!symbol.contains(image)) return;
-    letter.hidden = true;
+    if (file.directoryDetails !== details || details.logoUrl !== logo) {
+      paintFileAvatar(symbol, file);
+      return;
+    }
+    placeholder.remove();
     symbol.classList.add('has-logo');
-    symbol.title = 'صورة الملف التجاري من Google';
+    symbol.dataset.logoSource = details.logoSource || 'google';
+    symbol.title = details.logoSource === 'website'
+      ? 'شعار من الصفحة الرسمية للنشاط'
+      : 'صورة الملف التجاري من Google';
   }, { once: true });
   image.addEventListener('error', () => {
     if (!symbol.contains(image)) return;
-    if (file.directoryDetails?.logoUrl === logo) {
-      file.directoryDetails.logoUrl = null;
-      file.directoryDetails.logoState = 'unavailable';
+    if (file.directoryDetails === details && details.logoUrl === logo) {
+      details.logoUrl = details.fallbackLogoUrl ?? null;
+      details.logoSource = details.logoUrl ? 'website' : 'marsad';
+      delete details.fallbackLogoUrl;
     }
-    image.remove();
-    symbol.title = 'تعذّر عرض صورة الملف';
+    paintFileAvatar(symbol, file);
   }, { once: true });
   symbol.append(image);
   image.src = logo;
@@ -490,7 +509,7 @@ async function readDirectoryDetails(refresh = false) {
       const unavailable = [...state.files.values()].filter((file) => file.directoryDetails?.logoState === 'unavailable').length;
       const note = state.mediaBlocked
         ? 'تعذّرت قراءة صور الملفات من Google لهذا الحساب.'
-        : unavailable ? `تعذّرت قراءة الصور في ${profileCount(unavailable)}.` : '';
+        : unavailable ? `تعذّرت قراءة صور Google في ${profileCount(unavailable)}.` : '';
       message('files-details-state', errorText || note, !!(errorText || note));
     }
   }
@@ -623,8 +642,12 @@ function selectFile(file) {
   } else {
     token.replaceChildren(element('span', undefined, 'icon icon-profiles'));
     token.classList.remove('has-logo');
+    delete token.dataset.logoSource;
     token.removeAttribute('title');
-    get('overview-initial').classList.remove('has-logo');
+    const banner = get('overview-initial');
+    banner.classList.remove('has-logo');
+    delete banner.dataset.logoSource;
+    banner.removeAttribute('title');
     message('overview-initial', '');
   }
   message('overview-name', name);

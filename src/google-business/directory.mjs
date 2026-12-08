@@ -1,3 +1,5 @@
+import { profileBrand } from './profile-brands.mjs';
+
 const BUSINESS_INFO = 'https://mybusinessbusinessinformation.googleapis.com/v1';
 const VERIFICATIONS = 'https://mybusinessverifications.googleapis.com/v1';
 const MEDIA = 'https://mybusiness.googleapis.com/v4';
@@ -78,17 +80,39 @@ function googlePhotoUrl(value) {
   }
 }
 
+function profilePhotoUrl(media, fixedResource = false) {
+  if (!media) return null;
+  const category = media.locationAssociation?.category;
+  const photo = media.mediaFormat === 'PHOTO' || (fixedResource && !media.mediaFormat);
+  const logo = ['PROFILE', 'LOGO'].includes(category) || (fixedResource && !category);
+  if (!photo || !logo) return null;
+  return [media.thumbnailUrl, media.googleUrl, media.sourceUrl].map(googlePhotoUrl).find(Boolean) ?? null;
+}
+
+async function listedProfilePhoto(get, resource) {
+  const url = new URL(resource);
+  url.searchParams.set('pageSize', '100');
+  for (let page = 0; page < 2; page++) {
+    const data = await get(url.href);
+    for (const item of data.mediaItems ?? []) {
+      const logoUrl = profilePhotoUrl(item);
+      if (logoUrl) return logoUrl;
+    }
+    if (!data.nextPageToken) break;
+    url.searchParams.set('pageToken', data.nextPageToken);
+  }
+  return null;
+}
+
 async function photoDetails(get, account, location, logos) {
   if (!logos) return { logoUrl: null, logoState: 'unavailable', mediaBlocked: false };
+  const resource = `${MEDIA}/${account}/${location}/media`;
   try {
-    // Google assigns the profile image a fixed resource name, including legacy LOGO uploads.
-    const media = await get(`${MEDIA}/${account}/${location}/media/profile`);
-    const category = media.locationAssociation?.category;
-    const image = (!media.mediaFormat || media.mediaFormat === 'PHOTO') &&
-      (!category || ['PROFILE', 'LOGO'].includes(category));
-    const logoUrl = image
-      ? [media.thumbnailUrl, media.googleUrl, media.sourceUrl].map(googlePhotoUrl).find(Boolean) ?? null
-      : null;
+    const media = await get(`${resource}/profile`).catch((error) => {
+      if (error.providerStatus === 404) return null;
+      throw error;
+    });
+    const logoUrl = (media && profilePhotoUrl(media, true)) || await listedProfilePhoto(get, resource);
     return { logoUrl, logoState: logoUrl ? 'found' : 'missing', mediaBlocked: false };
   } catch (error) {
     if (error.providerStatus === 401) throw error;
@@ -109,7 +133,16 @@ export async function directoryCardDetails(get, account, locations, logos) {
       }),
       photoDetails(get, account, name, logos),
     ]);
-    return { name, status: state, ...photo };
+    const { websiteLogoUrl, mark } = profileBrand(name);
+    return {
+      name,
+      status: state,
+      ...photo,
+      logoUrl: photo.logoUrl ?? websiteLogoUrl,
+      logoSource: photo.logoUrl ? 'google' : websiteLogoUrl ? 'website' : 'marsad',
+      ...(photo.logoUrl && websiteLogoUrl ? { fallbackLogoUrl: websiteLogoUrl } : {}),
+      ...(mark ? { mark } : {}),
+    };
   }));
   return { cards, mediaBlocked: logos && cards.some((card) => card.mediaBlocked) };
 }

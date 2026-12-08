@@ -130,12 +130,17 @@ function mockProvider(nonce, overrides = {}, failVoice = false, corruptSignature
     if (url.startsWith('https://mybusinessbusinessinformation.googleapis.com/v1/categories:batchGet'))
       return Response.json({ categories: [{ name: 'gcid:carpenter', displayName: 'نجّار' }] });
     if (url.startsWith('https://mybusiness.googleapis.com/v4/')) {
-      const name = new URL(url).pathname.split('/').at(-3);
+      const mediaUrl = new URL(url);
+      const name = mediaUrl.pathname.split('/')[5];
       if (behavior.mediaDisabled)
         return Response.json(
           { error: { message: 'Never echo private provider data', details: [{ reason: 'SERVICE_DISABLED' }] } },
           { status: 403 },
         );
+      if (mediaUrl.pathname.endsWith('/media')) {
+        const page = mediaUrl.searchParams.get('pageToken') ?? 'first';
+        return Response.json(behavior.photoPages?.[name]?.[page] ?? { mediaItems: [] });
+      }
       const photo = behavior.photos?.[name];
       return photo ? Response.json(photo) : Response.json({}, { status: 404 });
     }
@@ -701,6 +706,34 @@ test('directory details return authoritative states and only Google-hosted profi
   ]);
   assert.equal(data.mediaBlocked, false);
   assert(x.provider.calls.some((call) => call.url.endsWith('/accounts/test-account/locations/first/media/profile')));
+  assert(!x.provider.calls.some((call) => call.url.includes('/locations/first/media?')));
+});
+
+test('directory tries listed logos when the fixed profile photo is missing', async () => {
+  const x = await signedSession({}, false, false, {
+    photoPages: {
+      listed: {
+        first: {
+          mediaItems: [
+            { mediaFormat: 'PHOTO', locationAssociation: { category: 'COVER' }, googleUrl: 'https://lh3.googleusercontent.com/p/cover' },
+            { mediaFormat: 'VIDEO', locationAssociation: { category: 'LOGO' }, thumbnailUrl: 'https://lh3.googleusercontent.com/p/video-thumb' },
+          ],
+          nextPageToken: 'second',
+        },
+        second: {
+          mediaItems: [
+            { mediaFormat: 'PHOTO', locationAssociation: { category: 'LOGO' }, googleUrl: 'https://lh3.googleusercontent.com/p/brand' },
+          ],
+        },
+      },
+    },
+  });
+  const data = await (await directoryRequest(x, ['locations/listed', 'locations/other'])).json();
+  assert.equal(data.cards[0].logoSource, 'google');
+  assert.equal(data.cards[0].logoUrl, 'https://lh3.googleusercontent.com/p/brand');
+  assert.equal(data.cards[1].logoSource, 'marsad');
+  assert.equal(data.cards[1].logoUrl, null);
+  assert(x.provider.calls.some((call) => call.url.includes('/locations/listed/media?pageSize=100&pageToken=second')));
 });
 
 test('a blocked media service leaves directory statuses available and supports status-only reading', async () => {
