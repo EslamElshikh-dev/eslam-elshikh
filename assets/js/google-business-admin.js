@@ -123,6 +123,7 @@ function renderRoute() {
   }
   message('current-section', entry.label);
   message('view-heading', entry.label);
+  get('view-icon').className = `icon icon-${state.view}`;
   const context = get('page-context');
   context.textContent = requiresFile ? state.file?.title || state.file?.name || '' : '';
   context.hidden = !context.textContent;
@@ -585,9 +586,14 @@ function metricCards(coverage, definitions) {
     const { availableDays, total } = coverage.metrics[name];
     const card = element('div', undefined, 'metric-card');
     card.dataset.metric = name;
+    const progress = element('progress', undefined, 'metric-progress');
+    progress.max = coverage.expectedDays;
+    progress.value = availableDays;
+    progress.setAttribute('aria-hidden', 'true');
     card.append(
       element('span', label, 'metric-label'),
       element('strong', totalText(total), 'metric-value'),
+      progress,
       element('small', `قراءات في ${readingDays(availableDays, coverage.expectedDays)}`, 'metric-coverage'),
     );
     return card;
