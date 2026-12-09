@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import Casebook from '../../src/marsad/casebook';
+import { blankCase } from '../../src/marsad/model';
 
 declare const __MARSAD_PREVIEW_DATA__: any;
 const data = __MARSAD_PREVIEW_DATA__;
@@ -11,6 +12,12 @@ const stamp = () => ({ checkedAt: data.checkedAt, writesEnabled: false, capabili
 const profiles = [
   { name: data.location, title: 'مؤسسة البيان للمقاولات — تجريبي', category: { id: 'gcid:general_contractor', label: 'مقاول عام' }, locality: 'الرياض', openStatus: 'OPEN', businessType: 'CUSTOMER_LOCATION_ONLY', businessRegion: 'SA' },
   { name: 'locations/preview-medical', title: 'مركز النخيل للأشعة — تجريبي', category: { id: 'gcid:radiologist', label: 'مركز أشعة' }, locality: 'الرياض', openStatus: 'OPEN', businessType: 'CUSTOMER_AND_BUSINESS_LOCATION', businessRegion: 'SA' },
+];
+const cases = [
+  { ...blankCase(), id: 'preview-case-urgent', revision: 1, name: 'ورشة البيان — تجريبي', status: 'suspended',
+    priority: 'urgent', nextStep: 'راجع إثبات العنوان قبل إرسال الاعتراض.', nextFollowup: '2026-12-08' },
+  { ...blankCase(), id: 'preview-case-verification', revision: 1, name: 'مركز النخيل — تجريبي', status: 'verification',
+    priority: 'high', nextStep: 'استكمل تصوير موقع النشاط والأدوات.' },
 ];
 
 // All fetch calls are satisfied locally. There is deliberately no native fetch
@@ -28,21 +35,31 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   }
   observed.reads++;
   document.body.dataset.previewReads = String(observed.reads);
-  if (url.pathname.replace(/\/$/, '') === '/marsad/api/cases') return answer({ cases: [] });
+  if (url.pathname.replace(/\/$/, '') === '/marsad/api/cases') return answer({ cases });
   if (url.pathname.replace(/\/$/, '') === '/marsad/api/sync') return answer({ status: null, fetchedAt: data.checkedAt });
-  if (url.pathname !== '/api/google-business/') return answer({ error: 'PREVIEW_ROUTE_UNAVAILABLE' }, 404);
+  if (url.pathname !== '/marsad/api/google/') return answer({ error: 'PREVIEW_ROUTE_UNAVAILABLE' }, 404);
   const action = url.searchParams.get('action');
-  if (action === 'session') return answer({ configured: true, connected: !expired, email: expired ? null : 'preview@example.test', csrf: expired ? null : 'synthetic-preview-no-write', expiresAt: new Date(Date.now() + 3_600_000).toISOString(), keywordCalendar: { months: ['2026-11'], selected: '2026-11', reportingMonth: '2026-12' } });
+  if (action === 'session') return answer({ configured: true, connected: !expired, email: expired ? null : 'preview@example.test',
+    persistent: !expired, persistenceAvailable: true, linkedEmail: 'preview@example.test',
+    csrf: expired ? null : 'synthetic-preview-no-write', expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+    keywordCalendar: { months: ['2026-11'], selected: '2026-11', reportingMonth: '2026-12' } });
   if (action === 'accounts') return answer({ accounts: [{ name: data.account, accountName: 'حساب تجريبي للمعاينة' }], nextPageToken: null });
   if (action === 'locations') return answer({ locations: profiles, checkedAt: data.checkedAt, nextPageToken: null });
   if (action === 'directory-details') return answer({ cards: profiles.map(profile => ({ name: profile.name, status: 'active', logoUrl: null, logoSource: 'preview' })), mediaBlocked: false, checkedAt: data.checkedAt });
   if (action === 'status') return answer({ location: url.searchParams.get('location'), checkedAt: data.checkedAt, voice: { data: { hasVoiceOfMerchant: true, managementState: 'active' } }, history: { data: { verifications: [], nextPageToken: null } }, opening: { data: { status: 'OPEN' } } });
-  if (!['reviews', 'google-updates'].includes(action || '')) return answer({ error: 'PREVIEW_ROUTE_UNAVAILABLE' }, 404);
+  if (!['reviews', 'google-updates', 'marsad-inbox'].includes(action || '')) return answer({ error: 'PREVIEW_ROUTE_UNAVAILABLE' }, 404);
   if (scenario === 'forbidden') return answer({ error: 'GOOGLE_API_ERROR', providerStatus: 403, reason: 'PERMISSION_DENIED' }, 502);
   if (scenario === 'disabled') return answer({ error: 'GOOGLE_API_ERROR', providerStatus: 403, reason: 'SERVICE_DISABLED' }, 502);
   if (scenario === 'quota') return answer({ error: 'GOOGLE_API_ERROR', providerStatus: 429, reason: 'RESOURCE_EXHAUSTED', retryAfter: 60 }, 429);
   if (scenario === 'expired') { expired = true; return answer({ error: 'GOOGLE_API_ERROR', providerStatus: 401 }, 502); }
   if (scenario === 'invalid') return answer({ error: action === 'reviews' ? 'GOOGLE_INVALID_REVIEWS_RESPONSE' : 'GOOGLE_INVALID_UPDATES_RESPONSE' }, 502);
+  if (action === 'marsad-inbox') {
+    const reviews = scenario === 'empty' ? [] : data.first.reviews
+      .filter((row: any) => row.replyStatus === 'unanswered' && (row.createTime || row.updateTime))
+      .map((row: any) => ({ location: data.location, reviewId: row.reviewId, createdAt: row.createTime || row.updateTime, starRating: row.starRating }))
+      .sort((a: any, b: any) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    return answer({ checkedAt: data.checkedAt, counts: { eligible: profiles.length, covered: profiles.length, unanswered: reviews.length }, partial: false, reviews });
+  }
   const profile = url.searchParams.get('location') || data.location;
   if (action === 'google-updates') {
     const comparison = profile.includes('medical') ? scenario === 'empty' ? data.medicalEmptyUpdates : data.medicalUpdates : scenario === 'empty' ? data.emptyUpdates : data.updates;

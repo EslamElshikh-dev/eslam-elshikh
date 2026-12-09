@@ -5,6 +5,12 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": true,
+  "crons": [
+    {
+      "path": "/api/marsad-google-sync/",
+      "schedule": "0 4 * * *"
+    }
+  ],
   "redirects": [
     {
       "source": "/local-seo/",
@@ -92,6 +98,14 @@
     {
       "source": "/admin/google-business/:section/",
       "destination": "/api/google-business/?route=dashboard&section=:section"
+    },
+    {
+      "source": "/api/marsad-google-sync/",
+      "destination": "/api/google-business/?action=marsad-sync"
+    },
+    {
+      "source": "/marsad/api/google/",
+      "destination": "/api/google-business/?marsad=1"
     },
     {
       "source": "/marsad/",

@@ -36,13 +36,15 @@ export function BusinessLogo({ profile, large = false }: { profile: GoogleProfil
 
 export function GoogleConnectionAction({ google }: { google: GoogleWorkspace }) {
   if (google.session && !google.session.configured) return <span className="muted">ربط Google غير مهيّأ على الخادم.</span>;
+  if (google.session?.connected && google.session.persistenceAvailable && !google.session.persistent)
+    return <a className="btn secondary" href={googleLogin}><Link2 size={16} />ثبّت اتصال Google</a>;
   if (google.session?.connected || (google.reading && !google.session)) {
     return <button type="button" className="btn secondary" disabled={google.reading} onClick={() => void google.refresh()}>
       <RefreshCw size={16} className={google.reading ? 'spin' : ''} />{google.reading ? 'جارٍ التحديث…' : 'تحديث Google'}
     </button>;
   }
   if (!google.session) return <button type="button" className="btn secondary" onClick={() => void google.refresh()}><RefreshCw size={16} />إعادة الاتصال</button>;
-  return <a className="btn primary" href={googleLogin}><Link2 size={16} />ربط حساب Google</a>;
+  return <a className="btn primary" href={googleLogin}><Link2 size={16} />{google.session.reconnectRequired ? 'إعادة ربط الحساب الثابت' : 'ربط حساب Google'}</a>;
 }
 
 export function WorkspaceStats({ google, casesCount, onFiles, onCases }: {
@@ -61,7 +63,7 @@ export function WorkspaceStats({ google, casesCount, onFiles, onCases }: {
   const tiles = [
     { label: data?.listComplete === false ? 'ملفات Google المقروءة' : 'ملفات Google', value: data ? profiles.length : null, sub: data ? 'دليل الأنشطة التجارية' : 'اتصال Google', icon: Files, tone: 'neutral', action: () => onFiles('') },
     { label: 'حالات موثّقة', value: casesCount, sub: 'سجل المتابعة والأدلة', icon: ShieldCheck, tone: 'green', action: onCases },
-    { label: 'تحتاج إجراء', value: stateCoverage ? attention : null, sub: stateCoverage ? coverage : 'بانتظار قراءة الحالات', icon: AlertCircle, tone: 'coral', action: () => onFiles('action') },
+    { label: 'ملفات Google تحتاج إجراء', value: stateCoverage ? attention : null, sub: stateCoverage ? coverage : 'بانتظار قراءة الحالات', icon: AlertCircle, tone: 'coral', action: () => onFiles('action') },
     { label: 'قيد مراجعة Google', value: stateCoverage ? waiting : null, sub: stateCoverage ? coverage : 'بانتظار قراءة الحالات', icon: Clock3, tone: 'amber', action: () => onFiles('review') },
   ];
   return <section className="stats" aria-label="ملخص مرصد">

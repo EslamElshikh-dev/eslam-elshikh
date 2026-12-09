@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, createDecipheriv, generateKeyPairSync, sign } from 'node:crypto';
+import { sealData } from 'iron-session';
 import { createHandler } from '../src/google-business/server.mjs';
+import { ConflictError } from '../src/marsad/private-store.mjs';
 import {
   DAILY_METRICS,
   performanceRange,
@@ -24,6 +26,145 @@ const env = {
 };
 const pair = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...pair.publicKey.export({ format: 'jwk' }), kid: 'synthetic-key', alg: 'RS256', use: 'sig' };
+
+async function workspaceFixture() {
+  const options = {
+    ...env, GBP_ADMIN_EMAILS: 'admin@example.test,other@example.test',
+    MARSAD_OWNER_EMAIL: 'admin@example.test',
+    MARSAD_SESSION_SECRET: 'synthetic-marsad-owner-password-with-32-characters',
+    MARSAD_DATA_ORIGIN: 'https://private-store.example.test', MARSAD_DATA_TOKEN: 'synthetic-store-token',
+    VERCEL_ENV: 'production', CRON_SECRET: 'synthetic-cron-secret-with-32-characters',
+  };
+  const records = new Map();
+  const store = {
+    async read(key) { return structuredClone(records.get(key) ?? null); },
+    async write(key, data, etag) {
+      if (records.get(key)?.etag !== etag) throw new ConflictError();
+      const next = { data: structuredClone(data), etag: String(Number(etag ?? 0) + 1) };
+      records.set(key, next);
+      return { etag: next.etag };
+    },
+  };
+  const owner = 'marsad_owner=' + encodeURIComponent(await sealData({ owner: true }, { password: options.MARSAD_SESSION_SECRET, ttl: 43200 }));
+  const calls = [];
+  let clock = instant;
+  let nonce = '';
+  let email = 'admin@example.test';
+  let revoked = false;
+  const fetcher = async (destination, init = {}) => {
+    const url = new URL(destination);
+    calls.push({ url, method: init.method || 'GET', body: init.body?.toString() });
+    if (url.hostname === 'oauth2.googleapis.com') {
+      if (init.body.get('grant_type') === 'refresh_token') {
+        assert.equal(init.body.get('refresh_token'), 'SYNTHETIC_REFRESH_TOKEN');
+        if (revoked) return Response.json({ error: 'invalid_grant' }, { status: 400 });
+        return Response.json({ access_token: 'SYNTHETIC_RENEWED_ACCESS', token_type: 'Bearer', expires_in: 3600 });
+      }
+      return Response.json({
+        access_token: 'SYNTHETIC_ACCESS_TOKEN', refresh_token: 'SYNTHETIC_REFRESH_TOKEN',
+        token_type: 'Bearer', expires_in: 3600, scope, id_token: jwt(nonce, { email }),
+      });
+    }
+    if (url.hostname === 'www.googleapis.com') return Response.json({ keys: [jwk] });
+    if (url.hostname === 'mybusinessaccountmanagement.googleapis.com') return Response.json({ accounts: [{ name: 'accounts/test-account' }] });
+    if (url.hostname === 'mybusinessbusinessinformation.googleapis.com') return Response.json({ locations: [
+      { name: 'locations/open', metadata: { hasVoiceOfMerchant: true } },
+      { name: 'locations/unverified', metadata: { hasVoiceOfMerchant: false } },
+    ] });
+    if (url.pathname.endsWith('/locations:batchGetReviews')) {
+      assert.deepEqual(JSON.parse(init.body).locationNames, ['accounts/test-account/locations/open']);
+      assert.doesNotMatch(url.searchParams.get('fields'), /(?:comment|reviewer)/);
+      const name = 'accounts/test-account/locations/open';
+      return Response.json({ locationReviews: [
+        { name, review: { reviewId: 'old-edited', createTime: '2026-10-04T04:30:00Z', updateTime: '2026-10-11T04:30:00Z', starRating: 'THREE' } },
+        { name, review: { reviewId: 'new-review', createTime: '2026-10-10T04:30:00Z', updateTime: '2026-10-10T04:30:00Z', starRating: 'FIVE' } },
+        { name, review: { reviewId: 'answered', createTime: '2026-10-12T04:30:00Z', reviewReply: { reviewReplyState: 'PENDING' } } },
+        { name: 'accounts/foreign/locations/open', review: { reviewId: 'wrong-account', createTime: '2026-10-12T04:30:00Z' } },
+      ] });
+    }
+    assert.fail('Unexpected request to ' + url.origin + url.pathname);
+  };
+  const create = () => createHandler(options, fetcher, () => clock, { store });
+  let handler = create();
+  function request(action, headers = { cookie: owner }, path = '/marsad/api/google/', method = 'GET') {
+    return handler(new Request(origin + path + '?action=' + action, { method, headers }));
+  }
+  async function connect(as = email) {
+    email = as;
+    const response = await request('login');
+    const auth = new URL(response.headers.get('location'));
+    nonce = auth.searchParams.get('nonce');
+    const callback = '/api/google-business/?action=callback&code=synthetic&state=' + auth.searchParams.get('state');
+    return { auth, callback: await handler(new Request(origin + callback, { headers: { cookie: jarFrom(response) } })) };
+  }
+  return { records, calls, options, owner, request, connect, advance: ms => { clock += ms; }, restart: () => { handler = create(); },
+    revoke: () => { revoked = true; } };
+}
+
+test('Marsad keeps an encrypted Google grant across owner sessions and refreshes without a Google cookie', async () => {
+  const f = await workspaceFixture();
+  assert.equal((await f.request('login', {})).status, 401);
+  assert.equal((await f.request('login', { cookie: f.owner, 'sec-fetch-site': 'cross-site' })).status, 403);
+  const { auth, callback } = await f.connect();
+  assert.equal(auth.searchParams.get('access_type'), 'offline');
+  assert.equal(auth.searchParams.get('prompt'), 'consent');
+  assert.equal(auth.searchParams.get('login_hint'), 'admin@example.test');
+  assert.match(await callback.text(), /\/marsad\//);
+  assert.equal(f.records.size, 1);
+  assert.doesNotMatch(JSON.stringify([...f.records]), /SYNTHETIC_|admin@example/);
+  f.restart();
+  const restored = await (await f.request('session')).json();
+  assert.equal(restored.persistent, true);
+  assert.equal(restored.email, 'admin@example.test');
+  assert.equal((await (await f.request('session&marsad=1', { cookie: f.owner }, '/api/google-business/')).json()).persistent, true);
+  assert.equal((await f.request('session', {})).status, 401);
+  const standalone = await (await f.request('session', {}, '/api/google-business/')).json();
+  assert.equal(standalone.connected, false);
+  f.advance(3_700_000);
+  assert.equal((await (await f.request('session')).json()).connected, true);
+  assert.equal(f.calls.filter(call => call.body?.includes('grant_type=refresh_token')).length, 1);
+  f.advance(3_700_000);
+  f.revoke();
+  const ended = await (await f.request('session')).json();
+  assert.equal(ended.connected, false);
+  assert.equal(ended.reconnectRequired, true);
+  assert.equal(ended.linkedEmail, 'admin@example.test');
+});
+
+test('Marsad keeps its pinned email when Google returns a different allowed account', async () => {
+  const f = await workspaceFixture();
+  const { callback } = await f.connect('other@example.test');
+  assert.match(await callback.text(), /auth=account-mismatch/);
+  assert.equal(f.records.size, 0);
+});
+
+test('Marsad inbox and scheduled refresh use only authorized review reads and sort by creation date', async () => {
+  const f = await workspaceFixture();
+  await f.connect();
+  const inbox = await f.request('marsad-inbox');
+  assert.equal(inbox.status, 200);
+  assert.equal(inbox.headers.get('cache-control'), 'private, no-store');
+  const data = await inbox.json();
+  assert.deepEqual(data.reviews.map(row => row.reviewId), ['new-review', 'old-edited']);
+  assert.deepEqual(data.counts, { eligible: 1, covered: 1, unanswered: 2 });
+  const calls = f.calls.length;
+  assert.equal((await f.request('marsad-inbox', {})).status, 401);
+  assert.equal((await f.request('marsad-sync', {}, '/api/marsad-google-sync/')).status, 401);
+  assert.equal((await f.request('marsad-inbox')).status, 200);
+  assert.equal(f.calls.length, calls);
+  f.advance(300_001);
+  const result = await f.request('marsad-sync', { authorization: 'Bearer ' + f.options.CRON_SECRET }, '/api/marsad-google-sync/');
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).synced, true);
+  assert.doesNotMatch(JSON.stringify([...f.records]), /new-review|SYNTHETIC_|admin@example/);
+  assert.deepEqual(f.calls.filter(call => call.method === 'POST').map(call => call.url.pathname), [
+    '/token', '/v4/accounts/test-account/locations:batchGetReviews', '/v4/accounts/test-account/locations:batchGetReviews',
+  ]);
+  const session = await (await f.request('session')).json();
+  const disconnected = await f.request('logout', { cookie: f.owner, origin, 'X-GBP-CSRF': session.csrf }, '/marsad/api/google/', 'POST');
+  assert.equal(disconnected.status, 200);
+  assert.equal((await f.request('marsad-inbox')).status, 401);
+});
 const jarFrom = (res) =>
   res.headers
     .getSetCookie()
