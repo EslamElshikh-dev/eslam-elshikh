@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {Moon,Sun,ShieldCheck,Database,Mail,Radio,Clock3,RefreshCw,ExternalLink,FileCheck2,Link2} from 'lucide-react';
 import {formatDate,formatMoment,number,safeLink,sourceKinds,staleReview,type SavedCase,type SyncStatus} from './model';
 import {GoogleConnectionAction} from './google-directory';
-import {profileLocation,type GoogleWorkspace} from './google-live';
+import {profileLocation,readGoogle,type GoogleWorkspace} from './google-live';
 
 export function Brand(){return <div className="brand"><img className="workspace-logo" src="/assets/brand/eslam-elshikh-logo-ui-20260827.webp" width="66" height="66" alt="شعار المهندس إسلام الشيخ"/><div><small className="brand-owner" lang="en">ESLAM ELSHIKH</small><strong>مرصد<span>●</span></strong><small>مركز الملفات التجارية</small></div></div>}
 export function ThemeToggle(){
@@ -32,6 +32,17 @@ export function SourceNotice({google,lastRead,onOpen}:{google:GoogleWorkspace;la
  </section>;
 }
 export function SourcesPanel({status,records,lastRead,loading,onRefresh,google}:{status:SyncStatus|null;records:SavedCase[];lastRead:string;loading:boolean;onRefresh:()=>void;google:GoogleWorkspace}){
+ const [disconnecting,setDisconnecting]=useState(false),[disconnectError,setDisconnectError]=useState('');
+ async function disconnectGoogle(){
+  const csrf=google.session?.csrf;
+  if(!csrf||disconnecting||!confirm('فصل هذا الحساب من مرصد وإيقاف تحديثه الدوري؟'))return;
+  setDisconnecting(true);setDisconnectError('');
+  try{
+   await readGoogle('logout',{},undefined,{csrf,body:{}});
+   await google.refresh();
+  }catch(error){setDisconnectError(error instanceof Error?error.message:'تعذّر فصل حساب Google.')}
+  finally{setDisconnecting(false)}
+ }
  const gmail='https://mail.google.com/mail/u/?authuser='+encodeURIComponent(status?.mail?.expectedAccount||'');
  const sourceUrl=safeLink(status?.sourceUrl||'');
  const profiles=new Set(google.snapshot?.profiles.map(profile=>profile.name)??[]);
@@ -52,6 +63,8 @@ export function SourcesPanel({status,records,lastRead,loading,onRefresh,google}:
     {google.error&&<p className="google-notice" role="status">{google.error}</p>}
     {google.snapshot?.issues.map(issue=><p key={issue} className="google-notice">{issue}</p>)}
     <GoogleConnectionAction google={google}/>
+    {google.session?.persistent&&<button type="button" className="text-link" disabled={disconnecting||google.reading} onClick={()=>void disconnectGoogle()}>فصل Google</button>}
+    {disconnectError&&<p className="google-notice" role="alert">{disconnectError}</p>}
     {status?.google?.detail&&<details className="google-source-archive"><summary>ملاحظة Google من مراجعة سابقة</summary><p>{status.google.detail}</p></details>}
   </article>
   <article className="panel connection-card"><div className="connection-head"><span className="source-service-icon mint"><Database size={24}/></span><span className={'connection-label '+(lastRead?'connected':'pending')}>{lastRead?'متصل':'بانتظار القراءة'}</span></div><h3>مساحة المتابعة</h3><p>تُسحب أحدث النسخ المحفوظة كل ٤٥ ثانية أثناء فتح اللوحة وعند العودة إليها. يتوقف التحديث أثناء تحرير بيانات غير محفوظة.</p><dl><div><dt>آخر سحب ناجح</dt><dd>{formatMoment(lastRead)}</dd></div><div><dt>الحالات</dt><dd>{lastRead?number(records.length):'—'}</dd></div></dl><button className="btn secondary" disabled={loading} onClick={onRefresh}><RefreshCw size={16} className={loading?'spin':''}/>مزامنة السجل الآن</button></article>

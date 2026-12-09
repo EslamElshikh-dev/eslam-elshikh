@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MAX_REPLY_BYTES, replyBytes, mergeReviews, reviewCounts, suggestSaudiReply, reviewFingerprint, draftKey, displayValue} from '../src/marsad/operations-helpers.mjs';
+import {interventionCases} from '../src/marsad/dashboard-priorities.mjs';
 const profile = {name:'locations/1',account:{name:'accounts/2'},title:'نجار تفصيل وتصليح',category:{label:'نجار'}};
 const review = {reviewId:'r1',reviewer:{displayName:'محمد علي'},starRating:'FIVE',comment:'شغلهم ممتاز والتعامل راقي',updateTime:'2026-12-08T10:00:00Z',replyStatus:'unanswered',reviewReply:null};
 test('Arabic reply byte limit measures UTF-8 including emoji, not JS length',()=>{
@@ -20,6 +21,20 @@ test('pagination deduplicates a review and uses its latest state',()=>{
  assert.deepEqual(mergeReviews([recent],[review]),[recent]);
  const counts=reviewCounts([recent,{...review,reviewId:'r2',replyStatus:'rejected'},{...review,reviewId:'r3'}]);
  assert.equal(counts.unanswered,1);assert.equal(counts.pending,1);assert.equal(counts.rejected,1);assert.equal(counts.loaded,3);
+});
+test('unanswered reviews stay ordered by creation even if an old review was edited recently',()=>{
+ const older={...review,reviewId:'older',createTime:'2026-12-01T09:00:00Z',updateTime:'2026-12-08T10:00:00Z'};
+ const newer={...review,reviewId:'newer',createTime:'2026-12-07T10:00:00Z',updateTime:'2026-12-07T10:00:00Z'};
+ assert.deepEqual(mergeReviews([older],[newer]).map(item=>item.reviewId),['newer','older']);
+});
+test('the home queue includes due follow-ups and actionable cases',()=>{
+ const rows=[
+  {id:'wait',status:'review',priority:'urgent',nextFollowup:'2026-12-20'},
+  {id:'resolved',status:'restored',priority:'urgent',nextFollowup:'2026-12-01'},
+  {id:'due',status:'review',priority:'medium',nextFollowup:'2026-12-09'},
+  {id:'blocked',status:'suspended',priority:'high',nextFollowup:''},
+ ];
+ assert.deepEqual(interventionCases(rows,'2026-12-09').map(({record,due})=>[record.id,due]),[['due',true],['blocked',false]]);
 });
 test('Saudi draft is tailored only to supplied text and public safe name',()=>{
  const draft=suggestSaudiReply(profile,review);

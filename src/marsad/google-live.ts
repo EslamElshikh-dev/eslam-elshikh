@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SavedCase } from './model';
 
-const apiPath = '/api/google-business/';
+const apiPath = '/marsad/api/google/';
 const refreshInterval = 5 * 60_000;
 export const googleLogin = `${apiPath}?action=login&workspace=marsad`;
 
@@ -12,6 +12,10 @@ export type GoogleSession = {
   email: string | null;
   csrf: string | null;
   expiresAt: string | null;
+  persistent?: boolean;
+  persistenceAvailable?: boolean;
+  linkedEmail?: string | null;
+  reconnectRequired?: boolean;
   keywordCalendar?: { months: string[]; reportingMonth: string; selected: string };
 };
 type Account = { name: string; accountName?: string };
@@ -60,6 +64,9 @@ export class GoogleReadError extends Error {
 }
 
 export function explainGoogle(result: ProviderError) {
+  if (result.error === 'MARSAD_SIGN_IN_REQUIRED') return 'انتهت جلسة مرصد. سجّل الدخول لاستعادة حساب Google المرتبط.';
+  if (result.error === 'MARSAD_GOOGLE_REFRESH_FAILED') return 'تعذّر تجديد اتصال Google مؤقتًا. أعد التحديث.';
+  if (result.error === 'MARSAD_GOOGLE_ACCOUNT_MISMATCH') return 'اختر حساب Google المرتبط بمرصد.';
   if (result.error === 'GOOGLE_INVALID_VERIFICATION_RESPONSE') return 'أعادت Google بيانات تحقق تعذّر تفسيرها.';
   if (result.error === 'INVALID_VERIFICATION_ADDRESS') return 'راجع بيانات العنوان والرمز البريدي.';
   if (result.error === 'ADDRESS_CONFIRMATION_REQUIRED') return 'أكّد عنوان النشاط قبل قراءة الطرق.';

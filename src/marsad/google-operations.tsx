@@ -171,7 +171,7 @@ function ReviewsPanel({ profile, google, drafts }: { profile: GoogleProfile; goo
   const counts = reviewCounts(rows);
   const filtered = rows.filter(review => (filter === 'all' || review.replyStatus === filter) && (!query.trim() || `${review.reviewer.displayName} ${review.comment}`.toLocaleLowerCase('ar').includes(query.trim().toLocaleLowerCase('ar'))));
   return <section className="operations-review-panel" aria-busy={loading}>
-    <div className="google-panel-heading"><div><h2>التقييمات والردود</h2><p>تبدأ القراءة بأحدث {number(50)} تقييمًا. تجهيز الرد ونسخه لا يرسلانه.</p></div><button className="btn secondary" type="button" disabled={loading || cooldown.seconds > 0} onClick={() => void load()}><RefreshCw size={15} className={loading ? 'spin' : ''} />{cooldown.seconds ? `انتظر ${number(cooldown.seconds)} ث` : 'إعادة القراءة'}</button></div>
+    <div className="google-panel-heading"><div><h2>التقييمات والردود</h2><p>الأحدث أولًا حسب تاريخ كتابة التقييم، ضمن الصفحات المقروءة.</p></div><button className="btn secondary" type="button" disabled={loading || cooldown.seconds > 0} onClick={() => void load()}><RefreshCw size={15} className={loading ? 'spin' : ''} />{cooldown.seconds ? `انتظر ${number(cooldown.seconds)} ث` : 'إعادة القراءة'}</button></div>
     {error && <ReadingError text={error} />}
     {loading && !result && <div className="operations-loading" role="status"><LoaderCircle className="spin" size={23} />جارٍ التحقق من إتاحة التقييمات وقراءتها…</div>}
     {result && <>

@@ -16,7 +16,8 @@ export function mergeReviews(previous, incoming) {
     if (!existing || Date.parse(review.updateTime || '') >= Date.parse(existing.updateTime || '') ||
       !Number.isFinite(Date.parse(existing.updateTime || ''))) records.set(review.reviewId, review);
   }
-  return [...records.values()];
+  const time = review => [review.createTime, review.updateTime].map(value => Date.parse(value || '')).find(Number.isFinite) ?? 0;
+  return [...records.values()].sort((left, right) => time(right) - time(left));
 }
 
 export function reviewCounts(reviews) {

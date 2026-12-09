@@ -21,6 +21,9 @@ import { apiPath, dashboardPath, dashboardSection, dashboardUrl } from './paths.
 import { renderGoogleBusinessAdmin } from './page.mjs';
 import { directoryCards, directoryCardDetails } from './directory.mjs';
 import { VERIFICATIONS, businessOpenStatus, merchantStatus } from './verification.mjs';
+import { createMarsadGoogleConnection, isMarsadOwner, MarsadGoogleError } from './marsad-connection.mjs';
+import { createMarsadInbox } from './marsad-inbox.mjs';
+import { ConflictError } from '../marsad/private-store.mjs';
 import {
   REVIEWS_API, BUSINESS_INFORMATION_API, REVIEW_PAGE_SIZE, OPERATIONS_READ_MASK,
   OperationsError, readReviewsPage, compareGoogleUpdates, createOperationsLimiter, retryAfterSeconds, readOperationsJson,
@@ -178,8 +181,8 @@ function response(body, status = 200, extra = {}) {
   return new Response(body === null ? null : JSON.stringify(body), { status, headers });
 }
 
-function returnToMarsad(cookies, cancelled = false) {
-  const path = cancelled ? '/marsad/?auth=cancelled' : '/marsad/';
+function returnToMarsad(cookies, outcome = '') {
+  const path = outcome ? '/marsad/?auth=' + encodeURIComponent(outcome) : '/marsad/';
   const headers = new Headers({
     ...privateHeaders,
     'Content-Type': 'text/html; charset=utf-8',
@@ -320,9 +323,11 @@ async function optionInput(request) {
   return { languages: [...new Set(languages)], address };
 }
 
-export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
+export function createHandler(env, fetcher = fetch, clock = () => Date.now(), { store } = {}) {
   const cfg = settings(env);
   const operationsLimiter = createOperationsLimiter(clock);
+  const marsad = createMarsadGoogleConnection(env, cfg, fetcher, clock, store);
+  const inbox = createMarsadInbox(marsad, clock);
   const redirectUri = `${cfg.origin}${apiPath}?action=callback`;
   const version = /^[a-f0-9]{7,64}$/.test(env.VERCEL_GIT_COMMIT_SHA ?? '')
     ? env.VERCEL_GIT_COMMIT_SHA.slice(0, 12)
@@ -333,7 +338,8 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       throw new AppError('INVALID_PROVIDER', 500);
     let result;
     try {
-      result = await fetcher(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(12000) });
+      const timeout = AbortSignal.timeout(12000);
+      result = await fetcher(url, { ...init, redirect: 'error', signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
     } catch {
       throw new AppError('GOOGLE_UNREACHABLE', 502);
     }
@@ -413,7 +419,10 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       url = new URL(request.url);
     const dashboardRoute =
       url.pathname.startsWith(dashboardPath) || url.searchParams.get('route') === 'dashboard';
-    const action = dashboardRoute ? 'page' : url.searchParams.get('action') || 'session';
+    const workspaceRequest = url.pathname.replace(/\/$/, '') === '/marsad/api/google' || url.searchParams.get('marsad') === '1';
+    url.searchParams.delete('marsad');
+    const action = dashboardRoute ? 'page'
+      : url.pathname.replace(/\/$/, '') === '/api/marsad-google-sync' ? 'marsad-sync' : url.searchParams.get('action') || 'session';
     if (action === 'page' && ['GET', 'HEAD'].includes(request.method)) {
       const requestedSection = url.pathname.startsWith(dashboardPath)
         ? url.pathname.slice(dashboardPath.length).replace(/\/$/, '')
@@ -442,7 +451,41 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
     )
       session = null;
     const finish = (data, status = 200) => response(data, status);
+    const loadInbox = (connection, manual = false) => {
+      const signal = AbortSignal.timeout(18_000);
+      const headers = { Authorization: 'Bearer ' + connection.access };
+      return inbox.load(connection.id || null,
+        endpoint => google(endpoint, { headers, signal }, true),
+        (endpoint, query) => google(endpoint, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(query), signal }, true),
+        manual);
+    };
+    let link = null;
     try {
+      if (action === 'marsad-sync') {
+        if (request.method !== 'GET') throw new AppError('METHOD_OR_ACTION_NOT_ALLOWED', 405);
+        if (!marsad.enabled || env.VERCEL_ENV !== 'production' || (env.CRON_SECRET?.length ?? 0) < 32 ||
+            !equal(request.headers.get('authorization'), 'Bearer ' + env.CRON_SECRET))
+          throw new AppError('SIGN_IN_REQUIRED', 401);
+        const saved = (await marsad.read()).data;
+        await inbox.prune(saved?.refresh ? saved.id : null);
+        const current = (await marsad.resolve()).data;
+        if (!current?.refresh) return finish({ synced: false, reason: 'GOOGLE_RECONNECT_REQUIRED' });
+        const loaded = await loadInbox(current);
+        return finish({ synced: Boolean(loaded && !loaded.stale && !loaded.cacheUnavailable), checkedAt: loaded?.checkedAt ?? null });
+      }
+      if (workspaceRequest) {
+        if (url.origin !== cfg.origin) throw new AppError('ORIGIN_REJECTED', 403);
+        const site = request.headers.get('sec-fetch-site');
+        if ((site && !['same-origin', 'none'].includes(site)) ||
+            (request.headers.get('origin') && request.headers.get('origin') !== cfg.origin))
+          throw new AppError('ORIGIN_REJECTED', 403);
+        if (!(await isMarsadOwner(jar.marsad_owner, env.MARSAD_SESSION_SECRET)))
+          throw new AppError('MARSAD_SIGN_IN_REQUIRED', 401);
+        if (marsad.enabled) {
+          link = (['login', 'logout'].includes(action) ? await marsad.read() : await marsad.resolve()).data;
+          if (link) session = link.refresh ? link : null;
+        }
+      }
       if (action === 'session' && request.method === 'GET') {
         return finish({
           configured: enabled,
@@ -450,6 +493,11 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           email: session?.email ?? null,
           csrf: session?.csrf ?? null,
           expiresAt: session ? new Date(session.exp).toISOString() : null,
+          ...(workspaceRequest ? {
+            persistent: Boolean(link?.refresh), persistenceAvailable: marsad.enabled,
+            linkedEmail: link?.email ?? session?.email ?? marsad.preferredEmail,
+            reconnectRequired: Boolean(link && !link.refresh),
+          } : {}),
           ...(session ? { keywordCalendar: keywordCalendar(now) } : {}),
         });
       }
@@ -457,13 +505,18 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       if (url.origin !== cfg.origin) throw new AppError('ORIGIN_REJECTED', 403);
       if (action === 'login' && request.method === 'GET') {
         if (request.headers.get('sec-fetch-site') === 'cross-site') throw new AppError('CSRF_REJECTED', 403);
+        const offline = workspaceRequest && marsad.enabled;
+        const expectedEmail = offline ? (link?.email ?? session?.email ?? marsad.preferredEmail) : null;
         const flow = {
           state: random(),
           nonce: random(),
           verifier: random(),
           exp: now + 600000,
           section: dashboardSection(url.searchParams.get('section')),
-          workspace: url.searchParams.get('workspace') === 'marsad' ? 'marsad' : undefined,
+          workspace: workspaceRequest || url.searchParams.get('workspace') === 'marsad' ? 'marsad' : undefined,
+          offline,
+          expectedEmail,
+          expectedSubject: offline ? link?.sub ?? session?.sub : undefined,
         };
         const auth = new URL(AUTH);
         const params = {
@@ -475,8 +528,9 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           nonce: flow.nonce,
           code_challenge: createHash('sha256').update(flow.verifier).digest('base64url'),
           code_challenge_method: 'S256',
-          access_type: 'online',
-          prompt: 'select_account',
+          access_type: offline ? 'offline' : 'online',
+          prompt: offline ? 'consent' : 'select_account',
+          ...(expectedEmail ? { login_hint: expectedEmail } : {}),
         };
         for (const [k, v] of Object.entries(params)) auth.searchParams.set(k, v);
         return response(null, 302, {
@@ -491,7 +545,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         const workspace = flow.workspace === 'marsad';
         const returnPath = dashboardUrl(flow.section);
         if (url.searchParams.has('error')) {
-          if (workspace) return returnToMarsad([clear(FLOW)], true);
+          if (workspace) return returnToMarsad([clear(FLOW)], 'cancelled');
           return response(null, 303, {
             Location: `${returnPath}?auth=cancelled`,
             'Set-Cookie': clear(FLOW),
@@ -512,6 +566,9 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           }),
         });
         const who = await identity(tokens.id_token, flow.nonce, now);
+        if (flow.offline && ((flow.expectedEmail && flow.expectedEmail !== who.email) ||
+            (flow.expectedSubject && flow.expectedSubject !== who.sub)))
+          return returnToMarsad([clear(FLOW)], 'account-mismatch');
         if (
           typeof tokens.access_token !== 'string' ||
           tokens.token_type?.toLowerCase() !== 'bearer' ||
@@ -530,15 +587,43 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           exp: now + ttl * 1000,
         };
         const cookies = [clear(FLOW), cookie(SESSION, seal(value, cfg.key, `${cfg.origin}:session`), ttl)];
+        if (flow.offline && marsad.enabled) {
+          try {
+            const retained = await marsad.connect(who, value, tokens.refresh_token);
+            return returnToMarsad(cookies, retained ? '' : 'offline-required');
+          } catch (error) {
+            if (error.code === 'MARSAD_GOOGLE_ACCOUNT_MISMATCH') return returnToMarsad([clear(FLOW)], 'account-mismatch');
+            throw error;
+          }
+        }
         if (workspace) return returnToMarsad(cookies);
         return response(null, 303, { Location: returnPath, 'Set-Cookie': cookies });
       }
       if (!session) throw new AppError('SIGN_IN_REQUIRED', 401);
-      const authorization = { Authorization: `Bearer ${session.access}` };
-      const get = (endpoint) => google(endpoint, { headers: authorization });
+      const get = async (endpoint, bounded = false) => {
+        const read = access => google(endpoint, { headers: { Authorization: 'Bearer ' + access } }, bounded);
+        try {
+          return await read(session.access);
+        } catch (error) {
+          if (!link?.refresh || error.providerStatus !== 401) throw error;
+          const updated = (await marsad.resolve(session.access)).data;
+          if (!updated?.refresh || updated.id !== link.id) throw new AppError('SIGN_IN_REQUIRED', 401);
+          session = updated;
+          return read(updated.access);
+        }
+      };
       if (action === 'logout' && request.method === 'POST') {
         csrf(request, session, cfg.origin);
+        if (link?.refresh) {
+          await marsad.disconnect(link.id);
+          await inbox.prune(null);
+        }
         return response({ connected: false }, 200, { 'Set-Cookie': clear(SESSION) });
+      }
+      if (action === 'marsad-inbox' && workspaceRequest && request.method === 'GET') {
+        const data = await loadInbox(session, url.searchParams.get('refresh') === '1');
+        if (!data) throw new AppError('SIGN_IN_REQUIRED', 401);
+        return finish(data);
       }
       if (action === 'reviews' || action === 'google-updates') {
         if (request.method !== 'GET') throw new AppError('METHOD_OR_ACTION_NOT_ALLOWED', 405);
@@ -557,7 +642,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         const token = action === 'reviews' ? pageToken(url) : null;
         if (token && /[\u0000-\u001f\u007f]/.test(token)) throw new AppError('INVALID_PAGE_TOKEN');
         const release = operationsLimiter.reserve(session.sub || session.email, action, action === 'reviews' ? 1 : 2);
-        const readOperation = (endpoint) => google(endpoint, { headers: authorization }, true);
+        const readOperation = (endpoint) => get(endpoint, true);
         try {
           let data;
           if (action === 'reviews') {
@@ -732,7 +817,7 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
           input.languages.map((languageCode) =>
             google(`${VERIFICATIONS}/${location}:fetchVerificationOptions`, {
               method: 'POST',
-              headers: { ...authorization, 'Content-Type': 'application/json' },
+              headers: { Authorization: 'Bearer ' + session.access, 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 languageCode,
                 ...(input.address ? { context: { address: input.address } } : {}),
@@ -758,7 +843,8 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       }
       throw new AppError('METHOD_OR_ACTION_NOT_ALLOWED', 405);
     } catch (error) {
-      const e = error instanceof AppError || error instanceof OperationsError ? error : new AppError('INTERNAL_ERROR', 500);
+      const e = error instanceof AppError || error instanceof OperationsError || error instanceof MarsadGoogleError ? error
+        : error instanceof ConflictError ? new AppError('MARSAD_GOOGLE_CONNECTION_CHANGED', 409) : new AppError('INTERNAL_ERROR', 500);
       // Log only operational categories, never authentication or provider payloads.
       if (e.status >= 500) console.error('GBP monitor:', e.code, e.providerStatus || '');
       return response(
