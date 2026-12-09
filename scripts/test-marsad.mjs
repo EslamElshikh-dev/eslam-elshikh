@@ -131,14 +131,16 @@ test('production sessions set a secure cookie and reject insecure origins', asyn
 
 test('remote storage keeps credentials server side and preserves revision conflicts', async () => {
   const calls = [];
-  const store = createRemoteStore({MARSAD_DATA_ORIGIN: 'https://private-store.example', MARSAD_DATA_TOKEN: 'server-only-fixture'}, async (url, options) => {
+  const store = createRemoteStore({MARSAD_DATA_ORIGIN: 'https://private-store.example', MARSAD_DATA_TOKEN: 'server-only-fixture', MARSAD_PRIVATE_RECORDS_TOKEN: 'private-records-only-fixture'}, async (url, options) => {
     calls.push({url, options}); return options.method === 'POST' ? Response.json({error: 'conflict'}, {status: 409}) : Response.json({data: {value: 1}, etag: '1'});
   });
   assert.equal((await store.read('auth/admin-v1.json')).etag, '1');
   assert.equal(calls[0].options.headers['OAI-Sites-Authorization'], 'Bearer server-only-fixture'); assert.equal(calls[0].options.redirect, 'error');
   await assert.rejects(store.write('auth/admin-v1.json', {}, '1'), ConflictError);
+  for (const call of calls) assert.equal(call.options.headers['X-Marsad-Store-Authorization'], 'Bearer private-records-only-fixture');
   const response = await store.cases('POST', {expectedRevision: 1}); assert.equal(response.status, 409);
   assert.equal(calls.at(-1).url.pathname, '/api/cases');
+  assert.equal(calls.at(-1).options.headers['X-Marsad-Store-Authorization'], undefined);
   const invalid = createRemoteStore({MARSAD_DATA_ORIGIN: 'http://private-store.example', MARSAD_DATA_TOKEN: 'fixture'}); await assert.rejects(invalid.read('auth/admin-v1.json'));
 });
 
