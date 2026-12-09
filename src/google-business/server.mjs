@@ -21,6 +21,10 @@ import { apiPath, dashboardPath, dashboardSection, dashboardUrl } from './paths.
 import { renderGoogleBusinessAdmin } from './page.mjs';
 import { directoryCards, directoryCardDetails } from './directory.mjs';
 import { VERIFICATIONS, businessOpenStatus, merchantStatus } from './verification.mjs';
+import {
+  REVIEWS_API, BUSINESS_INFORMATION_API, REVIEW_PAGE_SIZE, OPERATIONS_READ_MASK,
+  OperationsError, readReviewsPage, compareGoogleUpdates, createOperationsLimiter, retryAfterSeconds, readOperationsJson,
+} from './operations.mjs';
 
 const SESSION = '__Host-eslam_gbp';
 const FLOW = '__Host-eslam_gbp_flow';
@@ -318,11 +322,12 @@ async function optionInput(request) {
 
 export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
   const cfg = settings(env);
+  const operationsLimiter = createOperationsLimiter(clock);
   const redirectUri = `${cfg.origin}${apiPath}?action=callback`;
   const version = /^[a-f0-9]{7,64}$/.test(env.VERCEL_GIT_COMMIT_SHA ?? '')
     ? env.VERCEL_GIT_COMMIT_SHA.slice(0, 12)
     : '1';
-  async function google(url, init = {}) {
+  async function google(url, init = {}, bounded = false) {
     const target = new URL(url);
     if (target.protocol !== 'https:' || !GOOGLE_HOSTS.has(target.hostname))
       throw new AppError('INVALID_PROVIDER', 500);
@@ -334,9 +339,10 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
     }
     let data;
     try {
-      data = await result.json();
-    } catch {
-      throw new AppError('GOOGLE_INVALID_RESPONSE', 502);
+      data = bounded ? await readOperationsJson(result) : await result.json();
+    } catch (error) {
+      if (result.ok) throw error instanceof OperationsError ? error : new AppError('GOOGLE_INVALID_RESPONSE', 502);
+      data = null;
     }
     if (!result.ok) {
       const details = data?.error?.details;
@@ -345,12 +351,9 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         : undefined;
       const category = [reason, data?.error?.status].find((value) => /^[A-Z0-9_]{1,80}$/.test(value ?? ''));
       // Do not echo provider messages, tokens, authorization codes, or request URLs.
-      throw new AppError(
-        'GOOGLE_API_ERROR',
-        502,
-        result.status,
-        category,
-      );
+      const error = new AppError('GOOGLE_API_ERROR', 502, result.status, category);
+      if (result.status === 429) error.retryAfter = retryAfterSeconds(result.headers.get('retry-after'), clock());
+      throw error;
     }
     return data;
   }
@@ -537,6 +540,54 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
         csrf(request, session, cfg.origin);
         return response({ connected: false }, 200, { 'Set-Cookie': clear(SESSION) });
       }
+      if (action === 'reviews' || action === 'google-updates') {
+        if (request.method !== 'GET') throw new AppError('METHOD_OR_ACTION_NOT_ALLOWED', 405);
+        // Lax cookies may accompany top-level navigation. Reject cross-origin initiators too.
+        const origin = request.headers.get('origin');
+        const site = request.headers.get('sec-fetch-site');
+        if ((origin && origin !== cfg.origin) || (site && !['same-origin', 'none'].includes(site)))
+          throw new AppError('ORIGIN_REJECTED', 403);
+        const allowed = new Set(action === 'reviews' ? ['action', 'account', 'location', 'pageToken'] : ['action', 'location']);
+        for (const key of url.searchParams.keys()) {
+          if (!allowed.has(key) || url.searchParams.getAll(key).length !== 1)
+            throw new AppError('INVALID_OPERATIONS_REQUEST');
+        }
+        const location = resource(url.searchParams.get('location'), 'locations');
+        const account = action === 'reviews' ? resource(url.searchParams.get('account'), 'accounts') : null;
+        const token = action === 'reviews' ? pageToken(url) : null;
+        if (token && /[\u0000-\u001f\u007f]/.test(token)) throw new AppError('INVALID_PAGE_TOKEN');
+        const release = operationsLimiter.reserve(session.sub || session.email, action, action === 'reviews' ? 1 : 2);
+        const readOperation = (endpoint) => google(endpoint, { headers: authorization }, true);
+        try {
+          let data;
+          if (action === 'reviews') {
+            const endpoint = new URL(`${REVIEWS_API}/${account}/${location}/reviews`);
+            endpoint.searchParams.set('pageSize', String(REVIEW_PAGE_SIZE));
+            endpoint.searchParams.set('orderBy', 'updateTime desc');
+            if (token) endpoint.searchParams.set('pageToken', token);
+            data = { account, ...readReviewsPage(await readOperation(endpoint.href), account, location) };
+          } else {
+            const merchantUrl = new URL(`${BUSINESS_INFORMATION_API}/${location}`);
+            const updatedUrl = new URL(`${BUSINESS_INFORMATION_API}/${location}:getGoogleUpdated`);
+            for (const endpoint of [merchantUrl, updatedUrl]) endpoint.searchParams.set('readMask', OPERATIONS_READ_MASK.join(','));
+            // Both reads must succeed; a failed read is never an empty change set.
+            const merchant = await readOperation(merchantUrl.href);
+            const merchantReadAt = new Date(clock()).toISOString();
+            const updated = await readOperation(updatedUrl.href);
+            const googleReadAt = new Date(clock()).toISOString();
+            data = { ...compareGoogleUpdates(merchant, updated, location), merchantReadAt, googleReadAt };
+          }
+          const checkedAt = new Date(clock()).toISOString();
+          return finish({ ...data, location, checkedAt, writesEnabled: false,
+            capability: { available: true, checkedAt, scope: 'business.manage' } });
+        } catch (error) {
+          if (error.providerStatus === 429) {
+            operationsLimiter.pause(action, error.retryAfter);
+            error.status = 429;
+          }
+          throw error;
+        } finally { release(); }
+      }
       if (action === 'accounts' && request.method === 'GET') {
         const endpoint = new URL('https://mybusinessaccountmanagement.googleapis.com/v1/accounts');
         endpoint.searchParams.set('pageSize', '20');
@@ -707,13 +758,13 @@ export function createHandler(env, fetcher = fetch, clock = () => Date.now()) {
       }
       throw new AppError('METHOD_OR_ACTION_NOT_ALLOWED', 405);
     } catch (error) {
-      const e = error instanceof AppError ? error : new AppError('INTERNAL_ERROR', 500);
+      const e = error instanceof AppError || error instanceof OperationsError ? error : new AppError('INTERNAL_ERROR', 500);
       // Log only operational categories, never authentication or provider payloads.
       if (e.status >= 500) console.error('GBP monitor:', e.code, e.providerStatus || '');
       return response(
-        { error: e.code, providerStatus: e.providerStatus, reason: e.reason },
+        { error: e.code, providerStatus: e.providerStatus, reason: e.reason, ...(e.retryAfter ? { retryAfter: e.retryAfter } : {}) },
         e.status,
-        action === 'callback' ? { 'Set-Cookie': [clear(FLOW), clear(SESSION)] } : {},
+        { ...(action === 'callback' ? { 'Set-Cookie': [clear(FLOW), clear(SESSION)] } : {}), ...(e.retryAfter ? { 'Retry-After': String(e.retryAfter) } : {}) },
       );
     }
   };

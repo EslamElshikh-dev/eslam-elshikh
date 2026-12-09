@@ -22,6 +22,7 @@ type ProfileDetailProps = {
   onBack: () => void;
   onOpenCase: (id: string) => void;
   onAddCase: (profile: GoogleProfile) => void;
+  onOperations: () => void;
 };
 
 function LinkedCaseList({ profile, cases, onOpenCase, onAddCase }: Pick<ProfileDetailProps, 'profile' | 'cases' | 'onOpenCase' | 'onAddCase'>) {
@@ -46,7 +47,7 @@ function LinkedCaseList({ profile, cases, onOpenCase, onAddCase }: Pick<ProfileD
   </section>;
 }
 
-export function GoogleProfileDetail({ profile, google, cases, onBack, onOpenCase, onAddCase }: ProfileDetailProps) {
+export function GoogleProfileDetail({ profile, google, cases, onBack, onOpenCase, onAddCase, onOperations }: ProfileDetailProps) {
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>('overview');
   const load = useCallback((signal: AbortSignal) => readGoogle<VerificationStatus>('status', { location: profile.name }, signal), [profile.name]);
   const status = useGoogleReading(load, google.refresh);
@@ -68,6 +69,7 @@ export function GoogleProfileDetail({ profile, google, cases, onBack, onOpenCase
         <item.icon size={17} />{item.label}{item.id === 'cases' && cases.length > 0 && <span>{number(cases.length)}</span>}
       </button>)}
     </nav>
+    <div className="operations-profile-shortcut"><span>التقييمات، مسودات الردود، وتعديلات Google لهذا النشاط</span><button type="button" className="btn secondary" onClick={onOperations}>فتح مركز العمليات<ArrowUpLeft size={15} /></button></div>
     {tab === 'overview' && <>{facts}<GooglePerformance key="compact" location={profile.name} onExpired={google.refresh} compact /></>}
     {tab === 'verification' && <>{facts}<div className="google-verification-grid">
       <VerificationAttempts profile={profile} status={status.data} onExpired={google.refresh} />
