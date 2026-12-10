@@ -14,6 +14,10 @@ const fixture = entries => {
 const initial = (entries, p = policy) => classifyLinks(fixture([...entries, entry(200, 'https://example.com/healthy')]), p, 2);
 const fresh = entries => ({ report: fixture(entries), exitCode: entries.every(e => e.status.code >= 200 && e.status.code <= 299) ? 0 : 2 });
 const noWait = async () => {};
+const reset = {
+  url,
+  status: { text: 'Network error: Network error: Connection reset by peer (os error 104)' }
+};
 
 test('a transient failure recovers only after fresh 2xx evidence, with bounded backoff and source retention', async () => {
   const delays = [], rounds = [];
@@ -38,6 +42,43 @@ test('persistent transient responses remain blocking after exactly two rounds', 
     assert.equal(result.failed, true);
     assert.equal(result.recovered.length, 0);
     assert.match(formatReport(fixture([entry(code)]), result), /Unresolved transient availability failures/);
+  }
+});
+
+test('a connection reset requires fresh 2xx evidence for the original URL', async () => {
+  const result = await retryTransientLinks(initial([reset]), {
+    wait: noWait,
+    check: async (urls, round) => {
+      assert.deepEqual(urls, [url]);
+      return fresh([round === 1 ? reset : entry(200)]);
+    }
+  });
+  assert.equal(result.failed, false);
+  assert.equal(result.recovered[0].code, 200);
+  assert.equal(result.recovered[0].attempts.length, 2);
+  assert.match(formatReport(fixture([reset]), result), /Connection reset by peer → .* → 200/);
+});
+
+test('persistent connection resets stay blocking after two retries', async () => {
+  const result = await retryTransientLinks(initial([reset]), {
+    wait: noWait,
+    check: async () => fresh([reset])
+  });
+  assert.equal(result.failed, true);
+  assert.equal(result.recovered.length, 0);
+  assert.equal(result.failures[0].attempts.length, 2);
+  assert.match(formatReport(fixture([reset]), result), /Unresolved transient availability failures/);
+});
+
+test('a reset does not hide a DNS or TLS failure for the same URL', async () => {
+  for (const text of ['Network error: DNS resolution failed', 'Network error: invalid peer certificate']) {
+    const result = await retryTransientLinks(initial([reset, { url, status: { text } }]), {
+      wait: noWait,
+      check: async () => assert.fail('Mixed failures must not be retried')
+    });
+    assert.equal(result.failed, true);
+    assert.equal(result.failures.length, 2);
+    assert.ok(result.failures.some(issue => issue.text === text));
   }
 });
 

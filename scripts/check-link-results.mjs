@@ -1,7 +1,7 @@
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { isTransientHttp, retryTransientLinks } from './retry-link-results.mjs';
+import { isTransientFailure, retryTransientLinks } from './retry-link-results.mjs';
 
 // Inspect every failed response; never accept a blocked status globally.
 export function classifyLinks(report, policy, exitCode) {
@@ -26,9 +26,9 @@ export function classifyLinks(report, policy, exitCode) {
       count++;
       const code = entry.status.code;
       const blocked = (code === 403 && allowed.has(entry.url)) || (code === 429 && rateLimited.has(entry.url));
-      // Cached and fresh responses to the same URL are one issue, with all
-      // references retained in the occurrence count.
-      const key = JSON.stringify([entry.url, code]);
+      // Keep connection resets distinct from other failures without an HTTP
+      // status so a reset cannot hide a DNS or TLS error for the same URL.
+      const key = JSON.stringify([entry.url, code, isTransientFailure(entry.status)]);
       if (!grouped.has(key)) grouped.set(key, { url: entry.url, code, text: entry.status.text, blocked, sources: new Set(), occurrences: 0 });
       const item = grouped.get(key);
       item.sources.add(source);
@@ -47,22 +47,22 @@ export function classifyLinks(report, policy, exitCode) {
 
 const cell = value => String(value).replaceAll('|', '\\|').replace(/[\r\n]/g, ' ');
 const response = item => item.attempts?.length
-  ? `${item.initialCodes.join(', ')} → ${item.attempts.map(attempt => attempt.code ?? attempt.text).join(' → ')}: ${item.text}`
+  ? `${item.initialResponses.join(', ')} → ${item.attempts.map(attempt => attempt.code ?? attempt.text).join(' → ')}: ${item.text}`
   : `${item.code ?? ''} ${item.text}`;
 export function formatReport(report, result) {
   const lines = [
     '## Link quality results', '',
     `Initial scan: ${report.total} references (${report.unique} unique); ${report.successful} successful references.`,
     `Blocking failures: ${result.failures.length}; recovered after fresh verification: ${result.recovered?.length ?? 0}; blocked automated checks: ${result.blocked.length}; timeouts/unknown/unsupported: ${result.unclassified}.`, '',
-    'Only a fresh HTTP 2xx response to the original URL can resolve a transient failure. Persistent HTTP 408/429/500/502/503/504 responses remain blocking availability failures; HTTP 404/410 indicate missing resources. Other verification errors remain blocking.', '',
+    'Only a fresh HTTP 2xx response to the original URL can resolve a transient failure. Persistent connection resets and HTTP 408/429/500/502/503/504 responses remain blocking. HTTP 404/410 indicate missing resources. Other verification errors remain blocking.', '',
     'A reviewed automated block is **unverified**, not a successful link. Only the exact reviewed URL and status pair is non-blocking; new 403/429 responses are never added to the policy automatically. Raw initial and retry reports are retained.', ''
   ];
   if (result.retryError) lines.push(`**Retry infrastructure error — quality gate remains failed:** ${cell(result.retryError)}`, '');
   if (result.retrySkipped) lines.push(`${result.retrySkipped} transient failures exceeded the 50-URL retry budget and remain blocking.`, '');
   for (const [title, items] of [
     ['Broken links — HTTP 404/410', result.failures.filter(item => [404, 410].includes(item.code))],
-    ['Unresolved transient availability failures', result.failures.filter(item => isTransientHttp(item.code))],
-    ['Other blocking verification failures', result.failures.filter(item => ![404, 410].includes(item.code) && !isTransientHttp(item.code))],
+    ['Unresolved transient availability failures', result.failures.filter(isTransientFailure)],
+    ['Other blocking verification failures', result.failures.filter(item => ![404, 410].includes(item.code) && !isTransientFailure(item))],
     ['Recovered transient failures — verified with a fresh HTTP 2xx response', result.recovered ?? []],
     ['Blocked automated verification — manual review remains necessary', result.blocked]
   ]) {
