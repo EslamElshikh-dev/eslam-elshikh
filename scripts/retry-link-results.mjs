@@ -9,6 +9,11 @@ const exec = promisify(execFile);
 const lycheeConfig = fileURLToPath(new URL('../ops/lychee.toml', import.meta.url));
 const retryable = new Set([408, 429, 500, 502, 503, 504]);
 export const isTransientHttp = code => retryable.has(code);
+const connectionReset = /^(?:Network error: )+Connection reset by peer\b/i;
+
+export function isTransientFailure({ code, text }) {
+  return isTransientHttp(code) || (code === undefined && connectionReset.test(text));
+}
 
 // A retry is evidence only when every requested URL has a fresh, explicit
 // terminal response. Missing, cached, excluded or malformed results fail closed.
@@ -71,13 +76,13 @@ export async function retryTransientLinks(result, { check = checkWithLychee, wai
     if (!grouped.has(issue.url)) grouped.set(issue.url, []);
     grouped.get(issue.url).push(issue);
   }
-  const candidates = [...grouped].filter(([url, issues]) => /^https?:\/\//.test(url) && issues.every(issue => isTransientHttp(issue.code)) && !result.blocked.some(issue => issue.url === url));
+  const candidates = [...grouped].filter(([url, issues]) => /^https?:\/\//.test(url) && issues.every(isTransientFailure) && !result.blocked.some(issue => issue.url === url));
   // A broad outage must not consume the entire job budget. Unselected failures
   // remain blocking and are reported; each round also has a 90-second deadline.
   const states = new Map(candidates.slice(0, 50).map(([url, issues]) => [url, {
     ...issues[0], sources: new Set(issues.flatMap(issue => [...issue.sources])),
     occurrences: issues.reduce((sum, issue) => sum + issue.occurrences, 0),
-    initialCodes: [...new Set(issues.map(issue => issue.code))], attempts: []
+    initialResponses: [...new Set(issues.map(issue => issue.code ?? 'Connection reset by peer'))], attempts: []
   }]));
   let pending = [...states.keys()];
   let retryError;
@@ -92,7 +97,7 @@ export async function retryTransientLinks(result, { check = checkWithLychee, wai
         item.attempts.push({ round: index + 1, code: status.code, text: status.text });
         Object.assign(item, { code: status.code, text: status.text, recovered: status.success });
       }
-      pending = pending.filter(url => !states.get(url).recovered && isTransientHttp(states.get(url).code));
+      pending = pending.filter(url => isTransientFailure(states.get(url)));
     } catch (error) { retryError = error.message; break; }
   }
   const recovered = [...states.values()].filter(item => item.recovered);
