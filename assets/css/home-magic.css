@@ -563,3 +563,110 @@ body:has([data-home-crafted]) .site-footer { border-top: 1px solid var(--line-st
  .home-work-grid, .home-service-grid, .home-stage-panel, .home-results-grid { display: block; }
  .home-work-card, .home-result-case, .home-service-card { break-inside: avoid; margin-block: 1rem; }
 }
+
+/* Editorial home refresh: a warm identity over the existing ink palette.
+   This sheet is loaded only on the Arabic and English homepages. */
+.home-crafted {
+ --home-accent: #eac28a;
+ --home-glow: rgb(232 183 119 / .11);
+ --home-paper: color-mix(in srgb, var(--surface) 94%, #a77f58);
+ --home-action: #eac28a;
+ --home-action-ink: #21180f;
+ --home-ring: color-mix(in srgb, var(--home-accent) 37%, var(--line-strong));
+ background: radial-gradient(ellipse at 15% 1%, var(--home-glow), transparent 34rem), var(--bg);
+}
+:root[data-theme="light"] .home-crafted {
+ --home-accent: #795022;
+ --home-glow: rgb(146 95 47 / .09);
+ --home-paper: #faf8f4;
+ --home-action: #68451f;
+ --home-action-ink: #fff;
+ --home-ring: color-mix(in srgb, var(--home-accent) 36%, var(--line-strong));
+}
+.home-crafted .home-magic {
+ padding-block-start: clamp(2.25rem, 5vw, 5.25rem);
+ background: radial-gradient(ellipse at 48% 15%, var(--home-glow), transparent 63%);
+}
+.home-crafted .home-atmosphere::before { background-size: 48px 48px; }
+.home-crafted .home-orbit-two { opacity: .33; }
+.home-crafted .hero.home-opening .hero-copy h1 {
+ font-size: clamp(2.25rem, 4.35vw, 4.05rem);
+ line-height: 1.4;
+ margin-block: .85rem 1.15rem;
+}
+.home-crafted .hero.home-opening .home-hero-promise { letter-spacing: normal; }
+[lang="en"] .home-crafted .hero.home-opening .home-hero-promise { letter-spacing: -.045em; }
+.home-crafted .hero.home-opening .hero-copy h1 .home-hero-name { color: var(--text-soft); font-weight: 700; }
+.home-crafted .hero.home-opening .hero-lead { line-height: 1.85; }
+.home-crafted .hero.home-opening .hero-support { color: var(--text-soft); font-size: .85rem; }
+.home-crafted .hero-actions { margin-block: 1.4rem 1.35rem; }
+.home-crafted .hero-actions .button { padding-inline: 1.2rem; min-height: 52px; }
+.home-crafted .hero-actions .button:not(.button-ghost),
+.home-crafted .home-contact-actions .button:not(.button-ghost) {
+ background: var(--home-action);
+ color: var(--home-action-ink);
+ box-shadow: 0 8px 25px var(--home-glow);
+}
+.home-crafted .hero-actions .button-ghost { background: var(--home-paper); color: var(--text); border: 1px solid var(--home-ring); }
+.home-crafted :is(.hero-actions,.home-contact-actions) .button:focus-visible { outline: 2px solid var(--home-accent); outline-offset: 4px; }
+.home-crafted .home-quick-routes { margin-block-start: 0; }
+.home-crafted .home-quick-routes>a { border-radius: .7rem; transition: border-color .2s, background .2s; }
+.home-crafted .home-quick-routes>a:hover { background: color-mix(in srgb, var(--home-paper) 92%, var(--home-accent)); }
+.home-crafted .home-trial-link { margin-block-start: .85rem; }
+.home-crafted .hero-trust { font-size: .73rem; gap: .25rem 1rem; }
+.home-crafted .hero-trust a { min-height: 36px; display: inline-flex; align-items: center; }
+.home-crafted .home-signature::before {
+ inset: -9px 10px 17px -9px;
+ transform: rotate(-2deg);
+ border-color: var(--home-ring);
+ border-radius: 1.45rem;
+}
+.home-crafted .signature-card {
+ padding: clamp(.9rem, 2vw, 1.35rem);
+ border-radius: 1.3rem;
+ border-color: var(--home-ring);
+ background: linear-gradient(150deg, var(--home-paper), var(--surface) 58%, var(--bg-elevated));
+}
+:root[data-theme="light"] .home-crafted .signature-card { background: linear-gradient(145deg, #f3ede1, #fffdf9 58%, #f5f1ea); }
+.home-crafted .signature-preview img { object-fit: cover; object-position: center top; }
+.home-crafted .signature-heading h2 { line-height: 1.55; }
+.home-crafted .signature-project-copy>p { font-size: .8rem; }
+.home-crafted .signature-project-copy>small { font-size: .68rem; }
+.home-crafted .signature-caption { font-size: .73rem; }
+.home-crafted .home-section-heading h2 { text-wrap: balance; }
+.home-crafted .home-work-card { border-color: var(--home-ring); }
+.home-crafted .home-contact-panel { border-block-start-color: var(--home-ring); }
+.home-crafted .home-chapter>span::after { background: var(--home-ring); }
+
+@media (max-width: 900px) {
+ .home-crafted .hero.home-opening .hero-grid { grid-template-areas: "copy" "visual" "ticker"; }
+}
+@media (max-width: 620px) {
+ .home-crafted .home-magic { padding-block-start: 2rem; }
+ .home-crafted .hero.home-opening .hero-copy h1 { font-size: clamp(1.9rem, 7vw, 2.5rem); }
+ .home-crafted .hero.home-opening .hero-grid { row-gap: 1.35rem; }
+ .home-crafted .hero-actions { gap: .6rem; }
+ .home-crafted .hero-actions .button { font-size: .81rem; min-height: 48px; padding-inline: 1rem; }
+ .home-crafted .home-signature::before { inset: -5px 5px 15px -5px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .home-crafted .home-quick-routes>a { transition: none; }
+}
+
+/* Keep the approved Google Partner mark on the left of the opening,
+   but remove its large inherited padding so the examples start higher. */
+.home-crafted .hero.home-opening .hero-grid:has(> .google-partner-badge--home) { grid-template-rows: auto 1fr auto; }
+.home-crafted .google-partner-badge--home { justify-self: start; }
+:root[dir="ltr"] .home-crafted .google-partner-badge--home { justify-self: start; }
+.home-crafted .google-partner-badge--home .google-partner-badge__link { padding: 4px 10px; min-height: 44px; }
+.home-crafted .google-partner-badge--home img { width: 96px; height: 92px; object-fit: contain; }
+.home-crafted .hero.home-opening .home-signature { width: 100%; max-width: 510px; justify-self: start; }
+@media (max-width: 900px) {
+ .home-crafted .hero.home-opening .hero-grid:has(> .google-partner-badge--home),
+ :root[dir="ltr"] .home-crafted .hero.home-opening .hero-grid:has(> .google-partner-badge--home) {
+  grid-template-areas: "copy" "proof" "visual" "ticker";
+  grid-template-rows: auto;
+ }
+ .home-crafted .hero.home-opening .home-signature { max-width: 590px; }
+ :root[dir="rtl"] .home-crafted .google-partner-badge--home { justify-self: end; }
+}
