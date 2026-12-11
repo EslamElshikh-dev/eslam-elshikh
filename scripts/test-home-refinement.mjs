@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import test from 'node:test';
+import { responsiveImages } from '../src/responsive-images.mjs';
+import { readImageMetadata } from './lib/image-metadata.mjs';
+
+for (const route of ['index.html', 'en/index.html']) {
+  test(`${route}: the opening keeps its identity, work preview and two clear actions`, async () => {
+    const html = await readFile(join('dist', route), 'utf8');
+    const opening = html.split('<div class="hero-copy reveal">')[1].split('data-home-ticker')[0];
+    assert.equal((html.match(/<h1\b/g) || []).length, 1);
+    assert.ok(opening.includes('home-hero-promise'));
+    assert.doesNotMatch(opening, /home-quick-routes|home-trial-link/);
+    const actions = opening.match(/<div class="hero-actions">([\s\S]*?)<\/div>/)[1];
+    const links = [...actions.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(links.length, 2);
+    assert.equal(new URL(links[0].replaceAll('&amp;', '&')).hostname, 'wa.me');
+    assert.ok(links[1].endsWith('/projects/'));
+    assert.ok(html.indexOf('home-trial-link') > html.indexOf('id="services"'));
+    for (const view of ['website', 'operations', 'catalog']) {
+      assert.ok(html.includes(`data-signature-panel="${view}"`));
+    }
+    assert.match(html, /class="menu-toggle"[^>]*aria-controls="mobile-menu"/);
+    const imageTags = [...html.matchAll(/<img\b[^>]*srcset="[^"]+"[^>]*>/g)];
+    assert.equal(imageTags.length, 9, 'all three previews and six work cards stay responsive');
+    for (const [tag] of imageTags) assert.match(tag, /\bsizes="[^"]+"/);
+    assert.match(imageTags[0][0], /loading="eager" fetchpriority="high"/);
+    for (const [tag] of imageTags.slice(1)) assert.match(tag, /loading="lazy"/);
+  });
+
+  test(`${route}: the final home serves one versioned CSS bundle`, async () => {
+    const html = await readFile(join('dist', route), 'utf8');
+    const sheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)];
+    assert.equal(sheets.length, 1);
+    assert.match(sheets[0][1], /^\/assets\/css\/home-[a-f0-9]{12}\.css$/);
+    const css = await readFile(join('dist', sheets[0][1]), 'utf8');
+    for (const selector of ['.site-header', '.mobile-menu', '.home-signature', '.signature-tabs', '.floating-action']) {
+      assert.ok(css.includes(selector), selector);
+    }
+    assert.ok(css.includes('prefers-reduced-motion'));
+    assert.doesNotMatch(css, /home-quick-routes/);
+  });
+}
+
+test('responsive screenshots preserve the original aspect ratio and reduce bytes', async () => {
+  for (const [source, variants] of Object.entries(responsiveImages)) {
+    const original = await readImageMetadata(join('dist', source));
+    const originalSize = (await stat(join('dist', source))).size;
+    for (const variant of variants.slice(0, -1)) {
+      const file = join('dist', variant.src);
+      const metadata = await readImageMetadata(file);
+      assert.equal(metadata.type, 'image/webp');
+      assert.equal(metadata.width, variant.width);
+      assert.ok(Math.abs(metadata.height - original.height * variant.width / original.width) <= 0.5);
+      assert.ok((await stat(file)).size < originalSize, variant.src);
+    }
+  }
+});
+
+test('final processing never adds service coverage back to Person entities', async () => {
+  async function inspect(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) await inspect(path);
+      else if (entry.name.endsWith('.html') && !path.includes('/assets/')) {
+        const html = await readFile(path, 'utf8');
+        for (const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+          function walk(value) {
+            if (!value || typeof value !== 'object') return;
+            const types = [].concat(value['@type'] || []);
+            if (types.includes('Person')) assert.ok(!('areaServed' in value), path);
+            if (types.includes('ProfessionalService')) {
+              assert.ok(value.areaServed, path);
+              assert.ok(value.founder?.['@id']?.endsWith('/#person'), path);
+            }
+            Object.values(value).forEach(walk);
+          }
+          walk(JSON.parse(match[1]));
+        }
+      }
+    }
+  }
+  await inspect('dist');
+});

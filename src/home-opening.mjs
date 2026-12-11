@@ -1,7 +1,7 @@
 import { renderHomeSignature } from './home-signature.mjs';
 import { renderGooglePartnerSection } from './google-partner.mjs';
 
-export const homeOpeningRevision = '2026-11-18';
+export const homeOpeningRevision = '2026-12-11';
 
 function renderExpertiseRibbon({ english, esc, icon }) {
  const prefix = english ? '/en' : '';
@@ -24,15 +24,7 @@ function renderHomeJourney({ english, icon }) {
 // Shared home opening: client value first, followed by evidence and clear routes.
 export function renderHomeOpening({ english = false, site, button, profilePhoto, esc, icon }) {
  const prefix = english ? '/en' : '';
- const routes = english ? [
-  ['code', 'web-development', 'Website or store', 'Design, development & security'],
-  ['layers', 'crm-systems', 'CRM or business system', 'Custom CRM & working trials'],
-  ['pin', 'local-seo', 'Search & Maps visibility', 'Search & Google Maps'],
- ] : [
-  ['code', 'web-development', 'موقع أو متجر', 'تصميم وتطوير وأمان'],
-  ['layers', 'crm-systems', 'نظام لإدارة أعمالك', 'CRM وتجارب مخصصة'],
-  ['pin', 'local-seo', 'ظهور في البحث والخرائط', 'البحث وخرائط Google'],
- ];
+ const contactUrl = `${site.whatsapp}?text=${encodeURIComponent(english ? 'Hello Eng. Eslam, I would like to discuss a digital project.' : 'مرحبًا م. إسلام، أرغب في مناقشة مشروع تقني.')}`;
  const statLabels = english ? ['Issuer-linked professional credentials', 'Selected evidence-led case studies', 'Public Google Maps examples', 'Web projects in the work registry'] : site.stats.map(stat => stat.label);
  return `<section class="hero section-pad home-opening home-magic${english ? ' hero-en' : ''}" id="home-opening" data-home-opening>
   <div class="home-atmosphere" aria-hidden="true"><span class="home-orbit home-orbit-one"></span><span class="home-orbit home-orbit-two"></span><span class="home-orbit-point"></span></div>
@@ -42,9 +34,7 @@ export function renderHomeOpening({ english = false, site, button, profilePhoto,
     <h1><span class="home-hero-name">${english ? 'Eng. Eslam Elshikh' : 'المهندس إسلام الشيخ'}</span> <span class="home-hero-promise">${english ? 'A presence that persuades.<br><em>Systems that get things done.</em>' : 'أصنعُ لعملك حضورًا يُقنع،<br><em>وأنظمةً تُنجز.</em>'}</span></h1>
     <p class="hero-lead">${english ? `I build <a class="home-service-link" href="${prefix}/services/web-development/">websites, stores</a> and systems around your business. <a class="home-service-link" href="${prefix}/services/google-business-profile/">Google Business Profile services</a> and <a class="home-service-link" href="${prefix}/services/seo/">SEO</a> help customers find you.` : `أصمّم وأبرمج <a class="home-service-link" href="${prefix}/services/web-development/">مواقع ومتاجر</a> وأنظمة تناسب طريقة عملك. وأساعد عملاءك على الوصول إليك عبر <a class="home-service-link" href="${prefix}/services/google-business-profile/">خدمات ملفات Google التجارية</a> و<a class="home-service-link" href="${prefix}/services/seo/">تحسين محركات البحث</a>.`}</p>
     <p class="hero-support">${english ? 'Based in Riyadh. A clear scope, delivery in stages and work you can review.' : 'من الرياض، أبدأ بفهم أعمالك؛ ثم نحوّل احتياجك إلى نطاقٍ واضح، وتنفيذٍ متدرّج، وتسليمٍ يمكنك مراجعته.'}</p>
-    <nav class="home-quick-routes" aria-label="${english ? 'Choose a starting point for your project' : 'اختر نقطة البداية لمشروعك'}">${routes.map(([glyph, slug, title, detail]) => `<a href="${slug === 'local-seo' ? `${prefix}/local-seo/riyadh/` : `${prefix}/services/${slug}/`}">${icon(glyph)}<span><strong>${esc(title)}</strong><small>${esc(detail)}</small></span>${icon('arrow')}</a>`).join('')}</nav>
-    <div class="hero-actions">${button(`${prefix}/contact/`, english ? 'Discuss your project' : 'ناقش مشروعك معي')}${button(`${prefix}/projects/`, english ? 'Explore the work' : 'شاهد الأعمال المنفّذة', 'button-ghost')}</div>
-    <a class="home-trial-link" href="${prefix}/services/crm-systems/#crm-personal-trial"><span class="home-trial-icon">${icon('layers')}</span><span><strong>${english ? 'Picture a system with your business identity.' : 'تصوّر نظامًا يحمل هوية منشأتك.'}</strong><small>${english ? 'Add your name and logo. Explore how a sample request moves through your team.' : 'ضع اسمك وشعارك، واستكشف كيف ينتقل الطلب بين أعضاء فريقك.'}</small></span>${icon('arrow')}</a>
+    <div class="hero-actions">${button(contactUrl, english ? 'Discuss your project' : 'ناقش مشروعك معي', '', true)}${button(`${prefix}/projects/`, english ? 'Explore the work' : 'شاهد الأعمال المنفّذة', 'button-ghost')}</div>
     <div class="hero-trust"><a href="${site.googleMapsProfile}" target="_blank" rel="noopener"><span class="trust-dot trust-google"></span>${english ? 'Google Business Profile' : 'ملفي التجاري على Google'}</a><a href="${site.social.googleDeveloper}" target="_blank" rel="noopener"><span class="trust-dot"></span>${english ? 'Google Developer Profile' : 'ملفي على Google للمطورين'}</a><a href="${prefix}/about/#profile-evidence"><span class="trust-dot"></span>${english ? "About Eslam: background and work evidence" : "عن إسلام الشيخ: الدراسة وأدلة العمل"}</a></div>
    </div>
    ${renderExpertiseRibbon({ english, esc, icon })}

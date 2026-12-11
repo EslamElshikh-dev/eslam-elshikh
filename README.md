@@ -58,3 +58,9 @@ npm run check
 تشمل الباقة PDF ثنائي اللغة وصور مشاركة وأغلفة وقوالب SVG وثلاثة مقاطع MP4 قصيرة مع ملفات WebVTT. تُخدّم الأصول تحت مسار مؤرخ؛ تُنشأ نسخة أصول جديدة عند تغيير التصميم حتى لا تتعارض مع التخزين المؤقت الطويل.
 
 أحداث `case_study_open` و`credential_open` و`contribution_open` و`identity_download` تصف الاهتمام بالمحتوى بعد موافقة التحليلات. تستخدم معرّفات محددة مسبقًا، ولا تُرسل باعتبارها تحويلات تواصل إلى Google Ads.
+
+## Home presentation and delivery
+
+The Arabic and English openings keep the approved identity and interactive work preview, with a direct WhatsApp action and an internal portfolio action. The CRM trial remains in the services section. `scripts/optimize-home-styles.mjs` bundles the final home stylesheet order into one content-hashed file; other page templates retain their existing CSS.
+
+Home screenshot candidates are registered in `src/responsive-images.mjs`. Regenerate the committed WebP sizes with `python scripts/generate-responsive-images.py` (Pillow required for regeneration only). Keep the original screenshots as the full-size fallback. `npm run check` verifies the final image dimensions, bundle, discovery links and schema after all finalizers have run.
