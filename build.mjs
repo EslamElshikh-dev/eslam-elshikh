@@ -153,7 +153,6 @@ const baseGraph = (language = "ar") => {
     email: `mailto:${site.email}`,
     telephone: site.phone,
     workLocation: { "@type": "Place", name: isEnglish ? "Riyadh" : site.city, address: { "@type": "PostalAddress", addressLocality: isEnglish ? "Riyadh" : site.city, addressRegion: isEnglish ? "Riyadh Province" : site.region, addressCountry: site.countryCode } },
-    areaServed: { "@type": "City", name: isEnglish ? "Riyadh" : site.city },
     alumniOf: [
       { "@type": "CollegeOrUniversity", name: isEnglish ? "October 6 University" : "جامعة 6 أكتوبر", alternateName: isEnglish ? "جامعة 6 أكتوبر" : "October 6 University" },
       { "@type": "CollegeOrUniversity", name: isEnglish ? "Arab Open University" : "الجامعة العربية المفتوحة", alternateName: isEnglish ? "الجامعة العربية المفتوحة" : "Arab Open University" }

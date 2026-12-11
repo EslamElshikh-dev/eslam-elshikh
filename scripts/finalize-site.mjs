@@ -33,7 +33,8 @@ function normalizeSchema(value, isEnglish = false) {
   if (type === "Person") {
     value.image = `${canonical}${primaryLogo}`;
     value.workLocation = { "@type": "Place", name: isEnglish ? "Riyadh" : "الرياض", address: { "@type": "PostalAddress", addressLocality: isEnglish ? "Riyadh" : "الرياض", addressRegion: isEnglish ? "Riyadh Province" : "منطقة الرياض", addressCountry: "SA" } };
-    value.areaServed = { "@type": "City", name: isEnglish ? "Riyadh" : "الرياض" };
+    // Service coverage belongs to the service/business, not its founder.
+    delete value.areaServed;
   }
   if (type === "ProfessionalService") {
     value.logo = `${canonical}${primaryLogo}`;
