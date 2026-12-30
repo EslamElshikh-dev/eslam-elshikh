@@ -12,7 +12,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { site, services, projects, mapsProjects, posts, homeFaq, localSeoFaq } from "./src/content.mjs";
-import { projectAudit, webProjects } from "./src/web-projects.mjs";
+import { projectAudit, webProjects, galleryProjects } from "./src/web-projects.mjs";
 import { renderWorkHero, renderWorkStories, renderWorkGallery, renderWorkClosing } from "./src/project-experience.mjs";
 import { caseStudies, caseByUrl, caseHref } from "./src/case-studies.mjs";
 import { renderMapsHero, renderMapsStories, renderMapsCollection, renderMapsTeaser, renderMapSample } from "./src/maps-exhibition.mjs";
@@ -320,7 +320,7 @@ ${["/about/", "/en/about/"].includes(path) ? `  <link rel="preload" href="/asset
   <link rel="stylesheet" href="/assets/css/main.css?v=${version}">
 ${stylesheets.length ? `${stylesheets.map((href) => `  <link rel="stylesheet" href="${esc(href)}">`).join("\n")}\n` : ""}  <link rel="stylesheet" href="/assets/css/studio.css?v=${version}">
 ${["/about/", "/en/about/"].includes(path) ? `  <link rel="stylesheet" href="/assets/css/identity-layout.css?v=${version}">\n` : ""}
-${["/projects/", "/en/projects/", "/google-maps-projects/", "/en/google-maps-projects/"].includes(path) ? `  <link rel="stylesheet" href="/assets/css/maps-exhibition.css?v=${version}">\n` : ""}${/^(\/en)?\/projects\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/project-gallery.css?v=${version}">\n` : ""}${/^(\/en)?\/(projects|products)\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/project-stories.css?v=${version}">\n` : ""}${/^(\/en)?\/(projects|products|google-maps-projects|work-evidence)\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/work-evidence.css?v=${version}">\n` : ""}${["/projects/", "/en/projects/"].includes(path) || /^(\/en)?\/products\//.test(path) || /^(\/en)?\/services\/crm-systems\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/crm-studio.css?v=${version}">\n` : ""}${["/services/", "/en/services/"].includes(path) ? `  <link rel="stylesheet" href="/assets/css/service-studio.css?v=${version}">\n` : ""}  <script src="/assets/js/analytics.js?v=${version}" defer></script>
+${["/projects/", "/en/projects/", "/google-maps-projects/", "/en/google-maps-projects/"].includes(path) ? `  <link rel="stylesheet" href="/assets/css/maps-exhibition.css?v=${mapsWorkAudit.reviewedAt}">\n` : ""}${/^(\/en)?\/projects\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/project-gallery.css?v=${version}">\n` : ""}${/^(\/en)?\/(projects|products)\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/project-stories.css?v=${version}">\n` : ""}${/^(\/en)?\/(projects|products|google-maps-projects|work-evidence)\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/work-evidence.css?v=${version}">\n` : ""}${["/projects/", "/en/projects/"].includes(path) || /^(\/en)?\/products\//.test(path) || /^(\/en)?\/services\/crm-systems\//.test(path) ? `  <link rel="stylesheet" href="/assets/css/crm-studio.css?v=${version}">\n` : ""}${["/services/", "/en/services/"].includes(path) ? `  <link rel="stylesheet" href="/assets/css/service-studio.css?v=${version}">\n` : ""}  <script src="/assets/js/analytics.js?v=${version}" defer></script>
 ${["/services/", "/en/services/"].includes(path) ? `  <script src="/assets/js/service-preview.js?v=${version}" defer></script>\n` : ""}
   <script type="application/ld+json">${safeJson({ "@context": "https://schema.org", "@graph": graph })}</script>
 </head>`;
@@ -887,9 +887,9 @@ function googleMapsProjectsPage(english = false) {
       item: {
         "@type": "CreativeWork", "@id": `${absolute(path)}#proof-${index + 1}`,
         name: item.title, creator: { "@id": `${site.url}/#person` },
-        about: item.category, citation: item.url, image: absolute(item.image),
+        about: item.category, citation: item.url, ...(item.image && { image: absolute(item.image) }),
         contentLocation: { "@type": "Place", name: item.location },
-        dateModified: item.identityReviewedAt || mapsWorkAudit.reviewedAt
+        dateModified: item.identityReviewedAt || item.accountReviewedAt || mapsWorkAudit.originalReview
       }
     }))
   };
@@ -904,12 +904,12 @@ ${english
   return page({
     title: english ? "Google Maps Work & Business Profile Stories | Eslam Elshikh" : "أعمال خرائط Google وحكايات الملفات | إسلام الشيخ",
     description: english
-      ? `Explore ${mapsProjects.length} public Google Business Profile projects by Eslam Elshikh, with genuine images, work stories, sector and area filters, and related website case studies.`
-      : `استعرض ${mapsProjects.length} ملفًا تجاريًا عامًا من أعمال إسلام الشيخ على خرائط Google، بصور حقيقية وحكايات عمل وتصفية حسب القطاع والمنطقة ودراسات للمواقع المرتبطة.`,
+      ? `Explore ${mapsProjects.length} examples of Google Maps work by Eslam Elshikh. Search by business, sector or area and explore related website case studies.`
+      : `استعرض ${mapsProjects.length} نموذجًا من أعمال إسلام الشيخ على خرائط Google. ابحث باسم النشاط أو القطاع أو المنطقة، واستكشف دراسات المواقع المرتبطة.`,
     path, active: "maps", body, lang: english ? "en" : "ar", modified: latestRevision(mapsWorkAudit.reviewedAt, portfolioEvidenceRevision, portfolioResultsRevision),
     image: mapsProjects[0].image, preloadImage: mapsProjects[0].image,
     stylesheets: [`/assets/css/google-growth.css?v=${version}`, ...portfolioStyles],
-    pageScripts: [`/assets/js/google-proof.js?v=${version}`],
+    pageScripts: [`/assets/js/google-proof.js?v=${mapsWorkAudit.reviewedAt}`],
     keywords: english ? ["Google Maps portfolio", "Business Profile work", "local SEO Saudi Arabia"] : ["أعمال خرائط جوجل", "توثيق ملف تجاري", "استعادة ملف جوجل", "السيو المحلي"],
     schema: [mapListSchema, breadcrumbSchema([
       { name: english ? "Home" : "الرئيسية", path: english ? "/en/" : "/" },
@@ -923,8 +923,8 @@ function workEvidencePage(english = false) {
   const path = `${english ? "/en" : ""}/work-evidence/`;
   const title = english ? "Latest Work & Business Profile Evidence | Eslam Elshikh" : "أحدث الأعمال وأدلة الملفات التجارية | إسلام الشيخ";
   const description = english ? "Reviewed deliveries for Kermez, Alya, Sama Scan, Tawod and Naqada, with actual interfaces, public links and a dated Business Profile record." : "أحدث أعمال كرمز وعليا وسما سكان وتعاود ونقادة، مع نطاق التنفيذ وصور فعلية وروابط مباشرة للمراجعة، وسجل مؤرخ لحالة 35 ملفًا تجاريًا.";
-  return page({ title, description, path, active: "projects", lang: english ? "en" : "ar", body: renderWorkEvidence({ english, esc, icon }), modified: publicWorkCreditsReviewedAt, pageScripts: [`/assets/js/work-evidence.js?v=${version}`],
-    schema: [{ "@type": "CollectionPage", "@id": `${absolute(path)}#evidence`, url: absolute(path), name: title, description, dateModified: publicWorkCreditsReviewedAt, creator: { "@id": `${site.url}/#person` } }, breadcrumbSchema([{ name: english ? "Home" : "الرئيسية", path: english ? "/en/" : "/" }, { name: english ? "Work" : "الأعمال", path: english ? "/en/projects/" : "/projects/" }, { name: english ? "Work evidence" : "أدلة الأعمال", path }])]
+  return page({ title, description, path, active: "projects", lang: english ? "en" : "ar", body: renderWorkEvidence({ english, esc, icon }), modified: latestRevision(publicWorkCreditsReviewedAt,projectAudit.registryUpdatedAt), pageScripts: [`/assets/js/work-evidence.js?v=${version}`],
+    schema: [{ "@type": "CollectionPage", "@id": `${absolute(path)}#evidence`, url: absolute(path), name: title, description, dateModified: latestRevision(publicWorkCreditsReviewedAt,projectAudit.registryUpdatedAt), creator: { "@id": `${site.url}/#person` } }, breadcrumbSchema([{ name: english ? "Home" : "الرئيسية", path: english ? "/en/" : "/" }, { name: english ? "Work" : "الأعمال", path: english ? "/en/projects/" : "/projects/" }, { name: english ? "Work evidence" : "أدلة الأعمال", path }])]
   });
 }
 
@@ -934,11 +934,11 @@ function projectsPage() {
     "@id": `${site.url}/projects/#project-list`,
     name: "مشروعات المواقع المنشورة للمهندس إسلام الشيخ",
     numberOfItems: webProjects.length,
-    itemListElement: webProjects.map((project, index) => ({
+    itemListElement: galleryProjects.map((project, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: project.title,
-      url: absolute(caseHref(caseStudies[index]))
+      url: absolute(caseHref(caseByUrl.get(project.liveUrl)))
     }))
   };
   const collectionSchema = {
@@ -1494,7 +1494,7 @@ function englishMapsWorkTeaser() {
 
 function englishProjectsPage() {
   const path = "/en/projects/";
-  const projectList = { "@type": "ItemList", "@id": `${absolute(path)}#project-list`, name: "Verified live web projects by Eslam Elshikh", numberOfItems: webProjects.length, itemListElement: webProjects.map((project, index) => ({ "@type": "ListItem", position: index + 1, name: caseStudies[index].englishName, url: absolute(caseHref(caseStudies[index], true)) })) };
+  const projectList = { "@type": "ItemList", "@id": `${absolute(path)}#project-list`, name: "Verified live web projects by Eslam Elshikh", numberOfItems: webProjects.length, itemListElement: galleryProjects.map((project, index) => ({ "@type": "ListItem", position: index + 1, name: caseByUrl.get(project.liveUrl).englishName, url: absolute(caseHref(caseByUrl.get(project.liveUrl), true)) })) };
   const collectionSchema = { "@type": "CollectionPage", "@id": `${absolute(path)}#collection`, url: absolute(path), name: "Web projects and case studies by Eslam Elshikh", description: `${projectAudit.listedProjects} web projects in the portfolio, with a dedicated case study for each project and public tours of independent products.`, creator: { "@id": `${site.url}/#person` }, mainEntity: { "@id": projectList["@id"] }, dateModified: latestRevision(projectAudit.registryUpdatedAt, crmStudioRevision, portfolioEvidenceRevision, portfolioResultsRevision) };
   const body = `${renderWorkHero({ english: true, esc, icon })}
 ${renderPortfolioResults({english: true, esc})}
@@ -1820,10 +1820,10 @@ async function build() {
     ...baseGraph("ar")[0]
   }, null, 2));
   await writeText("eslam-elshikh.vcf", renderContactCard(site));
-  await writeText("llms.txt", `# ${site.brandName}\n\n${site.description}\n\n## Verified public work\n- ${projectAudit.listedProjects} web project case studies, last updated ${projectAudit.registryUpdatedAt}. The earlier source inventory covered ${projectAudit.githubRepositories} GitHub repositories and ${projectAudit.vercelProjects} Vercel projects on ${projectAudit.sourceAuditedAt}: ${absolute("/projects/")}\n- ${mapsProjects.length} public Google Maps examples: ${absolute("/google-maps-projects/")}\n\n## Core services\n${services.map((service) => `- ${service.title}: ${absolute(`/services/${service.slug}/`)}`).join("\n")}\n\n## Key pages\n- Latest work and dated evidence: ${absolute("/work-evidence/")}\n- About: ${absolute("/about/")}\n- Google Maps Expert: ${absolute("/google-expert/")}\n- Free Google Business Profile audit: ${absolute("/google-business-profile-audit/")}\n- Google Maps work: ${absolute("/google-maps-projects/")}\n- Book a consultation: ${absolute("/book/")}\n- Google Ads management: ${absolute("/google-ads/")}\n- Local SEO in Riyadh: ${absolute("/local-seo/riyadh/")}\n- Contact: ${absolute("/contact/")}\n`);
+  await writeText("llms.txt", `# ${site.brandName}\n\n${site.description}\n\n## Verified public work\n- ${projectAudit.listedProjects} web project case studies, last updated ${projectAudit.registryUpdatedAt}. The source review covered ${projectAudit.githubRepositories} GitHub repositories and ${projectAudit.vercelProjects} Vercel projects on ${projectAudit.sourceAuditedAt}: ${absolute("/projects/")}\n- ${mapsProjects.length} Google Maps portfolio entries: ${absolute("/google-maps-projects/")}\n\n## Core services\n${services.map((service) => `- ${service.title}: ${absolute(`/services/${service.slug}/`)}`).join("\n")}\n\n## Key pages\n- Latest work and dated evidence: ${absolute("/work-evidence/")}\n- About: ${absolute("/about/")}\n- Google Maps Expert: ${absolute("/google-expert/")}\n- Free Google Business Profile audit: ${absolute("/google-business-profile-audit/")}\n- Google Maps work: ${absolute("/google-maps-projects/")}\n- Book a consultation: ${absolute("/book/")}\n- Google Ads management: ${absolute("/google-ads/")}\n- Local SEO in Riyadh: ${absolute("/local-seo/riyadh/")}\n- Contact: ${absolute("/contact/")}\n`);
   let fullReference = await readFile(join(root, "llms-full.txt"), "utf8");
   const workReference = `## أعمال تطوير الويب الموثقة
-يضم سجل الأعمال ${projectAudit.listedProjects} مشروع ويب مسجّلًا في معرض الأعمال. مصدر الأرقام: مراجعة ${projectAudit.githubRepositories} مستودعًا على GitHub و${projectAudit.vercelProjects} مشروعًا على Vercel بتاريخ ${projectAudit.sourceAuditedAt}، ثم أضيفت دراسات موثقة من المواقع المنشورة. آخر تحديث للمعرض بتاريخ ${projectAudit.registryUpdatedAt}. هذه تواريخ مراجعة السجل، وليست ادعاءً بفحص جميع الروابط اليوم.
+يضم سجل الأعمال ${projectAudit.listedProjects} مشروع ويب مسجّلًا في معرض الأعمال. اعتمد الحصر على مراجعة ${projectAudit.githubRepositories} مستودعًا على GitHub و${projectAudit.vercelProjects} مشروعًا على Vercel بتاريخ ${projectAudit.sourceAuditedAt}. تُحتسب النسخ المتعددة للمشروع مرة واحدة، وتبقى الواجهات المحفوظة ضمن سجل الأعمال.
 الرابط: ${absolute("/projects/")}
 أرشيف الأعمال: ${absolute("/projects/archive/")}
 منيو مقلية: ${absolute("/projects/maqliya/")}

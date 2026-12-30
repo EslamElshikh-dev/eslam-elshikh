@@ -1333,7 +1333,7 @@
     },
     {
       "key": "dar-albadie-abha-center.vercel.app",
-      "url": "https://dar-albadie-abha-center.vercel.app/",
+      "url": "https://dar-albadie-abha.vercel.app/",
       "title": {
         "ar": "مركز دار البديع للحجامة — أبها",
         "en": "Dar Al Badie Cupping Centre, Abha"
@@ -1351,7 +1351,7 @@
             "ar": "الموقع",
             "en": "Website"
           },
-          "url": "https://dar-albadie-abha-center.vercel.app/"
+          "url": "https://dar-albadie-abha.vercel.app/"
         }
       ]
     },
@@ -2198,13 +2198,6 @@
             "en": "Website"
           },
           "url": "https://almutamayiz-contracting-electricity.vercel.app/"
-        },
-        {
-          "label": {
-            "ar": "إصدار آخر للموقع",
-            "en": "Additional website edition"
-          },
-          "url": "https://electrician-almutamayiz.vercel.app/"
         }
       ]
     },
@@ -4029,13 +4022,6 @@
             "en": "Google Maps listing"
           },
           "url": "https://maps.google.com/maps?cid=9467171334533522220"
-        },
-        {
-          "label": {
-            "ar": "إصدار آخر للموقع",
-            "en": "Additional website edition"
-          },
-          "url": "https://kiyan-aluminum-glass.vercel.app/"
         }
       ]
     },

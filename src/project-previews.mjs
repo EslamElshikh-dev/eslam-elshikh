@@ -1,5 +1,8 @@
+import { decemberPreviews, reviewedPreview } from "./december-projects.mjs";
+
 // Public project interfaces. Original featured captures are retained.
 export const projectPreviews = {
+  ...decemberPreviews,
   "https://tawodco.com/": {
     "src": "/assets/projects/tawod.webp",
     "origin": "existing",
@@ -556,14 +559,8 @@ export const projectPreviews = {
     "captureUrl": "https://salehabdalahglass.com/",
     "capturedAt": "2026-10-04"
   },
-  "https://cotractorsa.com/": {
-    "src": "/assets/projects/gallery/project-96.webp",
-    "origin": "repository",
-    "captureUrl": "https://github.com/EslamElshikh-dev/najar-abu-yousef/blob/main/index.html",
-    "capturedAt": "2026-10-04",
-    "liveAvailable": false
-  }
-  ,"https://kermez-cafe.vercel.app/": {
+  "https://najjar-abu-yusuf.vercel.app/": reviewedPreview("najjar-abu-yusuf"),
+  "https://kermez-cafe.vercel.app/": {
     "src": "/assets/projects/kermez-home-20261007.webp",
     "origin": "live", "captureUrl": "https://kermez-cafe.vercel.app/", "capturedAt": "2026-10-07"
   },

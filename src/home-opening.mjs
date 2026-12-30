@@ -1,7 +1,8 @@
+import { portfolioStats } from './portfolio-stats.mjs';
 import { renderHomeSignature } from './home-signature.mjs';
 import { renderGooglePartnerSection } from './google-partner.mjs';
 
-export const homeOpeningRevision = '2026-12-11';
+export const homeOpeningRevision = '2026-12-30';
 
 function renderExpertiseRibbon({ english, esc, icon }) {
  const prefix = english ? '/en' : '';
@@ -25,7 +26,8 @@ function renderHomeJourney({ english, icon }) {
 export function renderHomeOpening({ english = false, site, button, profilePhoto, esc, icon }) {
  const prefix = english ? '/en' : '';
  const contactUrl = `${site.whatsapp}?text=${encodeURIComponent(english ? 'Hello Eng. Eslam, I would like to discuss a digital project.' : 'مرحبًا م. إسلام، أرغب في مناقشة مشروع تقني.')}`;
- const statLabels = english ? ['Issuer-linked professional credentials', 'Selected evidence-led case studies', 'Public Google Maps examples', 'Web projects in the work registry'] : site.stats.map(stat => stat.label);
+ const stats = portfolioStats(site);
+ const statLabels = english ? ['Issuer-linked professional credentials', 'Selected evidence-led case studies', 'Google Maps portfolio entries', 'Web projects in the work registry'] : stats.map(stat => stat.label);
  return `<section class="hero section-pad home-opening home-magic${english ? ' hero-en' : ''}" id="home-opening" data-home-opening>
   <div class="home-atmosphere" aria-hidden="true"><span class="home-orbit home-orbit-one"></span><span class="home-orbit home-orbit-two"></span><span class="home-orbit-point"></span></div>
   <div class="container hero-grid">
@@ -43,7 +45,7 @@ export function renderHomeOpening({ english = false, site, button, profilePhoto,
   <div class="container">
    ${renderGooglePartnerSection({ english })}
   </div>
-  <div class="container stats-bar reveal">${site.stats.map((stat, index) => `<a href="${prefix}${['/credentials/', '/credentials/#selected-evidence', '/google-maps-projects/', '/work-evidence/'][index]}"><strong dir="ltr">${esc(stat.value)}</strong><span>${esc(statLabels[index])}</span></a>`).join('')}</div>
-  <p class="container stats-note">${english ? 'Credentials link to issuer records. Project and Maps figures describe published portfolio entries, not unique clients or search-indexed pages.' : 'الشهادات مرتبطة بسجلات الجهات المانحة؛ وأرقام المواقع والخرائط تصف نماذج المعرض، وليست عدد عملاء مستقلين أو صفحات مفهرسة.'}</p>
+  <div class="container stats-bar reveal">${stats.map((stat, index) => `<a href="${prefix}${['/credentials/', '/credentials/#selected-evidence', '/google-maps-projects/', '/projects/#work-gallery'][index]}"><strong dir="ltr">${esc(stat.value)}</strong><span>${esc(statLabels[index])}</span></a>`).join('')}</div>
+  <p class="container stats-note">${english ? 'Each credential links to its issuer. The portfolio counts web projects and Maps profiles separately. One business may have several entries.' : 'لكل شهادة رابط تحقق من الجهة المانحة. يُحصى كل مشروع ويب وكل ملف خرائط على حدة، وقد يظهر للنشاط الواحد أكثر من عمل.'}</p>
  </section>${renderHomeJourney({ english, icon })}`;
 }

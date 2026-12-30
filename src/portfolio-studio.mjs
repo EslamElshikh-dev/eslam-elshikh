@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
-import work from "./portfolio-work.json" with { type: "json" };
+import work from "./portfolio-directory.mjs";
 import scope from "./portfolio-scope.json" with { type: "json" };
 import { caseStudies, caseByUrl, caseHref } from "./case-studies.mjs";
 import { mapsProjects, projects } from "./content.mjs";
 import { products } from "./products.mjs";
-import { webProjects } from "./web-projects.mjs";
+import { webProjects, projectAudit } from "./web-projects.mjs";
 import { portfolioEvidenceRevision, renderDirectoryEvidence, renderMarketSamples } from "./portfolio-results.mjs";
 
 // Link wording was reviewed separately from the dated public-evidence snapshot.
-export const portfolioRevision = [portfolioEvidenceRevision, "2026-12-07"].sort().at(-1);
+export const portfolioRevision = [portfolioEvidenceRevision, projectAudit.registryUpdatedAt].sort().at(-1);
 export const portfolioStylesRevision = "20261207.1";
 export const portfolioStyles = [`/assets/css/portfolio-studio.css?v=${portfolioStylesRevision}`];
 export const portfolioScripts = ["/assets/js/portfolio-studio.js?v=20261204.1"];

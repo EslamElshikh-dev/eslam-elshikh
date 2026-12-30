@@ -48,3 +48,28 @@
 @media(max-width:480px){.maps-gallery{grid-template-columns:1fr}.maps-project-actions{grid-template-columns:1.5fr 1fr}.maps-project-copy{padding:21px 20px 15px}.maps-project-copy h3{font-size:20px}.maps-project-meta{font-size:11px}.maps-project-scope{font-size:13px}.maps-project-actions .maps-action{font-size:13px;min-height:48px}.maps-results-line{gap:9px}.maps-results-line>span{font-size:9px}.maps-history li{font-size:11px;gap:14px}.maps-hero-actions{gap:15px}.maps-hero-actions .maps-action{font-size:13px}.maps-hero-text-link{font-size:12px}.maps-board-note{font-size:10px}.maps-teaser-film{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.maps-film-frame{flex:0 0 79%;aspect-ratio:1.4;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){.maps-action,.maps-project-card,.maps-project-visual img,.maps-story-image img,.maps-film-frame img{transition:none}}
 @media print{.maps-hero-board,.maps-collection-controls,.maps-sector-filters,.maps-detail-dialog,.maps-load-more{display:none!important}.maps-project-card{break-inside:avoid}.maps-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}[data-proof-card][hidden]{display:flex!important}}
+
+/* A labelled business card for records without a photograph or a website. */
+.maps-profile-mark {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 180px;
+  padding: 38px 14px;
+  color: #173d69;
+  background: radial-gradient(ellipse at 55% 25%, #f9fcff, #daebf9);
+  text-align: center;
+}
+.maps-profile-mark b { font-size: clamp(15px, 1.2vw, 20px); }
+.maps-profile-mark small { font-size: 13px; }
+.maps-profile-pin {
+  width: 30px;
+  height: 30px;
+  border: 8px solid #2764b5;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  margin-bottom: 7px;
+}
+.maps-detail-visual .maps-profile-mark { border-radius: 13px; min-height: 240px; }

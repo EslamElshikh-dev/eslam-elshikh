@@ -57,7 +57,8 @@
     }
     activeCard = card;
     content.replaceChildren(template.content.cloneNode(true));
-    content.querySelector('img').loading = 'eager';
+    const image = content.querySelector('img');
+    if (image) image.loading = 'eager';
     const pool = matching.includes(card) ? matching : cards;
     position.textContent = `${pool.indexOf(card) + 1} / ${pool.length}`;
     dialog.scrollTop = 0;
@@ -74,8 +75,9 @@
   }));
   closeButton.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     document.body.classList.remove('maps-dialog-open');
-    if (location.hash.startsWith('#map-')) history.replaceState(null, '', `${location.pathname}${location.search}${previousHash}`);
+    if (location.hash === `#map-${activeCard?.dataset.cid}`) history.replaceState(null, '', `${location.pathname}${location.search}${previousHash}`);
     if (opener?.isConnected && !opener.closest('[hidden]')) opener.focus({ preventScroll: true });
   });
   dialog.addEventListener('click', event => {

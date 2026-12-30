@@ -9,7 +9,7 @@ import { verifiedCaseResults } from "../src/verified-case-results.mjs";
 import { caseStudies, caseHref } from "../src/case-studies.mjs";
 import { mapsProjects } from "../src/content.mjs";
 import scope from "../src/portfolio-scope.json" with { type: "json" };
-import work from "../src/portfolio-work.json" with { type: "json" };
+import work from "../src/portfolio-directory.mjs";
 
 test("new canonical URLs are checked against the PR build without hiding invalid or existing live URLs", async () => {
   const origin = "https://www.eslam-elshikh.com";
@@ -155,3 +155,40 @@ for (const english of [false, true]) {
     }
   });
 }
+
+test("portfolio counters, gallery cards and public listings have one source", async () => {
+  const { site } = await import("../src/content.mjs");
+  const { professionalCredentials, selectedWorkSlugs } = await import("../src/professional-identity.mjs");
+  const { galleryProjects } = await import("../src/web-projects.mjs");
+  const { mapsArchive } = await import("../src/google-maps-work.mjs");
+  const totals = [professionalCredentials.length, selectedWorkSlugs.length, mapsProjects.length, caseStudies.length];
+  const { portfolioStats } = await import("../src/portfolio-stats.mjs");
+  assert.deepEqual(portfolioStats(site).map(stat => Number(stat.value)), totals);
+  const allCids = [...mapsProjects, ...mapsArchive].map(item => item.cid);
+  assert.equal(new Set(allCids).size, allCids.length);
+  assert.deepEqual(new Set(galleryProjects.map(item => item.liveUrl)), new Set(caseStudies.map(item => item.liveUrl)));
+  const urls = new Set(work.entries.flatMap(row => row.links.map(link => link.url)));
+  for (const study of caseStudies.filter(item => item.status === "published")) {
+    assert.ok(urls.has(study.liveUrl), study.slug);
+  }
+  for (const item of mapsProjects) {
+    assert.ok(urls.has(item.url), item.title);
+    assert.equal(new URL(item.url).searchParams.get("cid"), item.cid);
+    assert.ok(item.image || item.imageKind === "profile-card");
+  }
+  for (const prefix of ["dist/", "dist/en/"]) {
+    const load = path => readFile(prefix + path + "index.html", "utf8");
+    const [home, sites, maps] = await Promise.all([load(""), load("projects/"), load("google-maps-projects/")]);
+    const stats = home.match(/class="container stats-bar[^>]*>(.*?)<\/div>/s)?.[1] || "";
+    assert.deepEqual([...stats.matchAll(/<strong[^>]*>(\d+)<\/strong>/g)].map(match => Number(match[1])), totals);
+    assert.equal((sites.match(/ data-work-card /g) || []).length, caseStudies.length);
+    assert.equal((maps.match(/ data-proof-card /g) || []).length, mapsProjects.length);
+    const graph = JSON.parse(maps.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"];
+    const list = graph.find(item => item["@id"]?.endsWith("#proof-list"));
+    assert.equal(list.numberOfItems, mapsProjects.length);
+    for (const { item } of list.itemListElement) {
+      assert.ok(maps.includes('id="' + new URL(item["@id"]).hash.slice(1) + '"'));
+      assert.ok(!item.image?.includes("undefined"));
+    }
+  }
+});
