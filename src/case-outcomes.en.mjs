@@ -91,6 +91,6 @@ export const englishCaseOutcomes = {
   "aldomyati-llmobilya": "Al Domyati's furniture page connects cabinet, wardrobe and bedroom commissions to a direct enquiry. It gives the customer a starting point for describing the piece to be made.",
   "moblethamamt": "Bathroom refurbishment is the starting point for choosing ceramic, porcelain or other finishes. The service descriptions bring the room, surface and scope into the same enquiry.",
   "abu-hiba-garden-design": "Examples of garden landscaping, wall cladding and artificial grass help owners describe which outdoor surfaces they want changed when arranging a site discussion.",
-  "najar-abu-yousef": "The saved interface documents Abu Yousef's custom cabinets, wardrobes and children's bedrooms. The image link opens the archived design for inspection.",
+  "najar-abu-yousef": "Customers can select a cabinet example and specify which piece they would like Abu Yousef to build for their space.",
   "kermez-cafe": "Open a menu item to see its photograph and price, or follow the booking form to a prepared WhatsApp enquiry. The separate operations tour shows staff workflows with demonstration data."
 };

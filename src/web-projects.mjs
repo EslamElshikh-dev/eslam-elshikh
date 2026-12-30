@@ -1,13 +1,6 @@
-const github = (repo) => `https://github.com/EslamElshikh-dev/${repo}`;
+import { decemberProjects, registryReview } from "./december-projects.mjs";
 
-export const projectAudit = {
-  githubRepositories: 100,
-  vercelProjects: 64,
-  listedProjects: 99,
-  sourceAuditedAt: "2026-10-04",
-  auditedAt: "2026-10-07",
-  registryUpdatedAt: "2026-12-03"
-};
+const github = (repo) => `https://github.com/EslamElshikh-dev/${repo}`;
 
 export const webProjects = [
   { title: "شركة تعاود للمقاولات العامة", sector: "المقاولات والتشطيبات", liveUrl: "https://tawodco.com/", sourceUrl: github("tawod") },
@@ -105,12 +98,25 @@ export const webProjects = [
   { title: "الدمياطي للموبيليا", sector: "النجارة والديكور", liveUrl: "https://eslamelshikh-dev.github.io/Aldomyati_llmobilya/", sourceUrl: github("Aldomyati_llmobilya") },
   { title: "مبلط حمامات بالرياض — سيراميك وبورسلان ورخام", sector: "المقاولات والتشطيبات", liveUrl: "https://eslamelshikh-dev.github.io/MOBLETHamamt/", sourceUrl: github("MOBLETHamamt") },
   { title: "أبو هيبة لتنسيق الحدائق", sector: "الحدائق والمناسبات", liveUrl: "https://eslamelshikh-dev.github.io/abu-hiba-garden-design/", sourceUrl: github("abu-hiba-garden-design") },
-  { title: "أبو يوسف للنجارة", sector: "النجارة والديكور", liveUrl: "https://cotractorsa.com/", sourceUrl: github("najar-abu-yousef") },
+  { title: "أبو يوسف للنجارة", sector: "النجارة والديكور", liveUrl: "https://najjar-abu-yusuf.vercel.app/", sourceUrl: github("najar-abu-yousef") },
   { title: "كرمز كافيه", sector: "التجارة والخدمات الغذائية", liveUrl: "https://kermez-cafe.vercel.app/", sourceUrl: github("kermez-cafe") },
   { title: "مقلية للحلويات", sector: "التجارة والخدمات الغذائية", liveUrl: "https://maqliya.vercel.app/" },
-  { title: "ياسر عبدالحكيم للتصوير وصناعة المحتوى", sector: "الصحة والخدمات المهنية", liveUrl: "https://yasser-abdelhakeem.vercel.app/" }
+  { title: "ياسر عبدالحكيم للتصوير وصناعة المحتوى", sector: "الصحة والخدمات المهنية", liveUrl: "https://yasser-abdelhakeem.vercel.app/" },
+  ...decemberProjects
 ];
 
-if (webProjects.length !== projectAudit.listedProjects) {
-  throw new Error(`Web project audit mismatch: expected ${projectAudit.listedProjects}, received ${webProjects.length}`);
+if (new Set(webProjects.map(project => project.liveUrl)).size !== webProjects.length) {
+  throw new Error("Duplicate website in the portfolio");
 }
+
+// The gallery can lead with recent additions without renumbering case routes.
+export const galleryProjects = [...decemberProjects, ...webProjects.slice(0, -decemberProjects.length)];
+
+export const projectAudit = {
+  githubRepositories: 119,
+  vercelProjects: 133,
+  listedProjects: webProjects.length,
+  sourceAuditedAt: registryReview,
+  auditedAt: "2026-10-07", // Original case studies without a later individual review
+  registryUpdatedAt: registryReview
+};

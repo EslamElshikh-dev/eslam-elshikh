@@ -1,5 +1,8 @@
+import { decemberStudies } from "./december-projects.mjs";
+
 // Public journeys reviewed on the client sites. The date records the review.
 export const publishedCaseStudies = {
+  ...decemberStudies,
   "https://abu-ghaith-haddad-riyadh.vercel.app/": {
     reviewedAt: "2026-12-04",
     focus: "صفحات لخدمات الحدادة والساندوتش بانل في الرياض تساعد العميل على تحديد نطاق الطلب من موقعه ومقاسه.",

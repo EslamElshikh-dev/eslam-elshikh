@@ -1,14 +1,8 @@
 // Public portfolio evidence. Private correspondence and account identifiers are deliberately excluded.
 import { accountReviewByCid, accountReviewDate } from "./account-review.mjs";
 
-export const mapsWorkAudit = {
-  "reviewedAt": "2026-10-07",
-  "newProfiles": 15,
-  "historicalRecords": 78,
-  "publicRecords": 74,
-  "addedSinceAudit": 1,
-  "archivedRecords": 4
-};
+import { decemberProfiles } from "./december-profiles.mjs";
+import { registryReview } from "./december-projects.mjs";
 
 export const mapsProjects = [
   {
@@ -1575,6 +1569,7 @@ mapsProjects.push({
   identityReviewedAt: "2026-12-04"
 });
 for (const item of mapsProjects) {
+  item.recentAddition = false;
   const reviewed = accountReviewByCid.get(item.cid);
   if (reviewed) Object.assign(item, { reviewState: reviewed.state, accountReviewedAt: accountReviewDate });
 }
@@ -1611,3 +1606,32 @@ export const mapsArchive = [
     "url": "https://maps.google.com/maps?cid=16107886293873683899"
   }
 ];
+
+
+// Keep old fragment identifiers stable, including the separate historical archive.
+mapsProjects.push(...decemberProfiles);
+const cids = [...mapsProjects, ...mapsArchive].map(item => item.cid);
+if (new Set(cids).size !== cids.length || cids.some(cid => !/^\d+$/.test(cid))) {
+  throw new Error("Duplicate or invalid Maps CID in the portfolio");
+}
+export const mapsWorkAudit = {
+  reviewedAt: registryReview,
+  originalReview: accountReviewDate,
+  // Business totals only, excluding the owner's personal listing.
+  businessReview: { date: registryReview, reviewed: 95, verified: 77 },
+  newProfiles: decemberProfiles.length,
+  publicRecords: mapsProjects.length,
+  archivedRecords: mapsArchive.length
+};
+
+export const categoryEn = {
+  'نجارة وديكور خشبي': 'Carpentry & interiors', 'ألمنيوم وزجاج': 'Aluminium & glass',
+  'مقاولات وتشطيبات': 'Contracting', 'سباكة وكهرباء': 'Plumbing & electrical',
+  'تجارة وخدمات': 'Trade & services', 'تبريد وتكييف': 'Air conditioning',
+  'ديكور وتشطيبات': 'Interior finishing', 'دهانات وتشطيبات': 'Painting',
+  'أنظمة أمنية ومراقبة': 'Security systems', 'رعاية صحية': 'Healthcare',
+  'مطاعم وضيافة': 'Hospitality', 'زهور وهدايا': 'Flowers & gifts',
+  'ديكورات جبسية': 'Gypsum interiors', 'بلاط وسيراميك': 'Tiles & ceramics',
+  'حدادة وأبواب': 'Metalwork & doors', 'مشاتل وحدائق': 'Nurseries & gardens',
+  'شبكات واتصالات': 'Networks & telecom', 'صيانة وتشغيل': 'Maintenance & operations'
+};
