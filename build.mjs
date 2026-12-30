@@ -1,5 +1,5 @@
 import { renderHomeOpening, homeOpeningRevision } from "./src/home-opening.mjs";
-import { renderGooglePartnerBadge, googlePartnerBadgeRevision } from "./src/google-partner.mjs";
+import { renderGooglePartnerBadge, renderGooglePartnerNotice, googlePartnerBadgeRevision } from "./src/google-partner.mjs";
 import { renderHomeSections, homeSectionsRevision } from "./src/home-sections.mjs";
 import { renderSeoOffers, seoOfferRevision, seoOfferStylesheet } from "./src/seo-offers.mjs";
 import { renderServiceCard, renderServiceIntro, orderedServices, serviceStudioRevision } from "./src/service-studio.mjs";
@@ -441,7 +441,8 @@ function page({ title, description, path, active = "", body, schema = [], lang =
   const scripts = isHome ? [...pageScripts, `/assets/js/home-magic.js?v=${homeAssetVersion}`] : pageScripts;
   const identitySurface = ["/about/", "/en/about/", "/credentials/", "/en/credentials/", "/media-kit/", "/en/media-kit/"].includes(path) || /^(\/en)?\/notes\//.test(path) || /^(\/en)?\/projects\/naqada-directory\/$/.test(path);
   if (["/", "/en/", "/google-ads/", "/en/google-ads/", "/credentials/", "/en/credentials/"].includes(path)) {
-    stylesheets = [...stylesheets, "/assets/css/google-partner.css?v=20261202.2"];
+    stylesheets = [...stylesheets, `/assets/css/google-partner.css?v=${googlePartnerBadgeRevision}`];
+    scripts.push(`/assets/js/google-partner.js?v=${googlePartnerBadgeRevision}`);
     modified = latestRevision(modified, googlePartnerBadgeRevision);
   }
   if (identitySurface) {
@@ -547,7 +548,7 @@ function finalCta(title = "لنحوّل فكرتك أو مشكلتك إلى خط
 function innerHero({ eyebrowText, title, lead, path, crumbs = [], aside, afterLead = "", partnerBadge = "", className = "", language = "ar" }) {
   const isEnglish = language === "en";
   const breadcrumb = [{ name: isEnglish ? "Home" : "الرئيسية", path: isEnglish ? "/en/" : "/" }, ...crumbs];
-  return `<section class="inner-hero${className ? ` ${esc(className)}` : ""}"><div class="container"><nav class="breadcrumbs" aria-label="${isEnglish ? "Breadcrumb" : "مسار الصفحة"}">${breadcrumb.map((item, index) => `${index ? icon("chevron") : ""}<a href="${item.path}"${index === breadcrumb.length - 1 ? ' aria-current="page"' : ""}>${esc(item.name)}</a>`).join("")}</nav><div class="inner-hero-grid${partnerBadge ? " partner-hero-layout" : ""}"><div class="inner-hero-copy reveal">${eyebrow(eyebrowText)}<h1>${title}</h1><p>${esc(lead)}</p>${afterLead}</div>${partnerBadge ? `<div class="partner-hero-side">${partnerBadge}${aside ? `<div class="inner-hero-aside reveal">${aside}</div>` : ""}</div>` : aside ? `<div class="inner-hero-aside reveal">${aside}</div>` : ""}</div></div></section>`;
+  return `<section class="inner-hero${className ? ` ${esc(className)}` : ""}"><div class="container"><nav class="breadcrumbs" aria-label="${isEnglish ? "Breadcrumb" : "مسار الصفحة"}">${breadcrumb.map((item, index) => `${index ? icon("chevron") : ""}<a href="${item.path}"${index === breadcrumb.length - 1 ? ' aria-current="page"' : ""}>${esc(item.name)}</a>`).join("")}</nav><div class="inner-hero-grid${partnerBadge ? " partner-hero-layout" : ""}"><div class="inner-hero-copy reveal">${eyebrow(eyebrowText)}<h1>${title}</h1><p>${esc(lead)}</p>${afterLead}</div>${partnerBadge ? `<div class="partner-hero-side">${partnerBadge}${aside ? `<div class="inner-hero-aside reveal">${aside}</div>` : ""}</div>${renderGooglePartnerNotice(isEnglish)}` : aside ? `<div class="inner-hero-aside reveal">${aside}</div>` : ""}</div></div></section>`;
 }
 
 function businessMapSection(language = "ar") {

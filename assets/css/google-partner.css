@@ -34,20 +34,81 @@
   border-radius: 12px;
 }
 
-.google-partner-seo-notice {
-  margin: 0;
-  padding-inline-start: .8rem;
-  border-inline-start: 2px solid var(--line-strong);
+.google-partner-note {
+  grid-area: notice;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: 0;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: .625rem;
   color: var(--text-soft);
-  font-size: .9375rem;
-  line-height: 1.75;
+  font-size: .875rem;
+  line-height: 1.85;
+}
+.google-partner-seo-notice {
+  min-width: 0;
+  margin: 0;
   text-align: start;
+  text-wrap: pretty;
+  transition-property: none;
+}
+.google-partner-note:not(.is-compact) { flex-direction: column; gap: 0; }
+.google-partner-note__toggle {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 .25rem;
+  background: transparent;
+  color: var(--primary);
+  font-size: .75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.google-partner-note__toggle::after {
+  content: "";
+  display: inline-block;
+  width: .42rem;
+  height: .42rem;
+  margin-inline-start: .5rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(.12rem) rotate(225deg);
+}
+.google-partner-note__toggle[aria-expanded="false"]::after {
+  transform: translateY(-.12rem) rotate(45deg);
+}
+.google-partner-note__toggle[aria-expanded="false"] span:last-child,
+.google-partner-note__toggle[aria-expanded="true"] span:first-child { display: none; }
+.folio-ribbon .google-partner-note {
+  --line: #cbd5cc;
+  --primary: #0b6058;
+  color: #2d4e49;
+  padding-block: .5rem;
+}
+@media screen {
+  .google-partner-note.is-compact .google-partner-seo-notice {
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    font-size: .75rem;
+  }
+  .google-partner-note.is-compact:has(button:not([hidden])) .google-partner-seo-notice {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent);
+    padding-inline-end: 1rem;
+  }
+  .google-partner-note.is-compact[dir="rtl"]:has(button:not([hidden])) .google-partner-seo-notice {
+    mask-image: linear-gradient(to left, #000 calc(100% - 1rem), transparent);
+  }
+}
+@media print {
+  .google-partner-note__toggle { display: none; }
 }
 
 .google-partner-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 25%);
-  grid-template-areas: "heading badge" "details badge" "notice badge";
+  grid-template-areas: "heading badge" "details badge" "notice notice";
   align-items: center;
   gap: .8rem clamp(1rem, 3vw, 2rem);
   margin-block: clamp(1.65rem, 4vw, 3.1rem);
@@ -60,7 +121,7 @@
 
 [dir="ltr"] .google-partner-panel {
   grid-template-columns: minmax(15rem, 25%) minmax(0, 1fr);
-  grid-template-areas: "badge heading" "badge details" "badge notice";
+  grid-template-areas: "badge heading" "badge details" "notice notice";
 }
 
 .google-partner-panel__heading { grid-area: heading; min-width: 0; }
@@ -112,13 +173,6 @@
   outline: 2px solid var(--home-accent, var(--primary));
   outline-offset: 3px;
 }
-.google-partner-panel > .google-partner-seo-notice {
-  grid-area: notice;
-  padding: .65rem 0 0;
-  border-inline-start: 0;
-  border-top: 1px solid var(--line);
-  font-size: .875rem;
-}
 .google-partner-badge--panel {
   --partner-badge-width: 112px;
   --partner-clear-space: calc(var(--partner-badge-width) / 2);
@@ -128,8 +182,9 @@
 
 /* Keep the original badge beside the opening copy, in the physical left column. */
 .inner-hero-grid.partner-hero-layout {
-  grid-template-areas: "copy proof";
+  grid-template-areas: "copy proof" "notice notice";
   align-items: start;
+  row-gap: 1rem;
 }
 
 .partner-hero-layout > .inner-hero-copy { grid-area: copy; }
@@ -143,7 +198,7 @@
 }
 .partner-hero-side > .inner-hero-aside { width: 100%; }
 [dir="ltr"] .inner-hero-grid.partner-hero-layout {
-  grid-template-areas: "proof copy";
+  grid-template-areas: "proof copy" "notice notice";
   grid-template-columns: minmax(280px, .38fr) minmax(0, 1fr);
 }
 
@@ -164,7 +219,7 @@
   .inner-hero-grid.partner-hero-layout,
   [dir="ltr"] .inner-hero-grid.partner-hero-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "copy" "proof" "aside";
+    grid-template-areas: "copy" "proof" "notice" "aside";
     gap: 1rem;
   }
   .partner-hero-side { display: contents; }

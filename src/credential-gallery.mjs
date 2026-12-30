@@ -1,4 +1,4 @@
-import { renderGooglePartnerBadge } from "./google-partner.mjs";
+import { renderGooglePartnerBadge, renderGooglePartnerNotice } from "./google-partner.mjs";
 
 const communities = [
   ["pin", "Google Maps Platform Innovators"],
@@ -100,7 +100,9 @@ export function renderCredentialGallery({ credentials, contributions, work, ...o
         <nav class="folio-chapters" aria-label="${t("أقسام الصفحة", "On this page")}">
           ${sections.map(([id, glyph, name]) => `<a href="#${id}">${icon(glyph)}${name}</a>`).join("")}
         </nav>
-      </div></div>
+      </div>
+      <div class="folio-wrap">${renderGooglePartnerNotice(english)}</div>
+      </div>
     </section>
 
     <section class="folio-archive" id="certifications" aria-labelledby="folio-cert-title"><div class="folio-wrap">
