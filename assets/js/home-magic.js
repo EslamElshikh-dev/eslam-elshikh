@@ -28,36 +28,42 @@
   document.addEventListener('visibilitychange', onVisibility);
   onVisibility();
 
-  const links = [...root.querySelectorAll('[data-home-section]')];
-  const targets = links.map(link => ({ link, section: document.getElementById(link.dataset.homeSection) })).filter(item => item.section);
+  const nav = root.querySelector('[data-home-journey]');
+  const targets = [...root.querySelectorAll('[data-home-section]')]
+    .map(link => ({ link, section: document.getElementById(link.dataset.homeSection) }))
+    .filter(item => item.section);
   let scheduled = false;
+  let current = null;
+  let threshold = 0;
   const updateLocation = () => {
     scheduled = false;
-    const nav = root.querySelector('[data-home-journey]');
-    const navTop = nav ? Number.parseFloat(getComputedStyle(nav).top) || 90 : 90;
-    const threshold = navTop + (nav?.offsetHeight || 60) + 48;
-    if (nav) {
-      const length = Math.max(1, root.offsetHeight - window.innerHeight);
-      const progress = Math.min(100, Math.max(0, -root.getBoundingClientRect().top / length * 100));
-      nav.style.setProperty('--home-progress', `${progress.toFixed(2)}%`);
-    }
     let selected = null;
     let nearestTop = -Infinity;
     for (const item of targets) {
       const top = item.section.getBoundingClientRect().top;
-      if (top <= threshold && top > nearestTop) { selected = item; nearestTop = top; }
+      if (top <= threshold && top > nearestTop) { selected = item.link; nearestTop = top; }
     }
-    targets.forEach(item => {
-      if (item === selected) item.link.setAttribute('aria-current', 'location');
-      else item.link.removeAttribute('aria-current');
-    });
+    if (selected === current) return;
+    current?.removeAttribute('aria-current');
+    current = selected;
+    current?.setAttribute('aria-current', 'location');
   };
   const scheduleLocation = () => {
     if (!scheduled) { scheduled = true; requestAnimationFrame(updateLocation); }
   };
-  window.addEventListener('scroll', scheduleLocation, { passive: true });
-  window.addEventListener('resize', scheduleLocation, { passive: true });
-  updateLocation();
+  if (nav) {
+    const measureNav = () => {
+      const height = nav.offsetHeight;
+      threshold = (Number.parseFloat(getComputedStyle(nav).top) || 0) + height + 48;
+      root.style.setProperty('--journey-size', `${height}px`);
+      scheduleLocation();
+    };
+    window.addEventListener('scroll', scheduleLocation, { passive: true });
+    window.addEventListener('resize', measureNav, { passive: true });
+    window.addEventListener('pageshow', measureNav);
+    if ('ResizeObserver' in window) new ResizeObserver(measureNav).observe(nav);
+    measureNav();
+  }
 
   // Each lens works with mouse, touch and a direction-aware keyboard.
   // Without JavaScript all server-rendered panels remain available.

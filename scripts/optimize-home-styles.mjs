@@ -6,6 +6,8 @@ import { transform } from 'esbuild';
 // Bundle only the two home pages, in their final cascade order. Other templates
 // retain their existing stylesheets. Relative asset URLs stay in assets/css/.
 const directory = resolve(process.argv[2] || 'dist');
+const script = await readFile(resolve(directory, 'assets/js/home-magic.js'));
+const scriptVersion = createHash('sha256').update(script).digest('hex').slice(0, 12);
 for (const route of ['index.html', 'en/index.html']) {
   const file = resolve(directory, route);
   let html = await readFile(file, 'utf8');
@@ -24,6 +26,7 @@ for (const route of ['index.html', 'en/index.html']) {
   const asset = `/assets/css/home-${digest}.css`;
   await writeFile(resolve(directory, `.${asset}`), code);
   html = html.replace(links[0][0], `<link rel="stylesheet" href="${asset}">`);
+  html = html.replace(/src="\/assets\/js\/home-magic\.js(?:\?[^"]*)?"/, `src="/assets/js/home-magic.js?v=${scriptVersion}"`);
   for (const [tag] of links.slice(1)) html = html.replace(tag, '');
   await writeFile(file, html);
   const before = Buffer.byteLength(sources.join('\n'));

@@ -6,6 +6,27 @@ import { responsiveImages } from '../src/responsive-images.mjs';
 import { readImageMetadata } from './lib/image-metadata.mjs';
 
 for (const route of ['index.html', 'en/index.html']) {
+  test(`${route}: the four totals and the section bar have working, localized destinations`, async () => {
+    const html = await readFile(join('dist', route), 'utf8');
+    const prefix = route.startsWith('en/') ? '/en' : '';
+    assert.ok(html.includes('id="partner-seo-notice"'));
+    assert.ok(!/stats-note|لكل شهادة رابط تحقق|Each credential links to its issuer/.test(html));
+    const stats = html.split('id="portfolio-stats"')[1].split('</div>')[0];
+    const links = [...stats.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(links, ['/credentials/', '/credentials/#selected-evidence', '/google-maps-projects/', '/projects/#work-gallery'].map(path => prefix + path));
+    for (const link of links) {
+      const [path, fragment] = link.split('#');
+      const destination = await readFile(join('dist', path, 'index.html'), 'utf8');
+      if (fragment) assert.ok(destination.includes(`id="${fragment}"`), link);
+    }
+    const nav = html.split('data-home-journey')[1].split('</nav>')[0];
+    assert.ok(nav.includes('href="#portfolio-stats"'));
+    const sections = [...nav.matchAll(/href="#([^"]+)" data-home-section="\1"/g)].map(match => match[1]);
+    assert.equal(new Set(sections).size, 5);
+    for (const id of ['home-opening', ...sections]) assert.ok(html.includes(`id="${id}"`), id);
+    assert.ok(nav.includes(`href="${prefix}/book/"`));
+  });
+
   test(`${route}: the opening keeps its identity, work preview and two clear actions`, async () => {
     const html = await readFile(join('dist', route), 'utf8');
     const opening = html.split('<div class="hero-copy reveal">')[1].split('data-home-ticker')[0];
@@ -34,6 +55,7 @@ for (const route of ['index.html', 'en/index.html']) {
     const sheets = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)];
     assert.equal(sheets.length, 1);
     assert.match(sheets[0][1], /^\/assets\/css\/home-[a-f0-9]{12}\.css$/);
+    assert.ok(/src="\/assets\/js\/home-magic\.js\?v=[a-f0-9]{12}"/.test(html));
     const css = await readFile(join('dist', sheets[0][1]), 'utf8');
     for (const selector of ['.site-header', '.mobile-menu', '.home-signature', '.signature-tabs', '.floating-action']) {
       assert.ok(css.includes(selector), selector);
