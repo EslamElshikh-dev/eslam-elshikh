@@ -247,7 +247,9 @@
 .home-work-section :is(a, button, summary, .work-viewer-body):focus-visible { outline: 3px solid var(--home-accent); outline-offset: 3px; }
 .home-work-section .home-work-art:focus-visible { outline-offset: -4px; }
 [dir="rtl"] .home-work-section a > .icon { rotate: 180deg; }
-.home-work-explorer > .home-tabs, .home-work-panels > [data-home-panel] { scroll-margin-top: calc(var(--journey-size, 4.25rem) + .85rem); }
+.home-work-explorer > .home-tabs, .home-work-explorer > .home-tabs > button, .home-work-panels > [data-home-panel] { scroll-margin-top: calc(var(--journey-size, 4.25rem) + .85rem); }
+/* Some engines restore the panel fragment after page load. Leave its tab strip visible. */
+.home-tabs-ready .home-work-panels > [data-home-panel] { scroll-margin-top: calc(var(--journey-size, 4.25rem) + 6rem); }
 .home-work-explorer > .home-tabs:not([hidden]) {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 46rem; margin-bottom: clamp(1.25rem, 2vw, 1.8rem); gap: .28rem; padding: .35rem;
