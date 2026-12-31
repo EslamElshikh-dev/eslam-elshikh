@@ -904,7 +904,7 @@ body:has([data-home-crafted]) .site-footer { border-top: 1px solid var(--line-st
 :root:has([data-home-crafted]) .footer-intro .brand-copy small { white-space: normal; }
 :root:has([data-home-crafted]) .site-header { container: home-header / inline-size; }
 @media (min-width: 901px) {
-  @container home-header (max-width: 66rem) {
+  @container home-header (max-width: 72rem) {
     .site-header .desktop-nav, .site-header .brand-copy small { display: none; }
     .site-header .menu-toggle { display: grid; }
     .site-header .header-tools { margin-inline-start: auto; }
