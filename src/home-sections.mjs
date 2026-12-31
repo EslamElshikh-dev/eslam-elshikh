@@ -32,11 +32,97 @@ const servicePaths = [
 ];
 
 const stages = [
- { key: 'discover', glyph: 'target', label: ['نفهم', 'Understand'], title: ['نُحوّل الطموح إلى هدف واضح.', 'Turn ambition into a clear goal.'], text: ['أفهم نشاطك والمستخدم وطريقة العمل الحالية، ثم نحدد ما يحتاج إلى بناء أو تحسين؛ قبل اختيار الشكل أو التقنية.', 'I review your business, users and current workflow, then we define what needs building or improving before choosing a design or technology.'], output: ['نقطة بداية يمكن الاتفاق عليها', 'A starting point we can agree on'], items: [['هدف المشروع ومستخدمه', 'The project goal and its users'], ['النطاق والأولويات والاعتماديات', 'Scope, priorities and dependencies'], ['المخرجات ومعايير قبولها', 'Deliverables and acceptance criteria']] },
- { key: 'design', glyph: 'layers', label: ['نصمّم', 'Design'], title: ['كل تفصيل، يخدم قرارًا.', 'Give every detail a purpose.'], text: ['أرتّب المحتوى والمسارات، وأصمّم واجهة تحمل هوية نشاطك. نراجع رحلة المستخدم والصلاحيات وربط البيانات معًا.', 'I structure content and journeys, then design an interface with your identity. We review user paths, access and data connections together.'], output: ['تجربة تُراجع قبل اكتمال البناء', 'An experience to review before the build is complete'], items: [['هيكل الصفحات أو مسار العمل', 'Page structure or workflow'], ['الهوية وتجربة الاستخدام', 'Identity and user experience'], ['البنية والتكاملات والصلاحيات', 'Architecture, integrations and permissions']] },
- { key: 'build', glyph: 'code', label: ['نبني', 'Build'], title: ['من الفكرة، إلى شيء يمكنك تجربته.', 'From the idea to something you can try.'], text: ['أبرمج وأطوّر من الصفر على مراحل يمكن مراجعتها، مع ربط المكونات واختبار المسارات وتوثيق ما يحتاجه التشغيل.', 'I develop from scratch in reviewable stages, connect the components, test the journeys and document what operations need.'], output: ['نسخة قابلة للتجربة والمراجعة', 'A working version to try and review'], items: [['تطوير وربط المكونات', 'Development and integration'], ['مراجعة الاستخدام والاستجابة والأمان', 'Usability, responsive and security review'], ['ملاحظات واضحة وقرارات موثقة', 'Clear feedback and documented decisions']] },
- { key: 'launch', glyph: 'chart', label: ['نطلق ونحسّن', 'Launch & improve'], title: ['الإطلاق بداية التشغيل.', 'Launch is the start of operations.'], text: ['نراجع جاهزية النشر والروابط وطرق التواصل، ونرتّب التسليم والقياس. تتحدد المتابعة والتحسين حسب نطاق المشروع المتفق عليه.', 'We review release readiness, links and contact paths, then organize handover and measurement. Follow-up and improvement are defined by the agreed scope.'], output: ['تسليم واضح وخطوة تالية مفهومة', 'A clear handover and next step'], items: [['فحص الجاهزية والنشر', 'Readiness review and release'], ['دليل الاستخدام وبيانات الوصول', 'Usage guide and access handover'], ['المؤشرات وفرص التحسين', 'Measurement and improvement opportunities']] }
+ {
+  key: 'discover',
+  label: ['الهدف', 'Define'],
+  title: ['ما الذي تريد من عميلك أن يفعله؟', 'What should customers be able to do?'],
+  text: ['نراجع كيف يصل إليك العميل اليوم وأين يتعطّل. نختار معًا أول مشكلة تستحق الحل، ونتفق على طريقة قياس التحسّن.', 'We find where customers get stuck, choose the first problem to solve and agree on how to measure progress.'],
+  output: ['ملخّص يحدّد الهدف ونطاق العمل وأولويات التنفيذ.', 'A brief covering the goal, scope and priorities.'],
+  example: ['يحتاج فريق التسعير إلى معرفة نوع المشروع وموقعه من أول تواصل.', 'The team needs the project type and location to prepare a quote.']
+ },
+ {
+  key: 'design',
+  label: ['التصميم', 'Design'],
+  title: ['كيف يصل العميل إلى هدفه؟', 'How will customers find their way?'],
+  text: ['أرتّب المحتوى وأصمّم الشاشات بهوية نشاطك. نراجع كل خطوة معًا ونحذف ما يعطّل إتمام الطلب.', 'I design screens that reflect your brand. We review the path from first visit to final request and simplify it together.'],
+  output: ['تصوّر للواجهات يوضّح ترتيب المحتوى وخطوات الاستخدام.', 'A preview of the screens and how they connect.'],
+  example: ['ينتقل العميل من صفحة الخدمة إلى نموذج قصير يختار فيه نوع المشروع ويحدّد موقعه.', 'A service page leads to a short form for the project type and location.']
+ },
+ {
+  key: 'build',
+  label: ['التنفيذ', 'Build'],
+  title: ['جرّب المشروع كما سيستخدمه عميلك.', 'Try it as your customer would.'],
+  text: ['أبرمج الواجهات وأربطها بالأنظمة المتفق عليها. تجرّب النسخة على أجهزتك، وأطبّق ملاحظاتك وأختبر التعديلات.', 'I build and connect the screens. You try them on your devices, then I make and test the changes we agree on.'],
+  output: ['نسخة تجريبية تختبر فيها الخطوات كاملة قبل الإطلاق.', 'A working preview you can test from start to finish.'],
+  example: ['نرسل طلبًا تجريبيًا من الجوال ونتأكد من ظهور رسالة التأكيد ووصول التفاصيل إلى الفريق.', 'We test on a phone and check both the confirmation and what the team receives.']
+ },
+ {
+  key: 'launch',
+  label: ['الإطلاق', 'Launch'],
+  title: ['كيف يدير فريقك المشروع بعد الإطلاق؟', 'What happens after launch?'],
+  text: ['بعد اعتمادك، أطلق المشروع وأشرح لفريقك طريقة استخدامه. نحدّد مؤشرات الأداء والمتابعة حسب نطاق العمل.', 'After your approval, I launch the project, walk your team through it and explain which metrics and follow-up tasks we agreed on.'],
+  output: ['المشروع المنشور ودليل الاستخدام وصلاحيات الإدارة المتفق عليها.', 'The live project, a guide and access for your team.'],
+  example: ['نراجع عدد الطلبات المكتملة وأين يتوقّف الزوّار، ثم نحدّد أول خطوة تحتاج إلى تحسين.', 'We check completions and drop-offs to decide what to improve first.']
+ }
 ];
+
+// The same quote request, illustrated at each stage without customer data.
+const stageArt = {
+ discover: `
+  <g transform="rotate(-7 122 75)">
+   <rect x="65" y="21" width="120" height="110" rx="13" fill="#99bfff" opacity=".32"/>
+   <rect x="73" y="15" width="120" height="110" rx="13" fill="#f2f7ff"/>
+   <circle cx="96" cy="39" r="8" fill="#3775d6"/><path d="M93 39l2 2 4-5" stroke="white"/>
+   <path d="M114 39h47M91 63h72M91 77h57M91 91h40" stroke="#5779aa" stroke-width="5"/>
+   <path d="M91 107h24" stroke="#2d6edf" stroke-width="6"/>
+  </g>
+  <circle cx="211" cy="85" r="55" fill="#0a2042" opacity=".25"/>
+  <circle cx="211" cy="80" r="51" fill="#3274d8" stroke="#bedbff"/>
+  <circle cx="211" cy="80" r="38" stroke="#f1f7ff" stroke-width="11"/>
+  <circle cx="211" cy="80" r="17" stroke="#f1f7ff" stroke-width="10"/>
+  <path d="M211 80l52-52" stroke="#0d3266" stroke-width="8"/>
+  <path d="M211 80l52-52" stroke="#98f3de" stroke-width="4"/>
+  <path d="M252 39l2-16 21-16-3 16 15-1-21 17Z" fill="#98f3de"/>`,
+ design: `
+  <rect x="51" y="22" width="202" height="113" rx="11" fill="#99c7ff" opacity=".3"/>
+  <rect x="58" y="15" width="202" height="113" rx="11" fill="#f2f7ff"/>
+  <path d="M59 35h200" stroke="#c9dafa"/>
+  <path d="M71 25h.2m8 0h.2m8 0h.2" stroke="#7b99ca" stroke-width="4"/>
+  <rect x="73" y="49" width="63" height="65" rx="6" fill="#d7e5fd"/>
+  <path d="M80 104l16-21 11 11 9-14 14 24Z" fill="#6f9dec"/>
+  <circle cx="95" cy="66" r="7" fill="#4680df"/>
+  <path d="M152 53h48" stroke="#284c84" stroke-width="6"/>
+  <rect x="149" y="67" width="95" height="18" rx="5" stroke="#a9c3ec"/>
+  <rect x="149" y="94" width="75" height="20" rx="5" fill="#3472d6"/>
+  <path d="M192 102l16 36 6-12 14-4Z" fill="#73e4d1" stroke="#183862" stroke-width="3"/>
+  <path d="M143 44h107v76H143Z" stroke="#4878c0" stroke-width="1" stroke-dasharray="4 4"/>
+  <path d="M251 53h38v33h-28" stroke="#9bffea" stroke-dasharray="4 5"/>
+  <circle cx="289" cy="53" r="6" fill="#9bffea"/>`,
+ build: `
+  <rect x="102" y="19" width="179" height="102" rx="10" fill="#dceaff" stroke="#92baf7"/>
+  <rect x="111" y="28" width="161" height="84" rx="5" fill="#132f58"/>
+  <path d="M89 122h203l-10 9H99Z" fill="#afcffc"/>
+  <path d="M183 42l-12 14 12 14m28-28 12 14-12 14m-9-30-10 32" stroke="#9af0df" stroke-width="4"/>
+  <path d="M158 86h58m-58 11h38" stroke="#8eb7ff" stroke-width="4"/>
+  <rect x="48" y="12" width="70" height="126" rx="13" fill="#142e56" stroke="#b7d5ff" stroke-width="3"/>
+  <rect x="54" y="19" width="58" height="111" rx="8" fill="#f2f7ff"/>
+  <path d="M75 24h16M64 44h36m-36 11h27" stroke="#80a0cf" stroke-width="4"/>
+  <rect x="63" y="67" width="40" height="16" rx="4" fill="#d1e3fe"/>
+  <rect x="63" y="91" width="40" height="17" rx="4" fill="#3e7ce1"/>
+  <circle cx="261" cy="95" r="28" fill="#87efd6" stroke="#12335b" stroke-width="4"/>
+  <path d="M248 95l9 9 17-18" stroke="#103b54" stroke-width="5"/>`,
+ launch: `
+  <rect x="61" y="17" width="212" height="116" rx="13" fill="#f2f7ff"/>
+  <path d="M77 32h.1m8 0h.1m8 0h.1" stroke="#7b99ca" stroke-width="4"/>
+  <path d="M61 44h212M167 54v67" stroke="#ccddf6"/>
+  <circle cx="115" cy="87" r="25" stroke="#cedffb" stroke-width="12"/>
+  <path d="M115 62a25 25 0 1 1-25 25" stroke="#3677da" stroke-width="12"/>
+  <path d="M106 87l6 6 12-13" stroke="#29528f" stroke-width="4"/>
+  <path d="M183 66h63m-63 20h46m-46 20h26" stroke="#588fe9" stroke-width="9"/>
+  <path d="M269 41l21-14m-6 28 19-1m-41-27 4-17" stroke="#98efdc" stroke-width="3"/>
+  <circle cx="248" cy="99" r="23" fill="#bcfff0" fill-opacity=".86" stroke="#1a3765" stroke-width="6"/>
+  <path d="M265 116l23 22" stroke="#8ee9d7" stroke-width="10"/>`
+};
 
 export function renderHomeSections({ english = false, site, esc, icon, button, faqHtml, serviceItems }) {
  const t = pair => pair[english ? 1 : 0];
@@ -44,7 +130,7 @@ export function renderHomeSections({ english = false, site, esc, icon, button, f
  const href = path => `${prefix}${path}`;
  const link = (path, pair, cls = 'home-text-link', label = '') => `<a class="${cls}" href="${href(path)}"${label ? ` aria-label="${esc(label)}"` : ''}>${esc(t(pair))}${icon('arrow')}</a>`;
  const heading = (number, label, title, text, action = '') => `<div class="home-section-heading"><div><p class="home-chapter"><span dir="ltr">${number}</span>${esc(t(label))}</p><h2>${t(title)}</h2>${text ? `<p class="home-section-lead">${esc(t(text))}</p>` : ''}</div>${action}</div>`;
- const tabs = (id, choices, label, cls = '') => `<div class="home-tabs ${cls}" role="tablist" aria-label="${esc(t(label))}" data-home-tab-controls hidden>${choices.map((choice, i) => `<button type="button" role="tab" id="${id}-tab-${choice.key}" aria-controls="${id}-panel-${choice.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-home-tab="${choice.key}">${choice.glyph ? icon(choice.glyph) : ''}<span>${esc(t(choice.label))}</span>${cls === 'home-stage-tabs' ? `<small dir="ltr">0${i + 1}</small>` : ''}</button>`).join('')}</div>`;
+ const tabs = (id, choices, label, cls = '') => `<div class="home-tabs ${cls}" role="tablist" aria-label="${esc(t(label))}" data-home-tab-controls hidden>${choices.map((choice, i) => `<button type="button" role="tab" id="${id}-tab-${choice.key}" aria-controls="${id}-panel-${choice.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-home-tab="${choice.key}">${choice.glyph ? icon(choice.glyph) : ''}<span>${esc(t(choice.label))}</span>${cls === 'home-stage-tabs' ? `<small dir="ltr" aria-hidden="true">0${i + 1}</small>` : ''}</button>`).join('')}</div>`;
  const panelAttrs = (id, key) => `id="${id}-panel-${key}" role="tabpanel" aria-labelledby="${id}-tab-${key}" data-home-panel="${key}"`;
  const workCard = (project, i) => {
   const name = esc(t(project.title));
@@ -175,11 +261,54 @@ export function renderHomeSections({ english = false, site, esc, icon, button, f
   <div class="work-viewer-body" tabindex="0" role="region" aria-label="${english ? 'Project screenshot' : 'صورة واجهة المشروع'}"></div>
  </dialog>
  </div></section>
- <section class="section-pad home-method-section home-method-compact" id="${methodId}"><div class="container">
- ${heading('03', ['منهج العمل', 'DELIVERY APPROACH'], ['من هدف واضح إلى تسليم يمكنك مراجعته.', 'From a clear goal to a reviewable delivery.'], null, link('/about/', ['تعرّف على طريقة عملي', 'Explore my approach']))}
- <ol class="home-delivery-steps">${stages.map((stage, i) => `<li><span dir="ltr" aria-hidden="true">0${i + 1}</span><h3>${esc(t(stage.label))}</h3><p>${esc(t(stage.output))}</p></li>`).join('')}</ol>
- <nav class="home-useful-links" aria-label="${english ? 'Evidence and useful guides' : 'أدلة وخطوات مفيدة'}">${link('/google-maps-projects/', ['أعمال خرائط Google وأدلّتها', 'Google Maps work & evidence'])}${link('/google-business-profile-audit/', ['فحص ذاتي مجاني لملف Google', 'Free Business Profile self-check'])}${link('/blog/technical-seo-saudi-businesses/', ['دليل تشخيص الفهرسة', 'Indexing diagnosis guide'], 'home-text-link', english ? 'Read the complete guide: Technical SEO for Saudi Businesses' : 'اقرأ الدليل كاملًا: السيو التقني للشركات السعودية')}${link('/blog/', ['الأدلة والمقالات العملية', 'Practical guides & insights'])}</nav>
- </div></section>
+ <section class="section-pad home-method-section" id="${methodId}" aria-labelledby="method-heading">
+  <div class="container">
+   <div class="home-section-heading">
+    <div>
+     <p class="home-chapter"><span dir="ltr">03</span>${english ? 'HOW I WORK' : 'منهج العمل'}</p>
+     <h2 id="method-heading">${english ? 'From idea to launch.<br><em>What do you get at each step?</em>' : 'من الفكرة إلى الإطلاق،<br><em>ماذا تستلم في كل مرحلة؟</em>'}</h2>
+    </div>
+    ${link('/about/', ['تعرّف عليّ وعلى خبرتي', 'About me and my work'])}
+   </div>
+   <div class="home-method-frame" data-home-tabs data-method>
+    ${tabs('delivery', stages, ['مراحل العمل', 'Project stages'], 'home-stage-tabs')}
+    <div class="home-stage-panels">
+     ${stages.map((stage, index) => `<div class="home-stage-panel" ${panelAttrs('delivery', stage.key)}>
+      <div class="home-stage-copy">
+       <p class="method-stage-label">${t(stage.label)}</p>
+       <h3>${esc(t(stage.title))}</h3>
+       <p class="method-description">${esc(t(stage.text))}</p>
+       <div class="home-stage-output">
+        <span>${icon('check')}</span>
+        <div><h4>${english ? 'What you receive' : 'ما تستلمه'}</h4><p>${esc(t(stage.output))}</p></div>
+       </div>
+      </div>
+      <figure class="method-example">
+       <div class="method-example-label"><span>${english ? 'Example' : 'مثال تطبيقي'}</span>${english ? 'Quote request' : 'طلب عرض سعر'}</div>
+       <svg class="method-sketch" viewBox="0 0 340 150" width="340" height="150" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M20 33v-9h9m282 0h9v9M20 117v9h9m282 0h9v-9" stroke="#9fcfff" opacity=".55"/>
+        <g>${stageArt[stage.key]}</g>
+       </svg>
+       <figcaption>${esc(t(stage.example))}</figcaption>
+      </figure>
+      <div class="method-actions">
+       ${index < stages.length - 1 ? `<button type="button" class="method-step-action" data-method-next="${stages[index + 1].key}" hidden>${english ? 'Next' : 'التالي'}<span>${t(stages[index + 1].label)}</span>${icon('arrow')}</button>` : `<a class="method-step-action" href="#${contactId}">${english ? 'Start a project' : 'ناقش مشروعك'}${icon('arrow')}</a>`}
+       ${link('/projects/tawod-contracting/#experience', ['تجربة تعاود', 'Tawod case study'])}
+      </div>
+     </div>`).join('')}
+    </div>
+   </div>
+   <nav class="home-useful-links" aria-label="${english ? 'Related work and resources' : 'أعمال وأدوات ذات صلة'}">
+    ${[
+     ['pin', '/google-maps-projects/', 'أعمال خرائط Google', 'Google Maps portfolio'],
+     ['search', '/google-business-profile-audit/', 'فحص مجاني لملف Google', 'Free Business Profile check'],
+     ['globe', '/blog/technical-seo-saudi-businesses/', 'دليل تشخيص الفهرسة', 'Indexing guide',
+      english ? 'Read the complete guide: Indexing guide for Saudi businesses' : 'اقرأ الدليل كاملًا: دليل تشخيص الفهرسة للشركات السعودية'],
+     ['book', '/blog/', 'أدلة ومقالات عملية', 'Guides and articles']
+    ].map(([glyph, path, ar, en, label]) => `<a href="${href(path)}"${label ? ` aria-label="${esc(label)}"` : ''}>${icon(glyph)}<span>${english ? en : ar}</span>${icon('arrow')}</a>`).join('')}
+   </nav>
+  </div>
+ </section>
 
  <section class="section-pad home-faq-section" id="${faqId}"><div class="container home-faq-grid"><div class="home-faq-intro"><p class="home-chapter"><span dir="ltr">04</span>${english ? 'BEFORE WE BEGIN' : 'قبل أن نبدأ'}</p><h2>${english ? 'Clear answers.<br><em>A confident first step.</em>' : 'إجابات صريحة.<br><em>وبداية على وضوح.</em>'}</h2><p>${english ? 'Scope, deliverables and dependencies are discussed from the start. Here are the questions that help frame the conversation.' : 'النطاق والمخرجات والاعتماديات تُناقش من البداية. هنا إجابات تساعدك على ترتيب الصورة قبل التنفيذ.'}</p>${link('/contact/', ['عندك سؤال عن مشروعك؟', 'A question about your project?'])}<div class="home-faq-mark" aria-hidden="true">?</div></div><div class="home-faq-list">${faqHtml}</div></div></section>
 

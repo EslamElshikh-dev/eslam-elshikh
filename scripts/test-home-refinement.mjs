@@ -7,6 +7,37 @@ import { verifiedCaseResults } from '../src/verified-case-results.mjs';
 import { readImageMetadata } from './lib/image-metadata.mjs';
 
 for (const route of ['index.html', 'en/index.html']) {
+  test(`${route}: the method explains all four handovers and links to the localized project and resources`, async () => {
+    const html = await readFile(join('dist', route), 'utf8');
+    const en = route.startsWith('en/');
+    const prefix = en ? '/en' : '';
+    const section = html.split('class="section-pad home-method-section"')[1].split('</section>')[0];
+    const method = en ? 'about' : 'home-method';
+    const contact = en ? 'contact' : 'home-contact';
+    assert.ok(section.includes(`id="${method}"`) && html.includes(`href="#${method}"`));
+    assert.ok(section.includes(`href="#${contact}"`) && html.includes(`id="${contact}"`));
+    const stages = ['discover', 'design', 'build', 'launch'];
+    assert.equal((section.match(/role="tab"/g) || []).length, stages.length);
+    assert.equal((section.match(/role="tabpanel"/g) || []).length, stages.length);
+    for (const [index, stage] of stages.entries()) {
+      const id = 'delivery-panel-' + stage;
+      assert.ok(section.includes(`aria-controls="${id}"`));
+      const panel = section.split(`id="${id}"`)[1].split('class="home-stage-panel"')[0];
+      assert.ok(panel.includes(`aria-labelledby="delivery-tab-${stage}"`));
+      assert.ok(!panel.split('>')[0].includes('hidden'), 'The stage must remain readable without scripts');
+      assert.ok(panel.includes(en ? 'What you receive' : 'ما تستلمه'));
+      assert.match(panel, /<figcaption>[^<]+<\/figcaption>/);
+      if (index + 1 < stages.length) assert.ok(panel.includes(`data-method-next="${stages[index + 1]}" hidden`));
+    }
+    const destinations = new Set([...section.matchAll(/href="(\/[^"]+)"/g)].map(m => m[1]));
+    for (const path of ['/about/', '/projects/tawod-contracting/#experience', '/google-maps-projects/', '/google-business-profile-audit/', '/blog/technical-seo-saudi-businesses/', '/blog/']) {
+      assert.ok(destinations.has(prefix + path), path);
+      const [file, anchor] = path.split('#');
+      const target = await readFile(join('dist', prefix, file, 'index.html'), 'utf8');
+      if (anchor) assert.ok(target.includes(`id="${anchor}"`));
+    }
+  });
+
   test(`${route}: the gallery and comparisons remain available before scripting`, async () => {
     const html = await readFile(join('dist', route), 'utf8');
     const work = html.split('class="section-pad home-work-section"')[1].split('</section>')[0];
