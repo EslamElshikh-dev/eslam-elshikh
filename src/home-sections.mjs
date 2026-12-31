@@ -35,34 +35,34 @@ const stages = [
  {
   key: 'discover',
   label: ['الهدف', 'Define'],
-  title: ['ما الذي تريد من عميلك أن يفعله؟', 'What should customers be able to do?'],
-  text: ['نراجع كيف يصل إليك العميل اليوم وأين يتعطّل. نختار معًا أول مشكلة تستحق الحل، ونتفق على طريقة قياس التحسّن.', 'We find where customers get stuck, choose the first problem to solve and agree on how to measure progress.'],
+  title: ['ما الذي تريد تحسينه؟', 'What needs to improve?'],
+  text: ['نتتبّع خطوات عميلك ونحدّد ما يعيقه. ثم نتفق على أول تغيير وكيف نقيس أثره.', 'We find where customers get stuck, decide what to change and agree on how to measure progress.'],
   output: ['ملخّص يحدّد الهدف ونطاق العمل وأولويات التنفيذ.', 'A brief covering the goal, scope and priorities.'],
-  example: ['يحتاج فريق التسعير إلى معرفة نوع المشروع وموقعه من أول تواصل.', 'The team needs the project type and location to prepare a quote.']
+  example: ['يتأخّر التسعير حين تصل الطلبات من دون تحديد نوع المشروع أو موقعه.', 'Quotes take longer when requests arrive without a project type or location.']
  },
  {
   key: 'design',
   label: ['التصميم', 'Design'],
-  title: ['كيف يصل العميل إلى هدفه؟', 'How will customers find their way?'],
-  text: ['أرتّب المحتوى وأصمّم الشاشات بهوية نشاطك. نراجع كل خطوة معًا ونحذف ما يعطّل إتمام الطلب.', 'I design screens that reflect your brand. We review the path from first visit to final request and simplify it together.'],
-  output: ['تصوّر للواجهات يوضّح ترتيب المحتوى وخطوات الاستخدام.', 'A preview of the screens and how they connect.'],
-  example: ['ينتقل العميل من صفحة الخدمة إلى نموذج قصير يختار فيه نوع المشروع ويحدّد موقعه.', 'A service page leads to a short form for the project type and location.']
+  title: ['كيف نختصر الطريق على عميلك؟', 'How can we make it easier?'],
+  text: ['أصمّم الواجهات بهوية نشاطك. نجرّب خطوات الطلب معًا ونحذف ما لا يحتاجه العميل.', 'I design screens that fit your brand. We walk through them together and cut unnecessary steps.'],
+  output: ['تصوّر للواجهات يوضّح ترتيب المحتوى وتسلسل الخطوات.', 'A preview of the screens and how they connect.'],
+  example: ['يختار العميل نوع المشروع ويحدّد موقعه في نموذج قصير من صفحة الخدمة.', 'A short form on the service page asks for the project type and location.']
  },
  {
   key: 'build',
   label: ['التنفيذ', 'Build'],
-  title: ['جرّب المشروع كما سيستخدمه عميلك.', 'Try it as your customer would.'],
-  text: ['أبرمج الواجهات وأربطها بالأنظمة المتفق عليها. تجرّب النسخة على أجهزتك، وأطبّق ملاحظاتك وأختبر التعديلات.', 'I build and connect the screens. You try them on your devices, then I make and test the changes we agree on.'],
-  output: ['نسخة تجريبية تختبر فيها الخطوات كاملة قبل الإطلاق.', 'A working preview you can test from start to finish.'],
-  example: ['نرسل طلبًا تجريبيًا من الجوال ونتأكد من ظهور رسالة التأكيد ووصول التفاصيل إلى الفريق.', 'We test on a phone and check both the confirmation and what the team receives.']
+  title: ['جرّب المشروع قبل إطلاقه', 'Test the project before launch'],
+  text: ['أبرمج الواجهات وأربطها بأنظمتك. تجرّب النسخة على أجهزتك، ثم أعدّلها وأعيد اختبارها.', 'I build the screens and connect them to your systems. You test the result, then I refine it and retest.'],
+  output: ['نسخة تجريبية تختبر فيها كل خطوة كما يراها عميلك.', 'A working preview you can test as a customer.'],
+  example: ['نرسل طلبًا من الجوال ونتأكد من ظهور رسالة التأكيد ووصول التفاصيل إلى الفريق.', 'We test the mobile form and check both the confirmation and the request your team receives.']
  },
  {
   key: 'launch',
   label: ['الإطلاق', 'Launch'],
-  title: ['كيف يدير فريقك المشروع بعد الإطلاق؟', 'What happens after launch?'],
-  text: ['بعد اعتمادك، أطلق المشروع وأشرح لفريقك طريقة استخدامه. نحدّد مؤشرات الأداء والمتابعة حسب نطاق العمل.', 'After your approval, I launch the project, walk your team through it and explain which metrics and follow-up tasks we agreed on.'],
-  output: ['المشروع المنشور ودليل الاستخدام وصلاحيات الإدارة المتفق عليها.', 'The live project, a guide and access for your team.'],
-  example: ['نراجع عدد الطلبات المكتملة وأين يتوقّف الزوّار، ثم نحدّد أول خطوة تحتاج إلى تحسين.', 'We check completions and drop-offs to decide what to improve first.']
+  title: ['كيف يدير فريقك المشروع؟', 'How will your team run it?'],
+  text: ['بعد موافقتك، أنشر المشروع وأدرّب فريقك على استخدامه. نحدّد معًا مؤشرات المتابعة.', 'With your approval, I launch the project, train your team and agree with you on what to track.'],
+  output: ['المشروع المنشور ودليل الاستخدام وصلاحيات الإدارة المتفق عليها.', 'The live project, a guide and agreed admin access.'],
+  example: ['نقيس نسبة إكمال الطلب ونحدّد أين يتوقّف الزوّار قبل الإرسال.', 'We measure form completion and check where people drop off.']
  }
 ];
 
@@ -289,11 +289,14 @@ export function renderHomeSections({ english = false, site, esc, icon, button, f
         <path d="M20 33v-9h9m282 0h9v9M20 117v9h9m282 0h9v-9" stroke="#9fcfff" opacity=".55"/>
         <g>${stageArt[stage.key]}</g>
        </svg>
-       <figcaption>${esc(t(stage.example))}</figcaption>
+       <figcaption>
+        <span>${esc(t(stage.example))}</span>
+        ${link('/projects/tawod-contracting/#experience', ['تجربة تعاود', 'Tawod case study'], 'method-case-link')}
+       </figcaption>
       </figure>
       <div class="method-actions">
+       ${index ? `<button type="button" class="method-previous" data-method-prev="${stages[index - 1].key}" hidden aria-label="${english ? 'Previous step' : 'السابق'} · ${t(stages[index - 1].label)}">${icon('arrow')}<span>${english ? 'Previous' : 'السابق'}</span></button>` : ''}
        ${index < stages.length - 1 ? `<button type="button" class="method-step-action" data-method-next="${stages[index + 1].key}" hidden>${english ? 'Next' : 'التالي'}<span>${t(stages[index + 1].label)}</span>${icon('arrow')}</button>` : `<a class="method-step-action" href="#${contactId}">${english ? 'Start a project' : 'ناقش مشروعك'}${icon('arrow')}</a>`}
-       ${link('/projects/tawod-contracting/#experience', ['تجربة تعاود', 'Tawod case study'])}
       </div>
      </div>`).join('')}
     </div>

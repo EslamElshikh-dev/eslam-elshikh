@@ -52,7 +52,7 @@ function renderRecord(item, { english, site, esc, icon }, formatter) {
         <p>${esc(item.scope[english ? 1 : 0])}</p>
       </div>
       <div class="folio-record-links">
-        <a class="folio-verify" data-verify href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" ${evidence}>${t("تحقّق من الشهادة", "Verify credential")}${icon("external")}</a>
+        <a class="folio-verify" data-verify href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" ${evidence}>${item.url.endsWith(".pdf") ? t("الشهادة من المصدر (PDF)", "Issuer certificate (PDF)") : t("تحقّق من الشهادة", "Verify credential")}${icon("external")}</a>
         ${item.pdfUrl ? `<a class="folio-pdf" href="${esc(item.pdfUrl)}" target="_blank" rel="noopener noreferrer" ${evidence}>${t("نسخة PDF", "View PDF")}</a>` : ""}
       </div>
       <details class="folio-details">
