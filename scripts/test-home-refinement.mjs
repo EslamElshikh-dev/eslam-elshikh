@@ -26,7 +26,10 @@ for (const route of ['index.html', 'en/index.html']) {
       assert.ok(panel.includes(`aria-labelledby="delivery-tab-${stage}"`));
       assert.ok(!panel.split('>')[0].includes('hidden'), 'The stage must remain readable without scripts');
       assert.ok(panel.includes(en ? 'What you receive' : 'ما تستلمه'));
-      assert.match(panel, /<figcaption>[^<]+<\/figcaption>/);
+      assert.match(panel, /<figcaption>\s*<span>[^<]+<\/span>\s*<a class="method-case-link"/);
+      assert.ok(panel.includes(`href="${prefix}/projects/tawod-contracting/#experience"`));
+      assert.equal(panel.includes('data-method-prev='), index > 0);
+      if (index) assert.ok(panel.includes(`data-method-prev="${stages[index - 1]}" hidden aria-label="`));
       if (index + 1 < stages.length) assert.ok(panel.includes(`data-method-next="${stages[index + 1]}" hidden`));
     }
     const destinations = new Set([...section.matchAll(/href="(\/[^"]+)"/g)].map(m => m[1]));
@@ -36,6 +39,15 @@ for (const route of ['index.html', 'en/index.html']) {
       const target = await readFile(join('dist', prefix, file, 'index.html'), 'utf8');
       if (anchor) assert.ok(target.includes(`id="${anchor}"`));
     }
+  });
+
+  test(`${route}: the local SEO credential opens the actual issuer document once`, async () => {
+    const html = await readFile(join('dist', route.startsWith('en/') ? 'en' : '', 'credentials', 'index.html'), 'utf8');
+    const card = html.split('data-record="b201dcae31"')[1].split('</article>')[0];
+    const pdf = 'https://static.semrush.com/academy/certificates/b201dcae31/eslam-elshikh_25.pdf';
+    assert.ok(card.includes(`data-verify href="${pdf}"`));
+    assert.equal(card.split(pdf).length, 2);
+    assert.ok(!html.includes('www.semrush.com/academy/certificates/id/'));
   });
 
   test(`${route}: the gallery and comparisons remain available before scripting`, async () => {

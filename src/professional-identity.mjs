@@ -3,7 +3,7 @@ import { practiceNotes, noteHref } from "./practice-notes.mjs";
 import { renderCredentialGallery } from "./credential-gallery.mjs";
 
 export const professionalRevision = "2026-10-18";
-export const credentialsRevision = "2026-11-18";
+export const credentialsRevision = "2026-12-31";
 export const mediaKitRevision = "2026-12-07";
 export const identityAssetRoot = "/assets/identity-20261018";
 export const identityStylesheet = "/assets/css/professional-identity.css";
@@ -45,15 +45,15 @@ export const professionalCredentials = [
   },
   {
     name: "Local SEO Essentials with Semrush",
-    issuer: { "@type": "Organization", name: "Semrush Academy", url: "https://www.semrush.com/academy/" },
+    issuer: { "@type": "Organization", name: "Semrush Academy", url: "https://academy.semrush.com/" },
     category: "Certificate of completion",
     subject: ["أساسيات السيو المحلي", "Local SEO essentials"],
     artwork: { src: "/assets/credentials/semrush-local-seo.webp", width: 1684, height: 1191 },
     id: "b201dcae31",
     // The PDF prints the expiry. The issuer's pass email supplies the confirmation date.
-    passConfirmed: "2026-11-18", expires: "2027-11-18", reviewed: "2026-11-18",
-    url: "https://www.semrush.com/academy/certificates/id/bb47f6fd-785b-4a6f-adfc-fbac655848c6/",
-    pdfUrl: "https://static.semrush.com/academy/certificates/b201dcae31/eslam-elshikh_25.pdf",
+    passConfirmed: "2026-11-18", expires: "2027-11-18", reviewed: "2026-12-31",
+    // The old certificate lookup now redirects to a generic FAQ. Link the issuer’s PDF.
+    url: "https://static.semrush.com/academy/certificates/b201dcae31/eslam-elshikh_25.pdf",
     scope: ["شهادة إتمام في أساسيات تحسين الظهور في نتائج البحث المحلي باستخدام Semrush.", "Awarded for completing Semrush Academy’s course on local search engine optimization."]
   }
 ];

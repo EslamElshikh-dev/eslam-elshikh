@@ -32,21 +32,40 @@
   const targets = [...root.querySelectorAll('[data-home-section]')]
     .map(link => ({ link, section: document.getElementById(link.dataset.homeSection) }))
     .filter(item => item.section);
+  // The two languages share panel IDs, but the section anchors differ.
+  const localeLinks = [...document.querySelectorAll('.language-switch, .mobile-language')]
+    .map(link => ({ link, base: link.getAttribute('href') }));
   let scheduled = false;
   let current = null;
   let threshold = 0;
+  let navTop = 0;
+  let linkedPanel = null;
+  let localeHash = '';
+  const syncLocale = section => {
+    // The user may have opened a panel while the preceding section is still at the top.
+    const box = linkedPanel?.getBoundingClientRect();
+    const visible = box && box.bottom > threshold && box.top < window.innerHeight - 44;
+    const panel = visible ? linkedPanel : section?.querySelector('[data-method] [role="tabpanel"]:not([hidden]), .home-work-explorer [role="tabpanel"]:not([hidden])');
+    const hash = panel ? '#' + panel.id : '';
+    if (hash === localeHash) return;
+    localeHash = hash;
+    for (const { link, base } of localeLinks) link.setAttribute('href', base + hash);
+  };
   const updateLocation = () => {
     scheduled = false;
     let selected = null;
     let nearestTop = -Infinity;
+    const pinned = nav && nav.getBoundingClientRect().top <= navTop + 1;
     for (const item of targets) {
       const top = item.section.getBoundingClientRect().top;
-      if (top <= threshold && top > nearestTop) { selected = item.link; nearestTop = top; }
+      if (top <= threshold && top > nearestTop) { selected = item; nearestTop = top; }
     }
+    syncLocale(selected?.section);
+    nav?.classList.toggle('is-pinned', pinned);
     if (selected === current) return;
-    current?.removeAttribute('aria-current');
+    current?.link.removeAttribute('aria-current');
     current = selected;
-    current?.setAttribute('aria-current', 'location');
+    current?.link.setAttribute('aria-current', 'location');
   };
   const scheduleLocation = () => {
     if (!scheduled) { scheduled = true; requestAnimationFrame(updateLocation); }
@@ -54,7 +73,8 @@
   if (nav) {
     const measureNav = () => {
       const height = nav.offsetHeight;
-      threshold = (Number.parseFloat(getComputedStyle(nav).top) || 0) + height + 48;
+      navTop = Number.parseFloat(getComputedStyle(nav).top) || 0;
+      threshold = navTop + height + 48;
       root.style.setProperty('--journey-size', `${height}px`);
       scheduleLocation();
     };
@@ -127,12 +147,18 @@
       if (position) position.textContent = `${String(index + 1).padStart(2, '0')} / ${String(tabs.length).padStart(2, '0')}`;
       if (focus) tabs[index].focus();
       if (shareable && userAction) {
-        history.replaceState(history.state, '', '#' + tabs[index].getAttribute('aria-controls'));
+        linkedPanel = document.getElementById(tabs[index].getAttribute('aria-controls'));
+        history.replaceState(history.state, '', '#' + linkedPanel.id);
       }
       scheduleLocation();
     };
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(index, false, true));
+      tab.addEventListener('click', () => {
+        select(index, false, true);
+        if (isMethod && controls.getBoundingClientRect().bottom > window.innerHeight - 160) {
+          controls.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      });
       tab.addEventListener('keydown', event => {
         const rtl = document.documentElement.dir === 'rtl';
         let next;
@@ -150,8 +176,9 @@
     area.classList.add('home-tabs-ready');
     if (isMethod) {
       panels.forEach(panel => { panel.tabIndex = 0; });
-      area.querySelectorAll('[data-method-next]').forEach(button => {
-        const next = tabs.findIndex(tab => tabKey(tab) === button.dataset.methodNext);
+      area.querySelectorAll('[data-method-next], [data-method-prev]').forEach(button => {
+        const destination = button.dataset.methodNext || button.dataset.methodPrev;
+        const next = tabs.findIndex(tab => tabKey(tab) === destination);
         if (next < 0) return;
         button.hidden = false;
         button.addEventListener('click', () => {
@@ -167,6 +194,7 @@
         const index = tabs.findIndex(tab => tab.id === id || tab.getAttribute('aria-controls') === id);
         if (index < 0) return;
         select(index);
+        linkedPanel = document.getElementById(tabs[index].getAttribute('aria-controls'));
         controls.scrollIntoView({ block: 'start', behavior: 'instant' });
       };
       window.addEventListener('hashchange', showLinkedPanel);
