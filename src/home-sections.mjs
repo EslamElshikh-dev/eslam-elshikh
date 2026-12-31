@@ -302,9 +302,10 @@ export function renderHomeSections({ english = false, site, esc, icon, button, f
     ${[
      ['pin', '/google-maps-projects/', 'أعمال خرائط Google', 'Google Maps portfolio'],
      ['search', '/google-business-profile-audit/', 'فحص مجاني لملف Google', 'Free Business Profile check'],
-     ['globe', '/blog/technical-seo-saudi-businesses/', 'دليل تشخيص الفهرسة', 'Indexing guide'],
+     ['globe', '/blog/technical-seo-saudi-businesses/', 'دليل تشخيص الفهرسة', 'Indexing guide',
+      english ? 'Read the complete guide: Indexing guide for Saudi businesses' : 'اقرأ الدليل كاملًا: دليل تشخيص الفهرسة للشركات السعودية'],
      ['book', '/blog/', 'أدلة ومقالات عملية', 'Guides and articles']
-    ].map(([glyph, path, ar, en]) => `<a href="${href(path)}">${icon(glyph)}<span>${english ? en : ar}</span>${icon('arrow')}</a>`).join('')}
+    ].map(([glyph, path, ar, en, label]) => `<a href="${href(path)}"${label ? ` aria-label="${esc(label)}"` : ''}>${icon(glyph)}<span>${english ? en : ar}</span>${icon('arrow')}</a>`).join('')}
    </nav>
   </div>
  </section>
