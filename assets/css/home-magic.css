@@ -455,6 +455,9 @@ html:has(.work-viewer[open]) { overflow: hidden; }
 .home-trial-banner-action { display: inline-flex; gap: .6rem; align-items: center; flex-shrink: 0; margin-inline-start: auto; color: var(--home-accent); font-size: .7rem; }
 .home-trial-banner-action>.icon { width: 1.2rem; height: 1.2rem; }
 /* The four stages stay readable in order, including with scripts disabled. */
+.home-method-section .home-section-heading { flex-wrap: wrap; }
+.home-method-section .home-section-heading > .home-text-link { max-width: 100%; }
+.home-method-section :is(.home-useful-links a, .method-step-action, .method-example-label) { overflow-wrap: anywhere; min-width: 0; }
 .home-method-section .home-chapter { font-size: .8rem; }
 .home-method-section .home-text-link { font-size: .9rem; line-height: 1.6; }
 .home-method-section .home-section-heading > .home-text-link {
@@ -554,7 +557,7 @@ html:has(.work-viewer[open]) { overflow: hidden; }
 .method-previous:hover { background: var(--home-glow); }
 [dir="ltr"] .method-previous .icon, [dir="rtl"] .method-case-link .icon { rotate: 180deg; }
 .method-step-action:not([hidden]) {
-  display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: .65rem 1.2rem; gap: .65rem;
+  max-width: 100%; flex-wrap: wrap; display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: .65rem 1.2rem; gap: .65rem;
   border-radius: 99px; border: 0; background: var(--primary); color: var(--bg);
   font: inherit; font-size: .94rem; font-weight: 600; cursor: pointer; text-decoration: none;
 }
@@ -592,7 +595,7 @@ html:has(.work-viewer[open]) { overflow: hidden; }
   .home-method-section .home-section-heading { gap: 1rem; }
 }
 @media (max-width: 620px) {
-  .home-method-frame { --step-circle: 2.22rem; --step-pad: clamp(.9rem, 4.2vw, 1.2rem); }
+  .home-method-frame { --step-circle: min(2.22rem, 12vw); --step-pad: clamp(14px, 4.2vw, 19px); }
   .home-method-section .home-section-heading { margin-bottom: 1rem; }
   .home-method-section .home-section-heading > .home-text-link { background: transparent; padding: 0; border: 0; margin-top: .3rem; }
   .home-method-frame .home-stage-tabs:not([hidden]) { padding: .55rem .35rem .5rem; }
@@ -605,15 +608,15 @@ html:has(.work-viewer[open]) { overflow: hidden; }
   .home-stage-output p { font-size: .9rem; }
   .home-stage-panel { gap: .85rem; }
   .method-example {
-    grid-template-columns: minmax(0, 1fr) minmax(5rem, 36%); align-items: center;
-    gap: .45rem; padding: .8rem .95rem .35rem;
+    grid-template-columns: minmax(0, 1fr) 36%; align-items: center;
+    gap: .45rem; padding: .8rem min(.95rem, 16px) .35rem;
   }
   .method-example-label { flex-direction: column; align-items: start; align-self: center; font-size: .92rem; }
   .method-example-label > span { font-size: .8rem; padding: 0; border: 0; }
   .method-sketch { grid-row: 1; grid-column: 2; width: 100%; }
   .method-example figcaption { grid-column: 1 / -1; font-size: .89rem; line-height: 1.65; max-width: none; }
   .method-case-link { margin: 0 auto; }
-  .method-actions { gap: .5rem; justify-content: center; padding-left: 1.9rem; }
+  .method-actions { gap: .5rem; justify-content: center; padding-left: min(1.9rem, 32px); }
   .method-previous:not([hidden]) { padding-inline: .75rem; font-size: .875rem; }
   .method-step-action:not([hidden]) { padding-inline: .8rem; font-size: .875rem; gap: .45rem; }
   .method-step-action span { padding-inline-start: .45rem; }
@@ -621,7 +624,7 @@ html:has(.work-viewer[open]) { overflow: hidden; }
   .home-useful-links a { flex-direction: column; justify-content: flex-start; gap: .45rem; font-size: .85rem; padding: .9rem .4rem; text-align: center; }
   .home-useful-links a .icon:last-child { display: none; }
   .home-useful-links a:nth-child(even):dir(rtl),
-  .home-useful-links a:nth-child(odd):dir(ltr) { padding-left: 2.75rem; }
+  .home-useful-links a:nth-child(odd):dir(ltr) { padding-left: min(2.75rem, 44px); }
   .home-stage-output, .method-example figcaption > span { text-wrap: pretty; }
   .method-example figcaption > span { display: block; padding-left: 1rem; }
   .home-stage-output { padding-left: 1.35rem; }
@@ -634,7 +637,7 @@ html:has(.work-viewer[open]) { overflow: hidden; }
 }
 @media (min-width: 621px) and (max-width: 1360px) {
   /* Leave the floating contact and back-to-top buttons outside the reading column. */
-  .home-method-section > .container { width: calc(100% - 9.5rem); }
+  .home-method-section > .container { width: calc(100% - 152px); }
 }
 @media (max-height: 520px) and (min-width: 621px) {
   .home-method-frame { --step-circle: 2rem; --step-pad: 1rem; }
@@ -894,6 +897,25 @@ body:has([data-home-crafted]) .site-footer { border-top: 1px solid var(--line-st
   .home-crafted .stats-bar .stat-arrow { width: 1rem; height: 1rem; }
   .home-crafted .hero.home-opening .stats-bar strong { font-size: 2.15rem; margin-block: .6rem .2rem; }
   .home-crafted .hero.home-opening .stats-bar span { font-size: clamp(.79rem, 3.55vw, .95rem); }
+}
+
+/* Allow the controls to follow the actual font size as well as the screen width. */
+:root:has([data-home-crafted]) .footer-intro .brand { max-width: 100%; }
+:root:has([data-home-crafted]) .footer-intro .brand-copy small { white-space: normal; }
+:root:has([data-home-crafted]) .site-header { container: home-header / inline-size; }
+@media (min-width: 901px) {
+  @container home-header (max-width: 66rem) {
+    .site-header .desktop-nav, .site-header .brand-copy small { display: none; }
+    .site-header .menu-toggle { display: grid; }
+    .site-header .header-tools { margin-inline-start: auto; }
+    .site-header .mobile-menu.is-open {
+      display: block; position: absolute; inset-block-start: calc(100% + .5rem); inset-inline-end: 0;
+      width: min(100%, 23rem); max-height: calc(100dvh - 110px); overflow-y: auto; overscroll-behavior: contain;
+      border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--surface); box-shadow: var(--shadow-md);
+    }
+    .site-header .mobile-menu-inner { display: grid; gap: .25rem; padding: 1rem; }
+    .site-header .mobile-menu-inner a { display: flex; align-items: center; min-height: 46px; padding: .25rem .8rem; }
+  }
 }
 
 /* The section links stay visible below the main site header without horizontal scrolling. */
