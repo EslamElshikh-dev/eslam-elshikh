@@ -116,6 +116,8 @@
     if (!controls || !tabs.length || tabs.length !== panels.length ||
       tabs.some(tab => !panels.some(panel => panel.id === tab.getAttribute('aria-controls') && panelKey(panel) === tabKey(tab)))) return;
     const isWork = area.classList.contains('home-work-explorer');
+    const isMethod = area.hasAttribute('data-method');
+    const shareable = isWork || isMethod;
     const select = (index, focus = false, userAction = false) => {
       tabs.forEach((tab, i) => {
         tab.setAttribute('aria-selected', String(i === index));
@@ -124,7 +126,7 @@
       panels.forEach(panel => { panel.hidden = panel.id !== tabs[index].getAttribute('aria-controls'); });
       if (position) position.textContent = `${String(index + 1).padStart(2, '0')} / ${String(tabs.length).padStart(2, '0')}`;
       if (focus) tabs[index].focus();
-      if (isWork && userAction) {
+      if (shareable && userAction) {
         history.replaceState(history.state, '', '#' + tabs[index].getAttribute('aria-controls'));
       }
       scheduleLocation();
@@ -146,7 +148,20 @@
     select(0);
     controls.hidden = false;
     area.classList.add('home-tabs-ready');
-    if (isWork) {
+    if (isMethod) {
+      panels.forEach(panel => { panel.tabIndex = 0; });
+      area.querySelectorAll('[data-method-next]').forEach(button => {
+        const next = tabs.findIndex(tab => tabKey(tab) === button.dataset.methodNext);
+        if (next < 0) return;
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          select(next, false, true);
+          tabs[next].focus({ preventScroll: true });
+          controls.scrollIntoView({ block: 'start', behavior: 'instant' });
+        });
+      });
+    }
+    if (shareable) {
       const showLinkedPanel = () => {
         const id = location.hash.slice(1);
         const index = tabs.findIndex(tab => tab.id === id || tab.getAttribute('aria-controls') === id);
