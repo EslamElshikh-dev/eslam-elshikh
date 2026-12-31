@@ -144,7 +144,8 @@
     "https://www.google.com/maps?cid=9430058594512080494",
     "https://www.google.com/maps?cid=9792711327451114946",
     "https://www.google.com/maps?cid=9860924389248522525",
-    "https://www.google.com/maps?cid=9901899205070463286"
+    "https://www.google.com/maps?cid=9901899205070463286",
+    "https://academy.semrush.com/"
   ],
   "blocked429": [
     "https://support.google.com/business/answer/2853879?hl=ar",
@@ -176,5 +177,11 @@
     "reviewedAt": "2026-12-31",
     "sourceRun": "https://github.com/EslamElshikh-dev/eslam-elshikh/actions/runs/52894294769",
     "reason": "Actions returned 403 for 39 additional Maps links. Individual GETs returned 200 on the same URLs with Google Maps HTML and the requested CIDs. This does not establish listing status. Report these exact 403 responses as unverified and retain all other errors."
+  },
+  "semrushAcademyReview": {
+    "reviewedAt": "2026-12-31",
+    "sourceRun": "https://github.com/EslamElshikh-dev/eslam-elshikh/actions/runs/52911999197",
+    "url": "https://academy.semrush.com/",
+    "reason": "The exact academy homepage returned 403 in Actions and in a plain command-line GET, but returned 200 with the Semrush Academy title for a browser request. Keep this response unverified. The issuer certificate PDF remains separately checked without an exception."
   }
 }
