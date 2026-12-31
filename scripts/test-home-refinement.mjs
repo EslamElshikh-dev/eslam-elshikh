@@ -3,9 +3,53 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { responsiveImages } from '../src/responsive-images.mjs';
+import { verifiedCaseResults } from '../src/verified-case-results.mjs';
 import { readImageMetadata } from './lib/image-metadata.mjs';
 
 for (const route of ['index.html', 'en/index.html']) {
+  test(`${route}: the gallery and comparisons remain available before scripting`, async () => {
+    const html = await readFile(join('dist', route), 'utf8');
+    const work = html.split('class="section-pad home-work-section"')[1].split('</section>')[0];
+    const english = route.startsWith('en/');
+    const prefix = english ? '/en' : '';
+    for (const key of ['websites', 'systems', 'results']) {
+      const panel = 'home-work-panel-' + key;
+      assert.ok(work.includes(`aria-controls="${panel}"`) && work.includes(`id="${panel}"`), key);
+    }
+    const previews = [...work.matchAll(/href="([^"]+)" data-home-preview/g)].map(match => match[1]);
+    assert.equal(new Set(previews).size, 6);
+    for (const src of previews) assert.ok((await stat(join('dist', src))).isFile(), src);
+    assert.equal((work.match(/<details class="result-comparison">/g) || []).length, 2);
+    for (const [slug, key] of [['tawod-contracting', 'sessions'], ['sama-scan', 'profile-call-clicks']]) {
+      const source = verifiedCaseResults[slug];
+      const card = work.split(`data-result="${slug}"`)[1].split('</article>')[0];
+      const main = source.metrics.find(metric => metric.key === key);
+      const signed = new Intl.NumberFormat('en-US', { signDisplay: 'exceptZero' });
+      assert.ok(card.includes(`<strong dir="ltr">${signed.format(main.after - main.before)}</strong>`));
+      assert.ok(card.includes(source.sourceSystem[Number(english)]));
+      for (const period of [source.before, source.after]) assert.ok(card.includes(period.label[Number(english)]));
+      const widths = [...card.matchAll(/<rect [^>]*width="([\d.]+)%"/g)].map(m => Number(m[1]));
+      assert.deepEqual(widths, [main.before, main.after].map(n => Number((n * 100 / Math.max(main.before, main.after, 1)).toFixed(2))));
+      const rows = card.split('<tbody>')[1].split('</tbody>')[0].match(/<tr>.*?<\/tr>/g);
+      assert.equal(rows.length, source.metrics.length);
+      source.metrics.forEach(({ before, after, type, label }, index) => {
+        const row = rows[index];
+        assert.ok(row.includes(label[Number(english)]));
+        for (const value of [before, after]) {
+          assert.ok(row.includes(`>${value.toLocaleString('en-US')}${type === 'rate' ? '%' : ''}</bdi>`));
+        }
+        if (type === 'rate') {
+          assert.ok(row.includes((after - before).toFixed(2)) && row.includes(english ? 'percentage points' : 'نقطة مئوية'));
+        } else if (before) {
+          assert.ok(row.includes(((after - before) / before).toLocaleString('en-US', { style: 'percent', maximumFractionDigits: 1 })));
+        }
+      });
+      assert.ok(card.includes(`href="${prefix}/projects/${slug}/#results"`));
+      const study = await readFile(join('dist', prefix, 'projects', slug, 'index.html'), 'utf8');
+      assert.ok(study.includes('id="results"'));
+    }
+  });
+
   test(`${route}: the four totals and the section bar have working, localized destinations`, async () => {
     const html = await readFile(join('dist', route), 'utf8');
     const prefix = route.startsWith('en/') ? '/en' : '';

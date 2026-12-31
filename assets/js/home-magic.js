@@ -65,6 +65,45 @@
     measureNav();
   }
 
+  // Full-resolution screenshots load only on request. Without a dialog the link opens the image.
+  const viewer = root.querySelector('.work-viewer');
+  if (typeof viewer?.showModal === 'function') {
+    const body = viewer.querySelector('.work-viewer-body');
+    const title = viewer.querySelector('#work-viewer-title');
+    const zoom = viewer.querySelector('[data-zoom]');
+    const setZoom = expanded => {
+      body.classList.toggle('is-zoomed', expanded);
+      zoom.setAttribute('aria-pressed', String(expanded));
+      zoom.querySelector('span').textContent = expanded
+        ? english ? 'Fit' : 'تصغير'
+        : english ? 'Zoom' : 'تكبير';
+    };
+    root.querySelectorAll('[data-home-preview]').forEach(link => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        title.textContent = link.closest('article').querySelector('h3').textContent;
+        const image = new Image();
+        image.alt = link.querySelector('img').alt;
+        image.src = link.href;
+        setZoom(false);
+        body.replaceChildren(image);
+        viewer.showModal();
+      });
+    });
+    const toggleZoom = () => setZoom(!body.classList.contains('is-zoomed'));
+    zoom.addEventListener('click', toggleZoom);
+    body.addEventListener('click', event => { if (event.target.tagName === 'IMG') toggleZoom(); });
+    viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', event => {
+      const rect = viewer.getBoundingClientRect();
+      if (event.target === viewer && (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom)) viewer.close();
+    });
+    viewer.addEventListener('close', () => body.replaceChildren());
+  }
+
   // Each lens works with mouse, touch and a direction-aware keyboard.
   // Without JavaScript all server-rendered panels remain available.
   root.querySelectorAll('[data-home-tabs], [data-home-signature]').forEach(area => {
@@ -76,7 +115,8 @@
     const panelKey = panel => panel.dataset.homePanel || panel.dataset.signaturePanel;
     if (!controls || !tabs.length || tabs.length !== panels.length ||
       tabs.some(tab => !panels.some(panel => panel.id === tab.getAttribute('aria-controls') && panelKey(panel) === tabKey(tab)))) return;
-    const select = (index, focus = false) => {
+    const isWork = area.classList.contains('home-work-explorer');
+    const select = (index, focus = false, userAction = false) => {
       tabs.forEach((tab, i) => {
         tab.setAttribute('aria-selected', String(i === index));
         tab.tabIndex = i === index ? 0 : -1;
@@ -84,10 +124,13 @@
       panels.forEach(panel => { panel.hidden = panel.id !== tabs[index].getAttribute('aria-controls'); });
       if (position) position.textContent = `${String(index + 1).padStart(2, '0')} / ${String(tabs.length).padStart(2, '0')}`;
       if (focus) tabs[index].focus();
+      if (isWork && userAction) {
+        history.replaceState(history.state, '', '#' + tabs[index].getAttribute('aria-controls'));
+      }
       scheduleLocation();
     };
     tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(index));
+      tab.addEventListener('click', () => select(index, false, true));
       tab.addEventListener('keydown', event => {
         const rtl = document.documentElement.dir === 'rtl';
         let next;
@@ -97,11 +140,23 @@
         else if (event.key === 'ArrowLeft') next = (index + (rtl ? 1 : -1) + tabs.length) % tabs.length;
         else return;
         event.preventDefault();
-        select(next, true);
+        select(next, true, true);
       });
     });
     select(0);
     controls.hidden = false;
     area.classList.add('home-tabs-ready');
+    if (isWork) {
+      const showLinkedPanel = () => {
+        const id = location.hash.slice(1);
+        const index = tabs.findIndex(tab => tab.id === id || tab.getAttribute('aria-controls') === id);
+        if (index < 0) return;
+        select(index);
+        controls.scrollIntoView({ block: 'start', behavior: 'instant' });
+      };
+      window.addEventListener('hashchange', showLinkedPanel);
+      window.addEventListener('load', showLinkedPanel, { once: true });
+      showLinkedPanel();
+    }
   });
 })();
