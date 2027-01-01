@@ -1,8 +1,9 @@
+import { projectPreviews } from "./project-previews.mjs";
 import { caseByUrl, caseHref, productHref } from "./case-studies.mjs";
 import { latestWork, latestWorkByUrl, latestWorkReviewedAt, reviewedText } from "./latest-work.mjs";
 import { accountProfiles, accountReviewByCid, accountReviewSummary, accountStateLabel } from "./account-review.mjs";
 import { mapsProjects, mapsWorkAudit } from "./google-maps-work.mjs";
-import { projectAudit, galleryProjects } from "./web-projects.mjs";
+import { projectAudit, galleryProjects } from "./portfolio-registry.mjs";
 import { products } from "./products.mjs";
 import { renderPublicWorkCredit } from "./public-work-credits.mjs";
 
@@ -20,11 +21,12 @@ function recentCard(project, { english = false, esc, icon }) {
   const study = caseByUrl.get(project.liveUrl);
   const href = caseHref(study, english);
   const title = english ? study.englishName : study.title;
+  const { width = 1280, height = 800 } = projectPreviews[project.liveUrl];
   const reviewed = new Intl.DateTimeFormat(english ? "en-GB" : "ar-EG", {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }).format(new Date(study.reviewedAt));
   return `<article class="evidence-work-card reveal evidence-work-compact" data-reviewed-work="${study.slug}">
-    <a class="evidence-work-image" href="${href}"><img src="${study.image}" alt="${esc(title)}" width="1280" height="800" loading="lazy" decoding="async"><span>${esc(english ? study.englishSector : study.sector)}</span></a>
+    <a class="evidence-work-image" href="${href}"><img src="${study.image}" alt="${esc(title)}" width="${width}" height="${height}" loading="lazy" decoding="async"><span>${esc(english ? study.englishSector : study.sector)}</span></a>
     <div class="evidence-work-copy"><p class="evidence-date">${english ? "Reviewed" : "مراجعة"} <time datetime="${study.reviewedAt}">${reviewed}</time></p>
     <h3><a href="${href}">${esc(title)}</a></h3><p>${esc(english ? study.englishOutcome : study.outcome)}</p>
     <div class="evidence-actions"><a class="evidence-link evidence-link-primary" href="${href}">${english ? "Project case study" : "دراسة المشروع"}${icon("arrow")}</a>

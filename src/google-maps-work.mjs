@@ -1,8 +1,8 @@
 // Public portfolio evidence. Private correspondence and account identifiers are deliberately excluded.
 import { accountReviewByCid, accountReviewDate } from "./account-review.mjs";
 
-import { decemberProfiles } from "./december-profiles.mjs";
-import { registryReview } from "./december-projects.mjs";
+import { decemberProfiles, januaryProfiles } from "./december-profiles.mjs";
+import { januaryReview } from "./january-projects.mjs";
 
 export const mapsProjects = [
   {
@@ -1609,17 +1609,17 @@ export const mapsArchive = [
 
 
 // Keep old fragment identifiers stable, including the separate historical archive.
-mapsProjects.push(...decemberProfiles);
+mapsProjects.push(...decemberProfiles, ...januaryProfiles);
 const cids = [...mapsProjects, ...mapsArchive].map(item => item.cid);
 if (new Set(cids).size !== cids.length || cids.some(cid => !/^\d+$/.test(cid))) {
   throw new Error("Duplicate or invalid Maps CID in the portfolio");
 }
 export const mapsWorkAudit = {
-  reviewedAt: registryReview,
+  reviewedAt: januaryReview,
   originalReview: accountReviewDate,
   // Business totals only, excluding the owner's personal listing.
-  businessReview: { date: registryReview, reviewed: 95, verified: 77 },
-  newProfiles: decemberProfiles.length,
+  businessReview: { date: januaryReview, reviewed: 93, verified: 78 },
+  newProfiles: januaryProfiles.length,
   publicRecords: mapsProjects.length,
   archivedRecords: mapsArchive.length
 };

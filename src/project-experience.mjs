@@ -1,5 +1,5 @@
 import { projects, site } from "./content.mjs";
-import { projectAudit, webProjects, galleryProjects } from "./web-projects.mjs";
+import { projectAudit, webProjects, galleryProjects } from "./portfolio-registry.mjs";
 import { renderProjectCard, renderProjectPreviewDialog } from "./project-gallery.mjs";
 
 export { renderPortfolioOpening as renderWorkHero } from "./portfolio-studio.mjs";

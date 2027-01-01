@@ -12,7 +12,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { site, services, projects, mapsProjects, posts, homeFaq, localSeoFaq } from "./src/content.mjs";
-import { projectAudit, webProjects, galleryProjects } from "./src/web-projects.mjs";
+import { projectAudit, webProjects, galleryProjects } from "./src/portfolio-registry.mjs";
 import { renderWorkHero, renderWorkStories, renderWorkGallery, renderWorkClosing } from "./src/project-experience.mjs";
 import { caseStudies, caseByUrl, caseHref } from "./src/case-studies.mjs";
 import { renderMapsHero, renderMapsStories, renderMapsCollection, renderMapsTeaser, renderMapSample } from "./src/maps-exhibition.mjs";

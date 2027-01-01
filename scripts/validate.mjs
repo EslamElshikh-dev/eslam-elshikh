@@ -2,7 +2,7 @@ import { access, readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { posts, projects, mapsProjects, services } from "../src/content.mjs";
-import { projectAudit, webProjects } from "../src/web-projects.mjs";
+import { projectAudit, webProjects } from "../src/portfolio-registry.mjs";
 import { projectPreviews } from "../src/project-previews.mjs";
 import { caseStudies } from "../src/case-studies.mjs";
 import { products } from "../src/products.mjs";

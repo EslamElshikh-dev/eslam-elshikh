@@ -97,8 +97,8 @@
         "en": "Construction and finishing enquiries differ from maintenance requests. Visitors need a clear route to the right service."
       },
       "work": {
-        "ar": "صممت صفحات المقاولات والصيانة وطلب عرض السعر. تعرض جولة مركز القيادة المنشورة مسار الاستفسار والمبيعات ببيانات توضيحية.",
-        "en": "I built the contracting, maintenance and quote-request pages. A published product tour demonstrates the sales workflow with sample data."
+        "ar": "فصلت طلبات عروض الأسعار عن التوظيف وتسجيل المورّدين ومقاولي الباطن. تتيح بوابة فرص تعاود متابعة حالة الطلب، وتعرض جولة النظام مسار المبيعات ببيانات توضيحية.",
+        "en": "I separated project enquiries from job applications, supplier and subcontractor registrations. Applicants can track their status in the opportunities portal. The sales tour uses sample data."
       },
       "tags": [
         "web",
@@ -126,6 +126,13 @@
             "en": "Maintenance and operations"
           },
           "url": "https://tawodco.com/maintenance/"
+        },
+        {
+          "label": {
+            "ar": "بوابة فرص تعاود",
+            "en": "Tawod opportunities portal"
+          },
+          "url": "https://tawodco.com/opportunities/"
         },
         {
           "label": {

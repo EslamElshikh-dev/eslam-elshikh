@@ -28,6 +28,8 @@ for (const profile of mapsProjects) {
   if (byUrl.has(profile.url)) continue;
   const entry = byUrl.get(profile.website);
   if (entry) {
+    // Keep the original archive fragment when a listing gains its first website.
+    if (profile.directoryKey) entry.key = profile.directoryKey;
     if (!entry.tags.includes("maps")) entry.tags.push("maps");
     entry.links.push({ url: profile.url, label: mapsLabel });
   } else {

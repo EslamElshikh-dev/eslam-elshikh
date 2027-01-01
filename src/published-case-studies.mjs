@@ -1,8 +1,11 @@
+import { januaryStudies, revisedStudies } from "./january-projects.mjs";
 import { decemberStudies } from "./december-projects.mjs";
 
 // Public journeys reviewed on the client sites. The date records the review.
 export const publishedCaseStudies = {
   ...decemberStudies,
+  ...Object.fromEntries(Object.entries(revisedStudies).map(([url, update]) => [url, { ...decemberStudies[url], ...update }])),
+  ...januaryStudies,
   "https://abu-ghaith-haddad-riyadh.vercel.app/": {
     reviewedAt: "2026-12-04",
     focus: "صفحات لخدمات الحدادة والساندوتش بانل في الرياض تساعد العميل على تحديد نطاق الطلب من موقعه ومقاسه.",

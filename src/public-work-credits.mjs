@@ -3,6 +3,20 @@ export const publicWorkCreditsReviewedAt = "2026-10-11";
 const pair = (ar, en) => ({ ar, en });
 
 export const publicWorkCredits = {
+  "arwa-wood-riyadh": {
+    reviewedAt: "2027-01-01",
+    sourceUrl: "https://arwa-wood-riyadh.vercel.app/",
+    sourceTitle: pair("تذييل موقع للموبيليا", "Furniture website footer"),
+    role: pair("تصميم وتطوير موقع الأثاث ودليل المقاسات", "Furniture website and measuring guide design and development"),
+    credit: pair("يذكر تذييل «للموبيليا» إسلام الشيخ في توقيع التصميم والتطوير ويربط بموقعه.", "The site footer credits Eslam Elshikh for design and development and links to his portfolio.")
+  },
+  "abu-yahya-riyadh": {
+    reviewedAt: "2027-01-01",
+    sourceUrl: "https://abu-yahya-riyadh.vercel.app/",
+    sourceTitle: pair("تذييل موقع أبو يحيى", "Abu Yahya website footer"),
+    role: pair("تصميم وتطوير موقع الخدمات المنزلية", "Home services website design and development"),
+    credit: pair("يربط توقيع التصميم والتطوير في تذييل موقع أبو يحيى بصفحة المهندس إسلام الشيخ.", "Abu Yahya’s design and development credit links to Eslam Elshikh’s portfolio.")
+  },
   "abu-ghaith-haddad-riyadh": {
     reviewedAt: "2026-12-04",
     sourceUrl: "https://abu-ghaith-haddad-riyadh.vercel.app/",
