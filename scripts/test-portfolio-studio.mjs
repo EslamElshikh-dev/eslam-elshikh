@@ -144,7 +144,9 @@ for (const english of [false, true]) {
       const html = await load("/projects/" + study.slug + "/");
       const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])["@graph"];
       const work = graph.find(node => node["@type"] === "CreativeWork");
-      assert.equal(work.dateModified, html.includes('id="search-evidence"') ? portfolioEvidenceRevision : study.reviewedAt);
+      const revisions = [study.reviewedAt];
+      if (html.includes('id="search-evidence"')) revisions.push(portfolioEvidenceRevision);
+      assert.equal(work.dateModified, revisions.sort().at(-1));
       assert.ok(work.author["@id"].endsWith("/#person"));
       assert.equal(work.about.url, study.liveUrl);
       assert.equal(work.about["@type"], "WebSite");
@@ -159,7 +161,7 @@ for (const english of [false, true]) {
 test("portfolio counters, gallery cards and public listings have one source", async () => {
   const { site } = await import("../src/content.mjs");
   const { professionalCredentials, selectedWorkSlugs } = await import("../src/professional-identity.mjs");
-  const { galleryProjects } = await import("../src/web-projects.mjs");
+  const { galleryProjects } = await import("../src/portfolio-registry.mjs");
   const { mapsArchive } = await import("../src/google-maps-work.mjs");
   const totals = [professionalCredentials.length, selectedWorkSlugs.length, mapsProjects.length, caseStudies.length];
   const { portfolioStats } = await import("../src/portfolio-stats.mjs");
@@ -190,5 +192,63 @@ test("portfolio counters, gallery cards and public listings have one source", as
       assert.ok(maps.includes('id="' + new URL(item["@id"]).hash.slice(1) + '"'));
       assert.ok(!item.image?.includes("undefined"));
     }
+  }
+});
+
+test("January review preserves profile links and keeps refreshed sites on their existing routes", async () => {
+  const { januaryProjects, januaryReview, januaryPreviews } = await import("../src/january-projects.mjs");
+  const { mapsWorkAudit } = await import("../src/google-maps-work.mjs");
+  const { readImageMetadata } = await import("./lib/image-metadata.mjs");
+  const findStudy = url => caseStudies.find(study => study.liveUrl === url);
+  const recent = januaryProjects.map(item => findStudy(item.liveUrl));
+  for (const [url, preview] of Object.entries(januaryPreviews)) {
+    assert.equal(caseStudies.filter(study => study.liveUrl === url).length, 1, url);
+    const study = findStudy(url);
+    assert.ok(study.reviewedAt >= januaryReview);
+    if (study.image !== preview.src) continue; // A subsequent review can replace the capture.
+    const { width, height } = await readImageMetadata(resolve("dist", preview.src.slice(1)));
+    assert.deepEqual([width, height], [preview.width, preview.height]);
+  }
+  for (const [slug, cid] of [["abu-yahya-riyadh","7952225996924736611"],["arwa-wood-riyadh","2392050662745681498"]]) {
+    const study = recent.find(item => item.slug === slug);
+    const profile = mapsProjects.find(item => item.cid === cid);
+    assert.equal(profile.website, study.liveUrl);
+    const rows = work.entries.filter(row => row.links.some(link => [study.liveUrl, profile.url].includes(link.url)));
+    assert.equal(rows.length, 1);
+    assert.ok(["maps", "web"].every(tag => rows[0].tags.includes(tag)));
+    if (slug === "abu-yahya-riyadh") assert.equal(rows[0].key, "www.google.com/maps?cid=" + cid);
+  }
+  assert.equal(mapsWorkAudit.newProfiles, mapsProjects.filter(item => item.recentAddition).length);
+  assert.ok(mapsWorkAudit.businessReview.verified <= mapsWorkAudit.businessReview.reviewed);
+  for (let en = 0; en <= 1; en++) {
+    const gallery = await readFile(en ? "dist/en/projects/index.html" : "dist/projects/index.html", "utf8");
+    const archive = await readFile(en ? "dist/en/projects/archive/index.html" : "dist/projects/archive/index.html", "utf8");
+    for (const study of recent) {
+      assert.ok(gallery.includes(caseHref(study, Boolean(en))));
+      assert.ok(archive.includes(caseHref(study, Boolean(en))));
+    }
+    assert.match(archive, /https:\/\/tawodco\.com\/opportunities\//);
+    assert.ok(gallery.includes(en ? "Riyadh Directory (Beta)" : "دليل الرياض | نسخة تجريبية"));
+  }
+});
+
+test("January performance keeps both sources, month totals, declines and dated history separate", async () => {
+  for (const english of [false, true]) {
+    const root = english ? "dist/en/" : "dist/";
+    const [page, maps] = await Promise.all(["projects", "google-maps-projects"].map(path => readFile(root + path + "/index.html", "utf8")));
+    for (const html of [page, maps]) {
+      const current = html.split('data-current="sama-scan"')[1].split('<details class="pf-history"')[0];
+      assert.match(current, english ? /1,068 → .*2,124/ : /١٬٠٦٨ → .*٢٬١٢٤/);
+      assert.ok(current.includes(english ? "+98.9%" : "+٩٨٫٩%"));
+      assert.deepEqual([...current.matchAll(/<meter [^>]*value="(\d+)"/g)].map(m => Number(m[1])), [448, 620, 990, 1134]);
+      assert.ok(html.includes('datetime="2027-01-01"'));
+      assert.ok(html.includes('sama-scan/#results'));
+    }
+    const web = page.split('data-current="tawod-contracting"')[1].split('<details class="pf-history"')[0];
+    for (const value of english ? ["534", "451", "120", "−24.4%", "−24.7%", "−24.1%"] : ["٥٣٤", "٤٥١", "١٢٠", "−٢٤٫٤%", "−٢٤٫٧%", "−٢٤٫١%"]) {
+      assert.ok(web.includes(value), value);
+    }
+    assert.equal((page.match(/class="pf-history"/g) || []).length, 2);
+    assert.ok(!maps.includes('data-current="tawod-contracting"'));
   }
 });

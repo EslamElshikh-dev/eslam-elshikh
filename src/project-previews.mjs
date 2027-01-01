@@ -1,8 +1,10 @@
+import { januaryPreviews } from "./january-projects.mjs";
 import { decemberPreviews, reviewedPreview } from "./december-projects.mjs";
 
 // Public project interfaces. Original featured captures are retained.
 export const projectPreviews = {
   ...decemberPreviews,
+  ...januaryPreviews,
   "https://tawodco.com/": {
     "src": "/assets/projects/tawod.webp",
     "origin": "existing",

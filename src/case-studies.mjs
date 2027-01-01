@@ -1,4 +1,4 @@
-import { webProjects } from "./web-projects.mjs";
+import { webProjects } from "./portfolio-registry.mjs";
 import { projects } from "./content.mjs";
 import { projectPreviews } from "./project-previews.mjs";
 import { caseEditorial } from "./case-editorial.mjs";

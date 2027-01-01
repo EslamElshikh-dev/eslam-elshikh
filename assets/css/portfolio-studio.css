@@ -394,3 +394,29 @@
   .pf-week dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .55rem; padding: .45rem 0; }
 }
 @media (prefers-reduced-motion: reduce) { .pf-result-visual img { transition: none; } }
+
+/* Preserve both ends of wide website captures, including the RTL heading and CTA. */
+.evidence-work-compact .evidence-work-image img { aspect-ratio: auto; }
+.work-exhibition .work-preview-image.work-preview-wide { aspect-ratio: auto; background: var(--surface-2); }
+.work-exhibition .work-preview-wide img { height: auto; object-fit: contain; }
+.pf-current-date { font-weight: 650; color: var(--text-soft); margin-block: .45rem .95rem; }
+.pf-current dl { margin: 0; }
+.pf-current dl > div { padding-block: .75rem; border-block-start: 1px solid var(--line); }
+.pf-current dt { font-size: .9rem; font-weight: 600; }
+.pf-current dd { display: flex; flex-wrap: wrap; gap: .25rem .7rem; align-items: baseline; justify-content: space-between; margin: .25rem 0 0; font-variant-numeric: tabular-nums; }
+.pf-current dd > bdi:first-child { font-size: clamp(1.2rem, 2.4vw, 1.8rem); line-height: 1.35; }
+.pf-current dd > bdi:first-child span { color: var(--text-soft); }
+.pf-current dd strong { font-weight: 800; }
+.pf-delta { color: var(--pf-result-accent); font-size: 1rem; font-weight: 700; }
+.pf-delta.pf-decline { color: var(--pf-result-warm); }
+.pf-history { border-block-start: 1px solid var(--line); margin-block-start: 1rem; }
+.pf-history summary { cursor: pointer; font-size: .92rem; font-weight: 650; padding-block: 1rem; }
+.pf-history summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pf-current .pf-months { display: grid; gap: .45rem; margin-block: .65rem 1rem; padding: 0; }
+.pf-months li { display: grid; grid-template-columns: 5.4rem 1fr 3rem; align-items: center; gap: .4rem; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--text-soft); }
+.pf-months bdi { text-align: end; }
+.pf-months meter { border: none; width: 100%; height: .9rem; min-width: 0; background: none; }
+.pf-months meter::-webkit-meter-bar { background: var(--line); border: none; }
+.pf-months meter::-webkit-meter-optimum-value { background: var(--pf-result-accent); }
+.pf-months meter::-moz-meter-bar { background: var(--pf-result-accent); }
+.pf-months li:nth-child(-n+2) meter { opacity: .65; }

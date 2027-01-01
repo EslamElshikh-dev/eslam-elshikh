@@ -73,3 +73,5 @@
   margin-bottom: 7px;
 }
 .maps-detail-visual .maps-profile-mark { border-radius: 13px; min-height: 240px; }
+
+.maps-project-visual img[src*="/assets/projects/"] { object-fit: contain; }

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { site } from "../src/content.mjs";
 import { portfolioArchive, portfolioRevision, portfolioScripts, portfolioStyles } from "../src/portfolio-studio.mjs";
-import { webProjects } from "../src/web-projects.mjs";
+import { webProjects } from "../src/portfolio-registry.mjs";
 
 const out = process.argv[2] || "dist";
 const absolute = path => new URL(path, site.url).href;

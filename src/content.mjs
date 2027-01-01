@@ -1,5 +1,5 @@
 import { crmServiceAr } from "./crm-content.mjs";
-import { projectAudit } from "./web-projects.mjs";
+import { projectAudit } from "./portfolio-registry.mjs";
 import { professionalCredentials } from "./professional-identity.mjs";
 import { mapsProjects } from "./google-maps-work.mjs";
 export { mapsProjects };

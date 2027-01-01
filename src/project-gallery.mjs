@@ -5,6 +5,7 @@ export function renderProjectCard(project, index, { english = false, sector, tit
   const preview = projectPreviews[project.liveUrl];
   const study = caseByUrl.get(project.liveUrl);
   if (!preview?.src) throw new Error(`Missing project preview: ${project.title}`);
+  const { width = 1200, height = 750 } = preview;
   const domain = new URL(project.liveUrl).hostname.replace(/^www\./, "");
   const previewOnly = preview.liveAvailable === false;
   const previewSrc = study.image;
@@ -25,7 +26,7 @@ export function renderProjectCard(project, index, { english = false, sector, tit
   return `<article class="work-ledger-card reveal" data-work-card data-work-sector="${esc(sector)}" data-work-title="${esc(project.title)}" data-work-position="${index % 5}">
     <a class="work-card-preview" href="${esc(previewSrc)}" data-work-preview data-preview-live="${esc(liveUrl)}" data-preview-archived="${previewOnly}" data-preview-label="${esc(liveLabel)}" data-preview-caption="${esc(caption)}" aria-label="${english ? "Enlarge the preview" : "تكبير معاينة"} — ${esc(project.title)}">
       <span class="work-browser-bar"><span class="work-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="work-browser-domain" dir="ltr">${esc(domain)}</span><span class="work-card-index" dir="ltr">${number}</span></span>
-      <span class="work-preview-image"><img src="${esc(previewSrc)}" alt="${english ? "Interface preview of" : "لقطة من واجهة"} ${esc(project.title)}" width="1200" height="750" loading="lazy" decoding="async"><span class="work-preview-zoom">${icon("search")} ${english ? "Take a closer look" : "كبّر المعاينة"}</span></span>
+      <span class="work-preview-image${width > 2 * height ? " work-preview-wide" : ""}"><img src="${esc(previewSrc)}" alt="${english ? "Interface preview of" : "لقطة من واجهة"} ${esc(project.title)}" width="${width}" height="${height}" loading="lazy" decoding="async"><span class="work-preview-zoom">${icon("search")} ${english ? "Take a closer look" : "كبّر المعاينة"}</span></span>
     </a>
     <div class="work-card-body"><span class="work-card-sector">${esc(sector)}</span><h3><a href="${caseHref(study, english)}">${english ? esc(study.englishName) : title}</a></h3>
       ${productOnly ? `<p class="work-card-access">${icon("layers")}${study.status === "concept" ? english ? "Interactive concept · public tour" : "تصور تفاعلي · جولة مفتوحة" : english ? "Custom product · public tour" : "منتج مخصص · جولة مفتوحة"}</p>` : ""}

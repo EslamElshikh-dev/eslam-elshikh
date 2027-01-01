@@ -1,6 +1,7 @@
+import { januaryReview } from "./january-projects.mjs";
 import { registryReview } from "./december-projects.mjs";
 import { projectPreviews } from "./project-previews.mjs";
-import { webProjects } from "./web-projects.mjs";
+import { webProjects } from "./portfolio-registry.mjs";
 
 // CIDs identify public Maps destinations. Keep them as decimal strings.
 const records = [
@@ -52,11 +53,15 @@ const records = [
   { cid: "9792711327451114946", title: "أبو محمد", category: "تجارة وخدمات", publicTitle: "ابو محمد" },
   { cid: "17109690001697502595", title: "ألمونيوم وزجاج بالنزهة", category: "ألمنيوم وزجاج", publicTitle: "ألمونيوم وزجاج", location: "النزهة، الرياض", website: "https://nuzhah-aluminium.vercel.app/" },
   { cid: "9901899205070463286", title: "أبو علي سباك وكهربائي", category: "سباكة وكهرباء" },
-  { cid: "7952225996924736611", title: "Abu Yahya", category: "تجارة وخدمات" }
+  { cid: "7952225996924736611", title: "أبو يحيى للكهرباء والسباكة", publicTitle: "Abu Yahya", category: "سباكة وكهرباء", location: "شمال الرياض", website: "https://abu-yahya-riyadh.vercel.app/", directoryKey: "www.google.com/maps?cid=7952225996924736611", identityReviewedAt: januaryReview }
+];
+
+const januaryRecords = [
+  { cid: "2392050662745681498", title: "للموبيليا", category: "نجارة وديكور خشبي", location: "الروضة، الرياض", website: "https://arwa-wood-riyadh.vercel.app/", identityReviewedAt: januaryReview },
 ];
 
 const sites = new Map(webProjects.map(site => [site.liveUrl, site]));
-export const decemberProfiles = records.map(record => {
+function profileFor(record, addedOn) {
   const { website, title, cid } = record;
   const site = sites.get(website);
   const preview = projectPreviews[website];
@@ -64,7 +69,7 @@ export const decemberProfiles = records.map(record => {
   return {
     publicTitle: title, region: "riyadh", location: "الرياض", ...record,
     url: `https://www.google.com/maps?cid=${cid}`,
-    featured: false, recentAddition: true, identityReviewedAt: registryReview,
+    featured: false, recentAddition: addedOn === januaryReview, identityReviewedAt: record.identityReviewedAt || addedOn,
     ...(site ? {
       imageKind: "website-preview", image: preview.src,
       scope: "الملف التجاري وموقع النشاط", scopeEn: "Business Profile and website",
@@ -81,4 +86,7 @@ export const decemberProfiles = records.map(record => {
       evidenceEn: "Review the business name and the public details available on Google Maps."
     })
   };
-});
+}
+
+export const decemberProfiles = records.map(record => profileFor(record, registryReview));
+export const januaryProfiles = januaryRecords.map(record => profileFor(record, januaryReview));
